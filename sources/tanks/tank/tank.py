@@ -148,7 +148,7 @@ for s in (1, -1):
     f, l = 2.74, s * 1.335
     C.ajoute(boite((f, l, 1.225), (.13, .30, .07), .010, None, '-z'))
     for k in (-.075, .075):
-        C.ajoute(revolution([(0, .03), (.04, .066), (.085, .066), (.070, .056, 1), (.079, 0, 1)], (f - .035, l + k, 1.325), (f + .5, l + k, 1.318), 12), cle='phare', mats=[PEINT, PHARE]); C.ajoute(cyl((f, l + k, 1.25), (f, l + k, 1.285), .022, 8), PEINT, 'piedph')
+        C.ajoute(revolution([(0, .03), (.035, .069), (.088, .069), (.088, .062), (.076, .061, 1), (.082, 0, 1)], (f - .035, l + k, 1.325), (f + .5, l + k, 1.325), 20), cle='phare', mats=[PEINT, PHARE]); C.ajoute(cyl((f, l + k, 1.25), (f, l + k, 1.285), .022, 8), PEINT, 'piedph')
     for k in (-.15, 0, .15): C.ajoute(barre([(f + .10, l + k, 1.18), (f + .105, l + k, 1.38), (f + .06, l + k, 1.435), (f - .10, l + k, 1.435), (f - .13, l + k, 1.18)], .0085, 5), PEINT, 'grph')
     for z_ in (1.28, 1.385): C.ajoute(barre([(f + .103, l - .15, z_), (f + .103, l + .15, z_)], .0075, 5), PEINT, 'grph2')
     C.ajoute(barre([(f - .02, l - .15, 1.435), (f - .02, l + .15, 1.435)], .0085, 5), PEINT, 'grph2')
@@ -228,7 +228,7 @@ for s in (1, -1):
         if i == 2: C.ajoute(barre([(f0 - w / 2 - .10, s * (o - .002), .86), (f0 - w / 2 - .10, s * (o + .016), .86), (f0 - w / 2 + .10, s * (o + .016), .86), (f0 - w / 2 + .10, s * (o - .002), .86)], .008, 5), METAL, 'marche')
 # bras de suspension et moyeux fixes, vus derriere les roues ; butees
 for s in (1, -1):
-    for f, z in ROUES: C.ajoute(cyl((f + .30, s * 1.03, z + .10), (f + .30, s * 1.12, z + .10), .085, 8), PEINT, 'arbre')
+    for f, z in ROUES: C.ajoute(cyl((f + .30, s * 1.03, z + .10), (f + .30, s * 1.12, z + .10), .085, 6), PEINT, 'arbre')
     C.ajoute(cyl((BARB[0], s * 1.02, BARB[1]), (BARB[0], s * 1.14, BARB[1]), .20, 16)); C.ajoute(cyl((POULIE[0], s * 1.02, POULIE[1]), (POULIE[0], s * 1.14, POULIE[1]), .12, 14))
     for f, z in ROUL: C.ajoute(cyl((f, s * 1.0, z), (f, s * 1.22, z), .04, 8))
 
@@ -249,7 +249,7 @@ for s in (1, -1):
     for f0, f1 in ((.62, .02), (0.0, -.72)):
         for f in (f0 - .08, f1 + .08):
             for l, z in ((1.448, 1.77), (1.31, 2.043)): bt((f, s * l, z), (0, s * 1, -.3 if z < 1.85 else 1.25), .017, .014)
-        T.ajoute(barre([((f0 + f1) / 2 + a, s * (1.262 + b * .62), 2.082 + b * .78) for a, b in ((-.08, 0), (-.08, .05), (.08, .05), (.08, 0))], .010, 6), PEINT, 'levee')
+        T.ajoute(barre([((-.52 if f0 < .1 else (f0 + f1) / 2) + a, s * (1.262 + b * .62), 2.082 + b * .78) for a, b in ((-.08, 0), (-.08, .05), (.08, .05), (.08, 0))], .010, 6), PEINT, 'levee')
     # coffres lateraux arriere
     T.ajoute(k([(f, l, z) for f in (-1.24, -2.0) for l, z in ((1.0, 1.66), (1.36, 1.66), (1.40, 1.70), (1.36, 2.04), (1.0, 2.10))], .012)); T.ajoute(k([(f, l, z) for f in (-1.225, -2.015) for l, z in ((1.0, 2.115), (1.375, 2.055), (1.378, 2.02), (1.0, 2.07))], .007))
     for f in (-1.42, -1.80): T.ajoute(boite((f, s * 1.388, 1.985), (.045, .02, .10), .004, R('f', s * 5)), METAL, 'loquet'); T.ajoute(boite((f, s * 1.40, 1.965), (.026, .014, .04), .003, R('f', s * 5)), METAL, 'loquet2')
@@ -359,17 +359,22 @@ B.ajoute(soudure((x0 + .80, 0, zc + .1415), (x0 + 1.36, 0, zc + .1375), (0, 0, 1
 
 # ==================== TRAIN (axe le long de l'axe, cote exterieur = +l) ====================
 W = Piece('roue', (0, 0, 0), 'C'); PAIRE = ((-.225, -.055), (.055, .225))
-n = 22
+NG = 40
 # disque interieur (simple) puis disque exterieur (detaille) ; caoutchouc sur les deux
-W.ajoute(revolution([(-.225, .15), (-.225, .292, 1), (-.212, RR, 1), (-.068, RR, 1), (-.055, .292), (-.055, .15)], (0, 0, 0), (0, 1, 0), 16), mats=[PEINT, CAOUT])
-W.ajoute(revolution([(.055, .15), (.055, .292, 1), (.068, RR, 1), (.212, RR, 1), (.225, .306, 1), (.225, .285), (.204, .262), (.130, .212), (.130, .138), (.172, .108), (.182, .078), (.236, .070), (.250, .052), (.250, 0)], (0, 0, 0), (0, 1, 0), n), mats=[PEINT, CAOUT])
-for k in range(8): a = 2 * math.pi * k / 8 + .2; W.ajoute(boulon((.180 * math.cos(a), .128, .180 * math.sin(a)), (0, 1, 0), .0175, .022), METAL, 'bw')
-for k in range(5): a = 2 * math.pi * (k + .5) / 5; W.ajoute(solide([(r * math.cos(a) - q * math.sin(a), l, r * math.sin(a) + q * math.cos(a)) for q in (-.010, .010) for r, l in ((.140, .13), (.225, .13), (.238, .190), (.225, .182), (.140, .140))], 0), PEINT, 'nerw')
+# les grands cercles (bandage, jante, creux) ont NG cotes, le moyeu 24 : rond a l'oeil a 1 m
+W.ajoute(revolution([(-.225, RR), (-.055, RR), (-.055, .15)], (0, 0, 0), (0, 1, 0), 24), mats=[CAOUT])
+W.ajoute(revolution([(.055, .15), (.055, RR - .004)], (0, 0, 0), (0, 1, 0), 8), mats=[CAOUT])
+W.ajoute(revolution([(.055, RR, 1), (.212, RR, 1), (.225, .306, 1), (.225, .285), (.204, .262), (.130, .212)], (0, 0, 0), (0, 1, 0), NG), mats=[PEINT, CAOUT])
+W.ajoute(revolution([(.1295, .219), (.1295, .138), (.172, .108), (.182, .078), (.236, .070), (.250, .052), (.250, 0)], (0, 0, 0), (0, 1, 0), 22))
+def tourne_l(bm, a): tourne(bm, Matrix.Rotation(a, 4, 'X')); return bm      # tourner la meme forme : les copies gardent alors le meme depliage
+for k in range(6): a = 2 * math.pi * k / 6 + .2; W.ajoute(boulon((.180 * math.cos(a), .128, .180 * math.sin(a)), (0, 1, 0), .0175, .022), METAL, 'bw')
+for k in range(5): W.ajoute(tourne_l(solide([(r, l, q) for q in (-.010, .010) for r, l in ((.140, .13), (.225, .13), (.238, .190), (.225, .182), (.140, .140))], 0), 2 * math.pi * (k + .5) / 5), PEINT, 'nerw')
 P_ = Piece('poulie', (0, 0, 0), 'C')
-for a, b in PAIRE: P_.ajoute(revolution([(a, .12), (a + .003, RP), (b - .003, RP), (b, .262), (b - .04 * (1 if b > 0 else -1) * (1 if b == .225 else 0), .245), (b - .06 * (b == .225), .12)], (0, 0, 0), (0, 1, 0), 20))
-P_.ajoute(revolution([(-.1, .1), (.21, .1), (.235, .085), (.245, .05), (.245, 0)], (0, 0, 0), (0, 1, 0), 16))
+P_.ajoute(revolution([(-.222, RP), (-.058, RP), (-.055, .12)], (0, 0, 0), (0, 1, 0), 24))
+P_.ajoute(revolution([(.055, .12), (.058, RP), (.215, RP), (.225, RP - .010), (.225, .262), (.185, .245), (.165, .12)], (0, 0, 0), (0, 1, 0), NG))
+P_.ajoute(revolution([(.12, .1), (.21, .1), (.235, .085), (.245, .05), (.245, 0)], (0, 0, 0), (0, 1, 0), 24))
 for k in range(8):
-    a = 2 * math.pi * k / 8; P_.ajoute(solide([(r * math.cos(a) - q * math.sin(a), l, r * math.sin(a) + q * math.cos(a)) for q in (-.012, .012) for r, l in ((.10, .165), (.250, .165), (.250, .188), (.10, .215))], 0), PEINT, 'nerp'); P_.ajoute(boulon((.072 * math.cos(a), .236, .072 * math.sin(a)), (0, 1, 0), .009, .009), METAL, 'bp')
+    a = 2 * math.pi * k / 8; P_.ajoute(tourne_l(solide([(r, l, q) for q in (-.012, .012) for r, l in ((.09, .160), (.252, .178), (.250, .190), (.09, .215))], 0), a), PEINT, 'nerp'); P_.ajoute(boulon((.072 * math.cos(a), .236, .072 * math.sin(a)), (0, 1, 0), .009, .009), METAL, 'bp')
 Q = Piece('barbotin', (0, 0, 0), 'C')
 for l0 in (-.245, .185):          # deux couronnes dentees, hors des patins de roue
     bm = bmesh.new(); ND = RB_DENTS; pts = []
@@ -383,17 +388,20 @@ for l0 in (-.245, .185):          # deux couronnes dentees, hors des patins de r
     for (rr, cc) in ((r0, c0), (r, c)):
         for k in range(12): b6 = rr[k * 6:k * 6 + 6]; nx = rr[(k * 6 + 6) % N]; a, b_, e = cc[2 * k], cc[(2 * k + 1) % 24], cc[(2 * k + 2) % 24]; bm.faces.new([b6[1], b6[2], b6[3], b6[4]]); bm.faces.new([b6[0], b6[1], b6[4], b6[5]]); bm.faces.new([a, b6[0], b6[5], b_]); bm.faces.new([b_, b6[5], nx, e])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.x * (1 if l0 < 0 else -1) > .9], context='FACES'); Q.ajoute(bm, METAL)
-Q.ajoute(revolution([(-.245, 0), (-.245, .21), (.20, .21)], (0, 0, 0), (0, 1, 0), 18)); Q.ajoute(revolution([(.245, .205), (.258, .20), (.258, .165), (.235, .155), (.235, .115), (.268, .105), (.280, .085), (.280, 0)], (0, 0, 0), (0, 1, 0), 18))
+Q.ajoute(revolution([(-.245, 0), (-.245, .21), (.20, .21)], (0, 0, 0), (0, 1, 0), 18)); Q.ajoute(revolution([(.245, .205), (.258, .20), (.258, .165), (.235, .155), (.235, .115), (.268, .105), (.280, .085), (.280, 0)], (0, 0, 0), (0, 1, 0), 30))
 for k in range(12): a = 2 * math.pi * k / 12; Q.ajoute(boulon((.183 * math.cos(a), .258, .183 * math.sin(a)), (0, 1, 0), .012, .013), METAL, 'bq')
 for k in range(6): a = 2 * math.pi * k / 6; Q.ajoute(boulon((.086 * math.cos(a), .275, .086 * math.sin(a)), (0, 1, 0), .010, .012), METAL, 'bq2')
 G = Piece('rouleau', (0, 0, 0), 'C')
-G.ajoute(revolution([(-.17, 0), (-.17, RT), (-.06, RT), (-.06, .05), (.06, .05), (.06, RT), (.17, RT), (.17, 0)], (0, 0, 0), (0, 1, 0), 10), CAOUT)
+G.ajoute(revolution([(-.17, RT), (-.06, RT)], (0, 0, 0), (0, 1, 0), 12), CAOUT); G.ajoute(revolution([(-.06, .05), (.06, .05)], (0, 0, 0), (0, 1, 0), 6), CAOUT); G.ajoute(revolution([(.06, RT), (.17, RT), (.17, 0)], (0, 0, 0), (0, 1, 0), 12), CAOUT)
 # maillon : axe avant a f = +PAS/2, axe arriere a -PAS/2, z = 0 dans le plan des axes ; exterieur vers -z
 K = Piece('maillon', (0, 0, 0), 'C'); p2 = PAS / 2; w = LARG / 2
 for s in (1, -1):
-    bm = solide([(f, s * l, z) for l in (.042, .248) for f, z in ((p2 - .014, -.004), (.052, EP_INT), (-.052, EP_INT), (-p2 + .014, -.004), (-.054, -.034), (.054, -.034))], 0); bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.x * s > .9], context='FACES'); K.ajoute(bm, CHENILLE, 'corps' + str(s))
+    bm = solide([(f, s * l, z) for l in (.042, .248 if s > 0 else w) for f, z in ((p2 - .014, -.004), (.052, EP_INT), (-.052, EP_INT), (-p2 + .014, -.004), (-.054, -.034), (.054, -.034))], 0); bmesh.ops.delete(bm, geom=[f for f in bm.faces if s > 0 and f.normal.x > .9], context='FACES'); K.ajoute(bm, CHENILLE, 'corps' + str(s))
     bm = solide([(f, s * l, z) for l, e in ((.055, 0), (.238, 0)) for f, z in ((.054, -.033), (-.054, -.033), (.046, -EP_EXT), (-.046, -EP_EXT))], 0); bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.z > .9], context='FACES'); K.ajoute(bm, CAOUT, 'patin' + str(s))
-    bm = solide([(f, s * l, z) for l in (.250, w) for f, z in ((p2 + .022, .004), (p2 - .004, -.030), (-p2 + .046, -.030), (-p2 + .026, .014), (p2 - .006, .026))], 0); bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.x * s < -.9], context='FACES'); K.ajoute(bm, CHENILLE, 'bout' + str(s))
+    if s < 0: continue      # bout interieur : ferme par le corps
+    pb = ((p2 + .022, .004), (p2 - .004, -.030), (-p2 + .046, -.030), (-p2 + .026, .014), (p2 - .006, .026)); ch = .009 if s > 0 else 0   # l'embout vu de dehors a un biseau
+    def rentre(f, z): d = math.hypot(f - .020, z + .003); k = 1 - ch * 1.25 / d; return .020 + (f - .020) * k, -.003 + (z + .003) * min(1, k * .78)
+    bm = solide([(f, s * l, z) for l in (.250, w - ch) for f, z in pb] + ([(rentre(f, z)[0], s * w, rentre(f, z)[1]) for f, z in pb] if ch else []), 0); bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.x * s < -.9], context='FACES'); K.ajoute(bm, CHENILLE, 'bout' + str(s))
 K.ajoute(revolution([(0, .0165), (.5, .0165)], (p2, -.25, 0), (p2, .25, 0), 5), METAL)
 bm = solide([(f, l, z) for f, l, z in [(p2 - .02, .040, -.02), (p2 - .02, -.040, -.02), (-p2 + .02, .040, -.02), (-p2 + .02, -.040, -.02), (.036, .012, .098), (.036, -.012, .098), (-.026, .012, .098), (-.026, -.012, .098)]], 0); K.ajoute(bm, CHENILLE)
 
@@ -402,5 +410,6 @@ for p in pieces:
     print(p.nom, 'faces cachees retirees :', elague(p) if p.atlas != 'C' else 0, flush=True); o = p.objet(); o.data.calc_loop_triangles(); stats[p.nom] = len(o.data.loop_triangles)
 rep = dict(pas=PAS, l=L_CH, rr=RR, rp=RP, rb=RB, dents=RB_DENTS, rt=RT, ep_int=EP_INT, ep_ext=EP_EXT, roues=ROUES, poulie=POULIE, barbotin=BARB, rouleaux=ROUL, piv_t=PIV_T, piv_c=PIV_C, bouche=(BOUCHE, 0, PIV_C[2]), recul=RECUL, trappe=(CG[0] - .30, CG[1], zt + .030), trappe2=(CH[0] - .30, CH[1], zt + .042), echappement=[(arr(1.2) - .1, s * .66, 1.2) for s in (1, -1)], antennes=ANT, triangles=stats)
 json.dump(rep, open(f'{S}/reperes.json', 'w'), indent=1)
+from jamaisvu import jamais_vu; jamais_vu(S, rep); json.dump(rep, open(f'{S}/reperes.json', 'w'), indent=1)
 bpy.ops.wm.save_as_mainfile(filepath=f'{S}/tank.blend'); print(stats)
 json.dump({p.nom: {v: k for k, v in p.cles.items()} for p in pieces}, open(f'{S}/cles.json', 'w'))

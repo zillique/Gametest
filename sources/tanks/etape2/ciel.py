@@ -1,0 +1,13 @@
+"""Ciel photographie (Poly Haven, CC0) : soleil efface, tourne pour que l'eclaircie soit du cote du soleil du jeu. python ciel.py <ciel.hdr> <dossier>
+ciel_lumiere.hdr eclaire (couleur adoucie : un trottoir clair a l'ombre garde sa couleur) ; ciel_vu.jpg est celui que l'on voit."""
+import bpy, sys, math, json, numpy as np; from PIL import Image, ImageFilter; from scipy.ndimage import gaussian_filter
+F, S = sys.argv[1:3]; im = bpy.data.images.load(F); W, H = im.size; a = np.empty(W * H * 4, np.float32); im.pixels.foreach_get(a); a = a.reshape(H, W, 4)[::-1, :, :3].copy(); l = a @ [.2126, .7152, .0722]; y, x = np.unravel_index(l.argmax(), l.shape); print('taille', W, H, 'soleil en', x / W, y / H, 'max', l.max())
+p = json.load(open('../maquette/plan.json'))['soleil']; az, ht = math.radians(p['azimut_ouest_du_sud']), math.radians(p['hauteur']); s = np.array([-math.sin(az) * math.cos(ht), math.sin(ht), math.cos(az) * math.cos(ht)])
+u = (math.atan2(s[2], s[0]) / (2 * math.pi) + .5) % 1; a = np.roll(a, int(round(u * W - x)), 1); l = a @ [.2126, .7152, .0722]                      # three : u = atan2(z, x) / 2pi + 0,5
+yy, xx = np.mgrid[0:H, 0:W]; e = (yy + .5) / H * math.pi; g = ((xx + .5) / W - .5) * 2 * math.pi; d = np.dstack([np.cos(g) * np.sin(e), np.cos(e), np.sin(g) * np.sin(e)]); co = d @ s
+cap = np.percentile(l[: H // 2], 97); a *= np.minimum(1, cap * 1.15 / np.maximum(l, 1e-6))[..., None]; l = a @ [.2126, .7152, .0722]
+m = (d[..., 1:2] > 0); po = np.sin(e)[..., None]; ma = (l[..., None] * po * m).sum() / (po * m).sum(); a *= .95 / ma; l = a @ [.2126, .7152, .0722]; ch = np.array([1.08, 1.0, .88])
+li = l[..., None] * ch * .62 + a * .38; li = np.where(m, li, np.array([.30, .24, .17])); li *= 1 + .35 * np.clip(co, 0, 1)[..., None] ** 4 * [1.1, 1, .8]
+def hdr(f, a): h, w = a.shape[:2]; i = bpy.data.images.new('x', w, h, float_buffer=True, alpha=True); i.pixels.foreach_set(np.dstack([a[::-1], np.ones((h, w))]).astype(np.float32).ravel()); i.file_format = 'HDR'; i.filepath_raw = f; i.save()
+k = max(1, W // 1024); hdr(f'{S}/ciel_lumiere.hdr', li[: H // k * k, : W // k * k].reshape(H // k, k, W // k, k, 3).mean((1, 3)))
+hz = np.clip(1 - d[..., 1] / .35, 0, 1)[..., None] * m; vif = np.maximum(l[..., None] + (a - l[..., None]) * 1.75, 0) * [.92, 1., 1.06]; vu = vif * (1 - .35 * hz) + np.array([1.05, .86, .62]) * .35 * hz; vu = np.where(m, vu, np.array([.55, .45, .33])); vu += (.55 * np.clip(co, 0, 1)[..., None] ** 24 + .8 * np.clip(co, 0, 1)[..., None] ** 260) * np.array([1, .82, .56]); hdr(f'{S}/ciel_vu.hdr', vu); Image.fromarray((np.clip(vu / 2, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)).save(f'{S}/ciel_vu.jpg', quality=90)

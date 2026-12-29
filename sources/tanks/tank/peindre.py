@@ -47,7 +47,7 @@ for A in quels:
     def flou(v, s): a = np.zeros((T, T), np.float32); a[I] = v; b = nd.gaussian_filter(a, s) / np.maximum(nd.gaussian_filter(masque.astype(np.float32), s), 1e-3); return b[I]
     ao, cav, arete = flou(ao, 1.6), flou(cav, .8), flou(1 - ar, .55)
     haut = sm(.55, .92, n[:, 2]); mur = 1 - np.abs(n[:, 2]); f, l, z = p.T
-    b1, b2, b3, b4 = bruit(p, 1.1, 3), bruit(p, 5, 3, 1), bruit(p, 22, 3, 2), bruit(p, 70, 2, 3)
+    b3, b4 = bruit(p, 22, 3, 2), bruit(p, 70, 2, 3); pw = p + (np.stack([b3, bruit(p + .37, 22, 3, 2), bruit(p - .53, 22, 3, 2)], 1) - .5) * .07; b1, b2 = bruit(pw, 1.1, 3), bruit(pw, 5, 3, 1)   # pw : positions troublees, pour que les taches n'aient pas de bords droits
     N = len(p); col = np.zeros((N, 3), np.float32); rug = np.full(N, .6, np.float32); met = np.zeros(N, np.float32); h = np.zeros(N, np.float32)   # h : relief en metres
     EST = lambda *k: np.isin(m, k)
     roues = A == 'C'; rayon = np.hypot(f, z) if roues else None
@@ -61,10 +61,10 @@ for A in quels:
     # marques inventees, peintes au pochoir et usees
     if A == 'A':
         blanc = decal(p, n, pochoir('27'), (3.02, -.80, 1.02), (0, -1, 0), (-.96, 0, .28), .13) + sum(decal(p, n, pochoir('27'), (-2.18 if s > 0 else -1.05, s * 1.79, 1.03), (-s, 0, 0), (0, 0, 1), .23) for s in (1, -1)) + decal(p, n, pochoir('27'), (-3.24, 0, 1.22), (0, 1, 0), (0, 0, 1), .13, .2)
-        blanc += sum(decal(p, n, pochoir(t, 60), c_, u, v, hh) for t, c_, u, v, hh in (('GAZOLE', (-2.55, 1.10, 1.49), (0, -1, 0), (1, 0, 0), .06), ('GAZOLE', (-2.55, -1.10, 1.49), (0, -1, 0), (1, 0, 0), .06), ('NE PAS MONTER', (-1.98, 0, 1.50), (0, -1, 0), (1, 0, 0), .06), ('60 T', (1.50, .62, 1.42), (0, -1, 0), (1, 0, 0), .06), ('24 V', (-3.27, .36, 1.40), (0, -1, 0), (0, 0, 1), .06)))
         for s in (1, -1): blanc = np.maximum(blanc, (np.abs(np.abs(l) - 1.69) < .035) * (f > 3.02) * (f < 3.36) * (n[:, 2] > .2) * (l * s > 0) * EST(PEINT))
     elif A == 'B':
-        blanc = sum(decal(p, n, pochoir('27'), (-.19, s * 1.30, 2.055), (-s, 0, 0), (0, -s * .5, .7), .15) + decal(p, n, pochoir('LEVAGE', 60), (.30, s * 1.03, 2.216), (-s, 0, 0), (0, -s, 0), .06) for s in (1, -1)) + decal(p, n, pochoir('NE PAS MARCHER', 60), (-1.52, 0, 2.243), (0, -1, 0), (1, 0, 0), .06)
+        blanc = sum(decal(p, n, pochoir('27'), (-.19, s * 1.30, 2.055), (-s, 0, 0), (0, -s * .5, .7), .15) for s in (1, -1))
+        for f_, l_, s_ in ((-.42, .950, 1), (.10, -.950, -1)): blanc += decal(p, n, pochoir('LEVAGE', 60), (f_, l_, 2.216), (-s_, 0, 0), (0, -s_, 0), .09)   # sur le toit, loin des blocs lateraux
         t = .95 * (np.abs(f - 5.42) < .015) * (np.hypot(l, z - 1.9) < .13); blanc = np.maximum(blanc, t * EST(PEINT))
     else: blanc = np.zeros(N, np.float32)
     blanc = np.clip(blanc, 0, 1) * EST(PEINT) * sm(.28, .45, b3 * .6 + b4 * .4 + .12); c = mix(c, C255(196, 192, 176), blanc * .85)
@@ -99,14 +99,14 @@ for A in quels:
     tn = tri(p, n, 'Fabric028', 'Color', ppm, .5); tl = tn.mean(1); tl = tl / tl.mean(); tc = np.where(((forme * 97).astype(int) % 3)[:, None] == 0, C255(112, 98, 68), np.where(((forme * 97).astype(int) % 3)[:, None] == 1, C255(88, 86, 58), C255(124, 110, 82))); g = pose(TOILE, tc * np.clip(tl, .5, 1.5)[:, None] * (.75 + .35 * b2 + .2 * alea)[:, None], .93); h += np.where(g, (b2 - .5) * .016 + (b3 - .5) * .006, 0)
     fl = np.abs(np.sin(f * 70 + 6 * b2)) * np.abs(np.sin((l + z) * 70 + 6 * b1)); g = pose(FILET, mix(np.where((b3 > .52)[:, None], C255(74, 82, 44), C255(96, 84, 54)), C255(18, 18, 12), sm(.45, .12, fl) * .85), .95); h += np.where(g, fl * .010 + b3 * .02, 0)
     pose(VERRE, C255(14, 26, 30), .05 + .10 * sm(.6, .9, b2)); pose(BOIS, mix(C255(134, 98, 60), C255(84, 60, 38), b3) * (.8 + .4 * np.abs(np.sin(l * 900 + z * 700 + 5 * b2)))[:, None], .72)
-    pose(NOIR, C255(15, 15, 15), .75); pose(PHARE, C255(150, 152, 150) * (.7 + .3 * np.abs(np.sin(l * 260)))[:, None], .12, .85); pose(ROUGE, C255(120, 10, 8), .16)
+    pose(NOIR, C255(15, 15, 15), .75); pose(PHARE, C255(172, 96, 30) * (.8 + .2 * np.abs(np.sin(l * 260)))[:, None], .16, 0); pose(ROUGE, C255(120, 10, 8), .16)
     g = EST(BIDON); cb = mix(np.broadcast_to(C255(74, 82, 56), (N, 3)), ACIER, wear); cb = mix(cb, ROUILLE, appr * .5); pose(BIDON, cb, mix(r, .4, wear), mt)
     pose(CABLE, mix(C255(92, 88, 82) * (.6 + .8 * b4)[:, None], rl, .55 * rr), .50 + .2 * rr, .8 - .5 * rr); pose(INOX, mix(C255(64, 52, 44) * (.7 + .6 * b3)[:, None], C255(16, 14, 13), sm(.3, .8, b2)), .62, .45)
     ce = np.where(arete > .3, 1., 0.) * 0
     # maillons : fer noirci et rouille, poli la ou les roues passent et sur les bouts qui touchent le sol
     if roues:
-        poli = (sm(.022, .030, z) * (np.abs(l) < .25) * (n[:, 2] > .7) + sm(.03, .07, z) * (np.abs(l) < .05) * .8 + sm(-.022, -.030, z) * (np.abs(l) > .245) * .7 + sm(.25, .5, arete) * .7); poli = np.clip(poli * (.6 + .7 * b3), 0, 1)
-        fer = mix(C255(66, 60, 55) * (.7 + .6 * b3)[:, None], rl, .55 * sm(.4, .7, b2)); pose(CHENILLE, mix(fer, ACIER * 1.1, poli), mix(.68 + .1 * b4, .28 + .12 * b4, poli), mix(.45 * np.ones(N, np.float32), 1., poli))
+        poli = (sm(.022, .030, z) * (np.abs(l) < .25) * (n[:, 2] > .7) + sm(.03, .07, z) * (np.abs(l) < .05) * .8 + sm(-.022, -.030, z) * (np.abs(l) > .245) * .7 + sm(.25, .5, arete) * .7); poli = np.clip(poli * (.86 + .3 * b3), 0, 1)
+        fer = mix(C255(66, 60, 55) * (.7 + .6 * b3)[:, None], rl, .35 + .10 * b2); pose(CHENILLE, mix(fer, ACIER * 1.1, poli), mix(.68 + .1 * b4, .28 + .12 * b4, poli), mix(.45 * np.ones(N, np.float32), 1., poli))
         g = EST(METAL) & (rayon > .27); u = np.clip(sm(.285, .33, rayon) * (.5 + .8 * b3), 0, 1) * g; col[:] = mix(col, ACIER * 1.1, u); rug[:] = mix(rug, .28, u); met[:] = mix(met, 1., u)   # flancs de dents polis
         for k in range(8): a = 2 * math.pi * k / 8; h += np.where((l > .235) & (l < .262) & (rayon < .056) & EST(PEINT), .006 * sm(.0085, .0065, np.hypot(f - .034 * math.cos(a), z - .034 * math.sin(a))), 0)
     # --- poussiere sur le dessus, boue en bas ---
@@ -117,9 +117,10 @@ for A in quels:
         col = mix(col, POUSS * gl_[:, None], pou * .72); rug = mix(rug, .90, pou * .8); met = met * (1 - pou * .8); h += pou * .0006 * b4
     if A == 'A':
         ht = 1.02 + .34 * (b1 - .5) + .12 * np.cos((f - .2) * 1.1) - .10; bas_ = sm(ht, ht - .62, z) * (.65 + .7 * b2); arriere = sm(-2.9, -3.2, f) * sm(1.5, .7, z); av = sm(2.95, 3.3, f) * sm(1.35, .9, z); q = np.clip(np.maximum(np.maximum(bas_, .85 * arriere), .75 * av), 0, 1)
-        ecl = sm(.70, .76, bruit(p * np.array([1, 1, .55]), 15, 2, 0) + .18 * sm(1.35, .7, z) - .06) * sm(1.45, 1.0, z) * (np.abs(l) > 1.0)
+        ecl = sm(.70, .76, bruit(pw * np.array([1, 1, .55]), 15, 2, 0) + .18 * sm(1.35, .7, z) - .06) * sm(1.45, 1.0, z) * (np.abs(l) > 1.0)
+        ecl *= 1 - .9 * sm(.24, .17, np.maximum(np.abs(f - np.where(l > 0, -2.18, -1.05)), np.abs(z - 1.03) * 1.5)) * (np.abs(l) > 1.7)   # le numero reste lisible
     elif A == 'C':
-        k = np.clip(rayon / .32, 0, 1); q = np.where(EST(CHENILLE), .55 * sm(.95, .55, cav) + .25 * b2, np.where(EST(CAOUT), .45 * b2 + .1, np.clip(.25 + .75 * sm(.30, .95, k * .8 + (b2 - .5) * .8) * (l < .21) + .35 * sm(.9, .5, cav), 0, 1))); q = np.where(EST(METAL) & (rayon > .30), q * .3, q); ecl = sm(.66, .72, b3 * .6 + b4 * .4) * .8 * ~EST(CHENILLE)
+        k = np.clip(rayon / .32, 0, 1); q = np.where(EST(CHENILLE), .42 * sm(.95, .55, cav), np.where(EST(CAOUT), .45 * b2 + .1, np.clip(.25 + .75 * sm(.30, .95, k * .8 + (b2 - .5) * .8) * (l < .21) + .35 * sm(.9, .5, cav), 0, 1))); q = np.where(EST(METAL) & (rayon > .30), q * .3, q); ecl = sm(.66, .72, b3 * .6 + b4 * .4) * .8 * ~EST(CHENILLE)
     else: q = np.zeros(N, np.float32); ecl = sm(.86, .88, b3 * .5 + b4 * .5) * sm(2.1, 1.6, z) * .5 * (f < 2)
     boue = np.maximum(sm(.38, .62, q * .8 + (gd - .5) * .35 + (b3 - .5) * .30 + .10 * (1 - cav)), ecl) * garde; voile = np.clip(q * .75, 0, .7) * garde
     cb = mix(BOUE, BOUE2, np.clip(sm(.35, .75, b2) * .7 + .35 * sm(.8, .4, z), 0, 1) if A == 'A' else .25 + .5 * b2) * gl_[:, None] * (.85 + .3 * gd)[:, None]

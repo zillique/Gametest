@@ -12,7 +12,7 @@ def assemble(S):
         for i, (f, z) in enumerate(R['roues']): pose('roue', f'roue_{c}{i + 1}', f, l, z, r['roue'] + i * .9, s)
         pose('barbotin', f'barbotin_{c}', *[R['barbotin'][0], l, R['barbotin'][1]], r['barbotin'], s); pose('poulie', f'poulie_{c}', R['poulie'][0] + r['tension'], l, R['poulie'][1], .2, s)
         for i, (f, z) in enumerate(R['rouleaux']): pose('rouleau', f'rouleau_{c}{i + 1}', f, l, z, 0, s)
-        for i, (f, z, a) in enumerate(r['maillons']): pose('maillon', f'maillon_{c}{i:03d}', f, l, z, a, 1)
+        for i, (f, z, a) in enumerate(r['maillons']): pose('maillon', f'maillon_{c}{i:03d}', f, l, z, a, s)
     f, l, z = R['trappe2']; o = ob.new('trappe_chef', ob['trappe'].data); col.objects.link(o); o.location = (l, -f, z)
     for n in ('roue', 'barbotin', 'poulie', 'rouleau', 'maillon'): ob.remove(ob[n])
     print('maillons par cote', r['N'], 'tension', round(r['tension'], 4)); return R, r

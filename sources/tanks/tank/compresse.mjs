@@ -19,5 +19,5 @@ doc.createExtension(ext.KHRTextureBasisu).setRequired(true);
 for (const n of doc.getRoot().listNodes()) { const m = n.getMesh(); if (m) { n.setMesh(null); n.addChild(doc.createNode('forme_' + n.getName()).setMesh(m)); } }   // la compression deplace la forme, pas le repere
 await doc.transform(fn.weld(), fn.reorder({ encoder: MeshoptEncoder }), fn.quantize({ quantizePosition: 14, quantizeTexcoord: 14, quantizeNormal: 8 })); doc.createExtension(ext.EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: ext.EXTMeshoptCompression.EncoderMethod.FILTER });
 fs.mkdirSync(`${S}/livre`, { recursive: true }); await io.write(`${S}/livre/tank.glb`, doc);
-for (const n of ['detail_peinture', 'detail_terre']) fs.writeFileSync(`${S}/livre/${n}.ktx2`, await ktx(await sharp(`${S}/images/${n}.png`).resize(512, 512).png().toBuffer(), 'detail'));
+for (const n of ['detail_peinture', 'detail_terre']) fs.writeFileSync(`${S}/livre/${n}.ktx2`, await ktx(await sharp(`${S}/images/${n}.png`).resize(512, 512).png().toBuffer(), 'uastc'));
 fs.copyFileSync(`${S}/reperes.json`, `${S}/livre/reperes.json`); for (const f of fs.readdirSync(`${S}/livre`)) console.log(f, (fs.statSync(`${S}/livre/${f}`).size / 1e6).toFixed(2), 'Mo');

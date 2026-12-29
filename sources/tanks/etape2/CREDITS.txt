@@ -1,0 +1,4 @@
+Matières (CC0 1.0, ambientCG) : PaintedPlaster015, PaintedWood008C, PaintedWood009C, RoofingTiles012B, Bricks024, Bricks026, PavingStones018, PavingStones017.
+Prises sur une copie GitHub non officielle (zuujis-cc0/ambientcg-materials-*), le site ambientcg.com étant bloqué ici. Licence CC0 lue dans chaque dépôt.
+Ciel (CC0, Poly Haven) : Kloofendal 48d Partly Cloudy (Pure Sky), soleil effacé et couleurs retouchées.
+Fleurs, rideaux, lierre, pains et enseigne : dessinés par divers.py.

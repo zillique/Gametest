@@ -77,7 +77,7 @@ def cyl(a, b, r, n=12, r2=None, ch=0, bout0=False, bout1=True):
     L = (V(*b) - V(*a)).length; r2 = r if r2 is None else r2
     pr = [(0, r)] + ([(L - ch, r2), (L, r2 - ch)] if ch else [(L, r2)]); return revolution(pr, a, b, n, bout0=bout0, bout1=bout1)
 def boulon(p, n, r=.013, h=.012):
-    a = Vector(p); return cyl(a, a + Vector(n).normalized() * h, r, 5, r * .92)   # p et n en (f, l, z)
+    a = Vector(p); return cyl(a, a + Vector(n).normalized() * h, r, 5 if r > .0095 else 4, r * .92)   # p et n en (f, l, z)
 def barre(pts, r=.012, n=6, ferme=False, lobes=0, tours=0, plat=1):
     """tuyau le long de points (f, l, z) ; lobes et tours : section en corde torsadee"""
     P = [V(*p) for p in pts]; bm = bmesh.new(); N = len(P); rang = []; u = None
