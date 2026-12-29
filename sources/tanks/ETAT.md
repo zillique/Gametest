@@ -7,3 +7,6 @@
 - 29/12/2026 : fiche du tank relue par un agent neuf, corrections appliquées, fabrication lancée. Boucle en cours dans la maquette.
 - 29/12/2026 : boucle faite dans la maquette, contrôlée conforme par un agent neuf : 70 immeubles, ceinture de 400 m et circuit par les quatre rues de 382 m ; export Blender par morceau (`exporte.cjs`). Reste : 1,09 million de triangles et 30 matières pour la ville entière, à ramener sous 600 000 à l'écran et 24 matières ; rails tordus, passage serré rue des néons et relief des cratères à corriger à l'étape 2.
 - Étape 2 : fiche `FICHE-QUATRE-IMMEUBLES.md`, relecture en cours.
+- 29/12/2026 : circuit accepté par le commanditaire (« oui » à la question : le circuit vous convient-il ainsi ?). Tracé et formes de la ville figés, hors les trois corrections de l'étape 2.
+- Fiche de l'étape 2 relue, corrections appliquées, fabrication lancée.
+- 29/12/2026 : tank kaki intact fait (59 699 triangles, 5 Mo, rien ne se traverse), copié dans `tank/livre/`. Trois retouches de près en cours.

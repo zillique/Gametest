@@ -1,0 +1,23 @@
+// brut.glb -> tank.glb : triangles comprimes (meshopt), images KTX2 (Basis ETC1S, relief en UASTC si demande). node compresse.mjs <dossier>
+import fs from 'fs'; import path from 'path'; const S = process.argv[2]; // les paquets npm sont dans <dossier>/npm : on passe par un petit fichier range a cote d'eux
+fs.writeFileSync(`${S}/npm/dep.mjs`, "export * as core from '@gltf-transform/core'; export * as ext from '@gltf-transform/extensions'; export * as fn from '@gltf-transform/functions'; export * as mo from 'meshoptimizer'; export { default as sharp } from 'sharp'; export { encodeToKTX2 } from 'ktx2-encoder';");
+const { core: { NodeIO }, ext, fn, mo: { MeshoptEncoder, MeshoptDecoder }, sharp, encodeToKTX2 } = await import(path.resolve(S, 'npm/dep.mjs'));
+await MeshoptEncoder.ready; await MeshoptDecoder.ready; const io = new NodeIO().registerExtensions(ext.ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder }), doc = await io.read(`${S}/brut.glb`);
+const imageDecoder = async b => { const { data, info } = await sharp(b).ensureAlpha().raw().toBuffer({ resolveWithObject: true }); return { data: new Uint8Array(data), width: info.width, height: info.height }; };
+const cache = `${S}/ktx`; fs.mkdirSync(cache, { recursive: true }); const { createHash } = await import('crypto');
+export async function ktx(png, genre) { // genre : couleur, orm, normale, detail
+  const clef = `${cache}/${createHash('md5').update(png).update(genre + 'v7').digest('hex')}.ktx2`; if (fs.existsSync(clef)) return fs.readFileSync(clef);
+  const o = await encodeToKTX2(new Uint8Array(png), { isUASTC: genre === 'uastc', enableDebug: false, generateMipmap: true, imageDecoder, isPerceptual: genre === 'couleur', isSetKTX2SRGBTransferFunc: genre === 'couleur', isNormalMap: false, qualityLevel: { couleur: 128, normale: 128 }[genre] || 200, compressionLevel: 2, needSupercompression: true, isKTX2File: true }); fs.writeFileSync(clef, o); return Buffer.from(o); }
+// Chaque image compressee garde bien UNE valeur grise et UNE transparence. On range donc : couleur ; rugosite + metal, a demi-taille ; pente x + pente y ; creux a part, a demi-taille.
+const lit = async (b, k = 1) => { let i = sharp(b).removeAlpha(); if (k > 1) { const m = await sharp(b).metadata(); i = i.resize(m.width / k, m.height / k, { kernel: 'mitchell' }); } return i.raw().toBuffer({ resolveWithObject: true }); };
+const range = async (png, k, x, y) => { const a = await lit(png, k), n = a.info.width * a.info.height, s = Buffer.alloc(n * 4, 255); for (let i = 0; i < n; i++) { s[i * 4] = s[i * 4 + 1] = s[i * 4 + 2] = a.data[i * 3 + x]; if (y >= 0) s[i * 4 + 3] = a.data[i * 3 + y]; } return sharp(s, { raw: { width: a.info.width, height: a.info.height, channels: 4 } }).png({ compressionLevel: 3 }).toBuffer(); };
+await doc.transform(fn.dedup(), fn.prune({ keepLeaves: true }));
+let tot = 0; const pose = async (t, n, g, img) => { const o = await ktx(img, g); t.setName(n).setImage(new Uint8Array(o)).setMimeType('image/ktx2'); tot += o.length; console.log(n, (o.length / 1e3).toFixed(0), 'ko'); };
+for (const m of doc.getRoot().listMaterials()) { const A = { caisse: 'A', tourelle: 'B', train: 'C' }[m.getName()], l = k => fs.readFileSync(`${S}/images/${k}_${A}.png`), ao = doc.createTexture();
+  await pose(m.getBaseColorTexture(), 'couleur_' + A, 'couleur', l('couleur')); await pose(m.getNormalTexture(), 'normale_' + A, 'normale', await range(l('normale'), 1, 0, 1)); await pose(m.getMetallicRoughnessTexture(), 'rugmetal_' + A, 'orm', await range(l('orm'), A === 'C' ? 1 : 2, 1, 2)); await pose(ao, 'creux_' + A, 'creux', await range(l('orm'), 2, 0, -1)); m.setOcclusionTexture(ao); }
+doc.createExtension(ext.KHRTextureBasisu).setRequired(true);
+for (const n of doc.getRoot().listNodes()) { const m = n.getMesh(); if (m) { n.setMesh(null); n.addChild(doc.createNode('forme_' + n.getName()).setMesh(m)); } }   // la compression deplace la forme, pas le repere
+await doc.transform(fn.weld(), fn.reorder({ encoder: MeshoptEncoder }), fn.quantize({ quantizePosition: 14, quantizeTexcoord: 14, quantizeNormal: 8 })); doc.createExtension(ext.EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: ext.EXTMeshoptCompression.EncoderMethod.FILTER });
+fs.mkdirSync(`${S}/livre`, { recursive: true }); await io.write(`${S}/livre/tank.glb`, doc);
+for (const n of ['detail_peinture', 'detail_terre']) fs.writeFileSync(`${S}/livre/${n}.ktx2`, await ktx(await sharp(`${S}/images/${n}.png`).resize(512, 512).png().toBuffer(), 'detail'));
+fs.copyFileSync(`${S}/reperes.json`, `${S}/livre/reperes.json`); for (const f of fs.readdirSync(`${S}/livre`)) console.log(f, (fs.statSync(`${S}/livre/${f}`).size / 1e6).toFixed(2), 'Mo');

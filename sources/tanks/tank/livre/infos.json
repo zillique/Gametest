@@ -1,0 +1,1 @@
+{"A": {"remplissage": 0.65, "px_par_metre": 194.0, "taille": 2048, "pieces": ["caisse"]}, "B": {"remplissage": 0.656, "px_par_metre": 244.8, "taille": 2048, "pieces": ["tourelle", "masque", "tube", "trappe"]}, "C": {"remplissage": 0.595, "px_par_metre": 338.9, "taille": 1024, "pieces": ["roue", "barbotin", "poulie", "rouleau", "maillon"]}}
