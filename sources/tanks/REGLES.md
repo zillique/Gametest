@@ -63,3 +63,5 @@
 - « oui parfait » répond à : ce niveau de réalisme et ces couleurs conviennent-ils pour toute la ville ? La maison V1 est donc le modèle de rendu.
 - Contrôle : pendant le jeu, aucune lumière, ombre ni reflet du décor fixe n'est recalculé ; seuls tanks, tirs, fumée, destruction et radar le sont. La page donne la liste de ce qui est calculé en direct.
 - Flammes en rubans beiges collés, métal brûlé qui ressemble à de la pierre (29/12/2026) : même grain appliqué partout, feu trop transparent. Contrôle : à l'ombre, le cœur du feu est la zone la plus claire de l'image et sa base est continue ; tôle brûlée regardée à 1 m.
+- Bas des flammes coupé en lignes droites vu de haut (29/12/2026) : panneaux de feu qui traversent la tôle, images prises seulement à hauteur d'homme. Contrôle : vues à 35, 50 et 90 degrés, aucun bord droit.
+- Livre du tank à 6,39 Mo pour 6 permis (29/12/2026) : planche de feu ajoutée sans repeser le tout. Contrôle : poids total du dossier après chaque ajout, 6 000 000 octets au plus.

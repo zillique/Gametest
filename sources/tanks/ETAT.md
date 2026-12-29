@@ -17,3 +17,4 @@
 - 29/12/2026 : rendu de V1 accepté pour toute la ville (« oui parfait »).
 - 29/12/2026 : états abîmé et détruit, tank ennemi : bons au contrôle neuf ; refusés : flammes, métal brûlé, version lointaine. Corrections en cours.
 - 29/12/2026 : feu précalculé (planche de 64 images, 0,72 Mo), métal brûlé lisse, jupe et roues reprises, version lointaine dès 40 m ; relecture par le contrôleur en cours.
+- 29/12/2026 : métal brûlé, jupe et roues CONFORMES. Restent : bas des flammes coupé vu de haut, version lointaine à passer à 58-62 m, dossier à ramener sous 6 Mo, feu en retard d'une image. Corrections en cours.
