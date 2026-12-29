@@ -21,3 +21,4 @@
 - 29/12/2026 : V1 allégée (29 566 / 5 830 / 1 500 triangles, 3 matières de rendu), flaques, enduit, volets et pavés repris ; budget de la ville écrit (etape2/BUDGET.md). Relecture en cours. À trancher par le commanditaire : poids total de la ville, 90 Mo prévus, 150 à 200 estimés.
 - 29/12/2026 : deux versions de la ville acceptées (« ok pourquoi pas ») : ordinateur 150 Mo, téléphone 90 Mo. Tenue des 90 Mo encore à mesurer.
 - 29/12/2026 : relecture de V1 : triangles, matières, enduit CONFORMES ; à reprendre : une flaque, pains, tuiles, géraniums, passage à 33 m, comptes du budget. Corrections en cours.
+- 29/12/2026 : flammes fondues dans le décor, version lointaine à 58-62 m (0,09 % au plus), livre du tank à 5,78 Mo. Reste : détacher les pièces tombées au sol, puis relecture.

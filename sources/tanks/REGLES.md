@@ -74,3 +74,4 @@
 - Reflet précalculé cassé en éclats dans une flaque, vu en avançant (29/12/2026) : vérifié seulement de quelques points fixes. Contrôle : chaque flaque comparée à un vrai miroir, sous 3 angles et en avançant sur 2 m, aucun éclat.
 - Allègement qui abîme des détails déjà acceptés : pains, tuiles, géraniums (29/12/2026). Contrôle : garder les vues acceptées et comparer les mêmes cadrages avant de livrer.
 - Poids avant de jouer compté trop bas, ciel et photos oubliés (29/12/2026). Contrôle : additionner tous les fichiers réellement téléchargés, page et outils compris.
+- Pièce tombée au sol qui tourne avec le tank (29/12/2026) : elle restait attachée à la caisse. Contrôle : avancer le tank de 5 m et le tourner de 90 degrés, chaque pièce au sol bouge de 0 m.

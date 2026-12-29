@@ -32,7 +32,5 @@ await finit(doc, 'tank.glb');
   for (const m of loin.getRoot().listMaterials()) m.setBaseColorTexture(null).setNormalTexture(null).setMetallicRoughnessTexture(null).setOcclusionTexture(null);
   { const vus = new Set(); for (const n of loin.getRoot().listNodes()) { const m = n.getMesh(); if (m && /^(roue|poulie|barbotin|rouleau|maillon)/.test(m.getName())) { if (vus.has(m)) n.dispose(); vus.add(m); } } }   // un seul exemplaire des pieces dessinees en groupe
   await loin.transform(fn.prune({ keepLeaves: true, keepAttributes: true })); await finit(loin, 'tank-loin.glb'); console.log('de loin, total', tot); }
-// feu : une planche de 64 images, une seule valeur (chaleur) et une transparence (suie)
-if (fs.existsSync(`${S}/images/feu.png`)) fs.writeFileSync(`${S}/livre/feu.ktx2`, await ktx(fs.readFileSync(`${S}/images/feu.png`), 'feu'));
 for (const n of ['detail_peinture', 'detail_terre']) fs.writeFileSync(`${S}/livre/${n}.ktx2`, await ktx(await sharp(`${S}/images/${n}.png`).resize(512, 512).png().toBuffer(), 'uastc'));
 fs.copyFileSync(`${S}/reperes.json`, `${S}/livre/reperes.json`); for (const f of fs.readdirSync(`${S}/livre`)) console.log(f, (fs.statSync(`${S}/livre/${f}`).size / 1e6).toFixed(2), 'Mo');

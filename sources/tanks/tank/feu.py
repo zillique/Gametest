@@ -1,7 +1,7 @@
-"""Feu de carburant calcule d'avance : gaz chaud simule en volume, puis planche de 64 images en boucle (8 x 8, 30 images par seconde).
-python feu.py <dossier de travail> [hauteur en cellules]   ecrit <dossier>/images/feu.png : gris = chaleur de la flamme, transparence = suie. Le simulateur de Blender 5.3.1 livre pour Python ne demarre pas (erreur interne) : le calcul est refait ici."""
+"""Feu de carburant calcule d'avance : gaz chaud simule en volume, puis planche de 56 images en boucle (8 x 7, 30 images par seconde).
+python feu.py <dossier de travail> [hauteur en cellules]   ecrit <dossier>/livre/feu.webp : chaleur de la flamme, puis suie. Le simulateur de Blender 5.3.1 livre pour Python ne demarre pas (erreur interne) : le calcul est refait ici."""
 import sys, os, time, numpy as np; from scipy import fft, ndimage as nd; from PIL import Image
-T, NZ = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 176
+T, NZ = sys.argv[1], next((int(a) for a in sys.argv[2:] if a.isdigit()), 176)
 H = 3.6; h = H / NZ; NX, NY = int(2.7 / h) // 8 * 8, int(1.5 / h) // 8 * 8; CHAUFFE, BOUCLE, FONDU, SOUS = 60, 64, 20, 2; dt = 1 / 30 / SOUS; rg = np.random.default_rng(5)
 Z, Y, X = np.meshgrid(*[np.arange(n, dtype='f4') for n in (NZ, NY, NX)], indexing='ij'); xm, ym, zm = (X - NX / 2) * h, (Y - NY / 2) * h, Z * h
 kx, ky = [2 * np.cos(2 * np.pi * np.arange(n) / n) - 2 for n in (NX // 2 + 1, NY)]; kx = 2 * np.cos(2 * np.pi * np.arange(NX // 2 + 1) / NX) - 2; kz = 2 * np.cos(np.pi * np.arange(NZ) / NZ) - 2
@@ -13,9 +13,10 @@ def pression(u, v, w, div):
     d = (np.roll(u, -1, 2) - np.roll(u, 1, 2) + np.roll(v, -1, 1) - np.roll(v, 1, 1)) / 2; g = np.zeros_like(w); g[1:-1] = (w[2:] - w[:-2]) / 2; g[0] = w[1] / 2; d += g - div
     F = fft.dct(d, axis=0, workers=2); F = fft.rfft2(F, axes=(1, 2), workers=2); F /= K; F[0, 0, 0] = 0; p = fft.idct(fft.irfft2(F, s=(NY, NX), axes=(1, 2), workers=2), axis=0, workers=2).astype('f4')
     u -= (np.roll(p, -1, 2) - np.roll(p, 1, 2)) / 2; v -= (np.roll(p, -1, 1) - np.roll(p, 1, 1)) / 2; w[1:-1] -= (p[2:] - p[:-2]) / 2; w[0] = 0
+SEUL = '--planche' in sys.argv   # refait seulement la planche, a partir du calcul garde dans feu.npy
 u, v, w, q, s = [np.zeros((NZ, NY, NX), 'f4') for _ in range(5)]; nap = [bruit(.10 / h, (NY, NX)) for _ in range(4)]; bas = np.exp(-(zm / .07) ** 2); IM = []; t0 = time.time()
 bord = (np.clip((1.33 - np.abs(xm)) / .15, 0, 1) * np.clip((.73 - np.abs(ym)) / .10, 0, 1)).astype('f4')   # loin des bords, rien ne passe d'un cote a l'autre
-for n in range((CHAUFFE + BOUCLE + FONDU) * SOUS):
+for n in range(0 if SEUL else (CHAUFFE + BOUCLE + FONDU) * SOUS):
     t = n * dt; ph = [np.cos(t * a + b) for a, b in ((5.1, 0), (6.3, 2), (7.9, 4), (4.2, 1))]; tache = sum(a * b for a, b in zip(ph, nap)) / 1.4
     rayon = (xm[0] / .84) ** 2 + (ym[0] / .42) ** 2; nappe = np.clip((1.05 - rayon) * 3 + .35 * tache, 0, 1); src = bas * nappe[None]
     q = np.maximum(q, src * (.80 + .20 * np.clip(tache, -1, 1))); w += dt * src * 9
@@ -33,11 +34,20 @@ for n in range((CHAUFFE + BOUCLE + FONDU) * SOUS):
         # regard de face : la suie de devant cache la flamme de derriere
         cs = np.cumsum(s, axis=1) * h; voile = np.exp(-2.2 * cs); em = nd.gaussian_filter(np.clip(q * 1.35, 0, 1) ** 1.4, .4) * voile; F = 1 - np.exp(-(em * (.45 + .55 * np.clip(zm / .35, 0, 1))).sum(1) * h * 4.6); S = 1 - np.exp(-3.4 * s.sum(1) * h); IM.append((F, S))
     if n % 40 == 0: print(n, 'chaleur %.2f suie %.2f montee %.1f m/s' % (q.max(), s.max(), w.max()), round(time.time() - t0), 's', flush=True)
-A = np.array(IM); L = A[:BOUCLE].copy()
-for i in range(FONDU): k = (i + 1) / (FONDU + 1); k = k * k * (3 - 2 * k); L[i] = A[BOUCLE + i] * (1 - k) + A[i] * k    # la fin rejoint le debut
-np.save(f'{T}/images/feu.npy', L.astype('f2')); C = 256; P = np.zeros((C * 8, C * 8, 4), 'u1')
+A = np.array(IM); L = np.load(f'{T}/images/feu.npy').astype('f4') if SEUL else A[:BOUCLE].copy()
+for i in range(0 if SEUL else FONDU): k = (i + 1) / (FONDU + 1); k = k * k * (3 - 2 * k); L[i] = A[BOUCLE + i] * (1 - k) + A[i] * k    # la fin rejoint le debut
+np.save(f'{T}/images/feu.npy', L.astype('f2'));
+M = L[:56].copy()   # 56 images gardees : planche plus legere, la fin est fondue une seconde fois avec le debut
+for i in range(8): k = (i + .5) / 8; k = k * k * (3 - 2 * k); M[i] = L[56 + i] * (1 - k) + L[i] * k
+L = M
+# cases de 192 points : 1,9 cm par point, la finesse du calcul. En haut la chaleur (1536 x 1344), en dessous la suie, douce, quatre fois plus petite (384 x 336). Une seule valeur par point.
+C = 192; P = np.zeros((C * 7 + C * 7 // 4, C * 8), 'u1'); Q = np.zeros((C * 7, C * 8), 'f4')
 for i, (F, S) in enumerate(L):
-    for k, a in ((0, F ** .8), (3, S)):
-        im = np.asarray(Image.fromarray(a[::-1].astype('f4')).resize((C, C), Image.BICUBIC)); b = np.minimum(np.arange(C), np.arange(C)[::-1]); m = np.clip(b / 10, 0, 1); im = im * m[None] * np.clip(np.arange(C) / 40, 0, 1)[:, None]; im[-2:] = im[-3]
-        P[i // 8 * C:(i // 8 + 1) * C, i % 8 * C:(i % 8 + 1) * C, k] = np.clip(im * 255, 0, 255).round()
-P[..., 1] = P[..., 2] = P[..., 0]; Image.fromarray(P).save(f'{T}/images/feu.png'); print('planche', P[..., 0].mean(), P[..., 3].mean())
+    F = F * np.clip((.90 - np.abs(np.linspace(-1, 1, F.shape[1]))) / .08, 0, 1); S = nd.gaussian_filter(S, 2.2)
+    for k, a in ((0, F ** .8), (1, S)):
+        im = np.asarray(Image.fromarray(a[::-1].astype('f4')).resize((C, C), Image.BICUBIC)); b = np.minimum(np.arange(C), np.arange(C)[::-1]); im = im * np.clip(b / 8, 0, 1)[None] * np.clip(np.arange(C) / 30, 0, 1)[:, None]; im[-2:] = im[-3]
+        y, x = i // 8 * C, i % 8 * C
+        if k: Q[y:y + C, x:x + C] = im
+        else: P[y:y + C, x:x + C] = np.clip(im * 255, 0, 255).round()
+P[C * 7:, :C * 2] = np.clip(Q.reshape(C * 7 // 4, 4, C * 2, 4).mean((1, 3)) * 255, 0, 255).round()
+Image.fromarray(P).save(f'{T}/images/feu.png'); Image.fromarray(P).convert('RGB').save(f'{T}/livre/feu.webp', quality=int(os.environ.get('QF', 90)), method=6); print('feu.webp', os.path.getsize(f'{T}/livre/feu.webp'))
