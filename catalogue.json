@@ -1,0 +1,7 @@
+[
+ {"titre":"Jeux de voiture","texte":"Même jeu, quatre façons de le demander. Glissez le doigt pour diriger.","credits":"jeux/voiture-credits.txt","pages":[
+  {"dossier":"jeux/voiture-1-classique","nom":"1. Demande classique","moteur":"Three.js"},
+  {"dossier":"jeux/voiture-2-type-unreal","nom":"2. Demande type Unreal","moteur":"Three.js"},
+  {"dossier":"jeux/voiture-3-type-unity","nom":"3. Demande type Unity","moteur":"Three.js"},
+  {"dossier":"jeux/voiture-4-premium","nom":"4. Demande premium","moteur":"Three.js"}]}
+]
