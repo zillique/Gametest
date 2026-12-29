@@ -1,3 +1,5 @@
 # Où en est le jeu de tanks
 - 29/12/2026 : règles et fiche du morceau pilote écrites. À faire : contrôle de la fiche par un agent neuf, puis fabrication du carrefour, contrôle, essai sur son téléphone, son avis. Rien n'est étendu avant.
 - 29/12/2026 : plan de la ville écrit, fiche contrôlée deux fois par un agent neuf, corrections appliquées. Étape 1 (maquette des quatre rues) lancée.
+- 29/12/2026 : maquette des quatre rues faite (`maquette/`, plan unique `plan.json`, contrôles par `node controles.mjs`). Montrée au commanditaire, avis attendu avant l'étape 2 (un immeuble fini par quartier, une flaque, le tank).
+- 29/12/2026 : test à l'aveugle par un agent neuf : quatre quartiers reconnus, aucune confusion, aucun voisin identique. À corriger à l'étape 2 : appui visible du wagon suspendu ; tour radar à poser hors de la chaussée et fond moins vide au nord ; rue des néons un peu trop chargée ; ruines trop « jouet », portes et tableaux répétés ; voiture bleue trop près de la terrasse ; panneau orange à vérifier près de la statue ; tank à refaire entièrement.

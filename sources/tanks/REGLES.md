@@ -42,3 +42,8 @@
 
 ## Erreurs à ne pas refaire
 (une ligne par erreur : l'erreur, sa cause, le contrôle qui la trouve, la date)
+- Ombres trop bleues (29/12/2026) : ciel très bleu utilisé tel quel comme éclairage. Contrôle : un trottoir clair à l'ombre garde sa couleur.
+- Deux arbres dans des immeubles (29/12/2026) : objets jamais contrôlés contre les murs. Contrôle : `maquette/controles.mjs`, 0 objet traversé.
+- Climatiseurs devant les enseignes (29/12/2026) : posés au hasard. Contrôle : lire chaque enseigne sur l'image.
+- Rails en pointillés (29/12/2026) : relief du sol plus haut que le rail. Contrôle : vue plongeante sur le rail.
+- Rayures blanches sur un toit (29/12/2026) : jour entre les rangs de tuiles. Contrôle : regarder les toits d'en bas.
