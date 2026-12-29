@@ -3,6 +3,7 @@ import * as THREE from 'three';
 const V = (f, l, z) => new THREE.Vector3(l, z, f), lisse = k => k * k * (3 - 2 * k), borne = k => Math.min(1, Math.max(0, k));
 const JF = [[3.18, 1.86], [1.84, .70], [.68, -.46], [-.48, -1.62], [-1.64, -3.02]], HAUT = 1.285, BAS = .66;
 // jupes touchees selon l'etat. tombe : couchee au sol (f, l, lacet, appui) ; pend : tenue par une seule charniere, celle de derriere ou celle de devant (angle, ecart, 1 = devant) ; ouvre : soulevee vers l'exterieur (angle, travers) ; plie : bas releve vers l'exterieur (courbure, bout le plus touche)
+export const TOMBEES = { abime: [2], detruit: [4, 6] };   // celles qui finissent au sol
 export const JUPES = {
   abime: { 2: ['tombe', .75, 2.72, .32, .03], 3: ['plie', 1.5, 1] },
   detruit: { 0: ['ouvre', .42, .10], 4: ['tombe', -4.0, 2.05, -.5, .05], 6: ['tombe', 1.75, -2.95, -.38, .04], 7: ['pend', -.34, .17, 1], 8: ['pend', .30, .12] },
@@ -23,7 +24,10 @@ export function caisseSouple({ geometry: g, piece }) {
   for (let i = 0; i < a.position.count; i++) { v.fromBufferAttribute(a.position, i); A.position.push(v.x, v.y, v.z); v.fromBufferAttribute(a.normal, i).normalize(); A.normal.push(v.x, v.y, v.z); A.uv.push(a.uv.getX(i), a.uv.getY(i)); A.piece.push(Math.round(piece.getX(i) * 16) - 1); }
   const P0 = new Float32Array(A.position), N0 = new Float32Array(A.normal), n = P0.length / 3, geo = new THREE.BufferGeometry(); geo.setIndex(I); geo.setAttribute('position', new THREE.BufferAttribute(P0.slice(), 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N0.slice(), 3)); geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(A.uv), 2)); geo.setAttribute('aRepos', new THREE.BufferAttribute(P0, 3)); geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 6);
   const parJupe = Array.from({ length: 10 }, () => []); A.piece.forEach((k, i) => k >= 0 && parJupe[k].push(i)); const avant = new Array(10).fill(''), p = new THREE.Vector3(), t1 = new THREE.Vector3(), t2 = new THREE.Vector3(), N = new THREE.Vector3(), E = 2e-3;
-  return { geo, triangles: I.length / 3, maj(ordres, sol) { // ordres : { jupe: [[regle, avancement], ...] }
+  // une jupe tombee est dessinee a part, avec les memes points : la caisse perd ses triangles, l'autre objet ne prend que ceux-la. Aucun triangle en double.
+  const tri = Array.from({ length: 11 }, () => []), listes = {}; for (let t = 0; t < I.length; t += 3) tri[A.piece[I[t]] + 1].push(I[t], I[t + 1], I[t + 2]);
+  const indices = cle => listes[cle] ||= new THREE.BufferAttribute((n > 65535 ? Uint32Array : Uint16Array).from(tri.flatMap((l, i) => (cle[0] === '-') !== cle.slice(1).split(',').includes(String(i - 1)) ? l : [])), 1), parts = {}, entier = geo.index;
+  return { geo, triangles: I.length / 3, detache(l) { const x = l.length ? indices('-' + l) : entier; if (geo.index !== x) geo.setIndex(x); }, part(l) { return parts[l] ||= (() => { const g = new THREE.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(indices('+' + l)); g.boundingSphere = geo.boundingSphere; return g; })(); }, maj(ordres, sol) { // ordres : { jupe: [[regle, avancement], ...] }
     let change = false; for (let j = 0; j < 10; j++) { const o = (ordres[j] || []).filter(q => q[1] > 0), c = JSON.stringify([o, sol]); if (c === avant[j]) continue; avant[j] = c; change = true;
       const F = q => { for (const [r, k] of o) bouge(q, j, r, k, sol); return q; };
       for (const i of parJupe[j]) { p.fromArray(P0, i * 3); N.fromArray(N0, i * 3); if (o.length) { t1.set(Math.abs(N.x) > .6 ? 0 : 1, Math.abs(N.x) > .6 ? 1 : 0, 0).cross(N).normalize(); t2.crossVectors(N, t1); t1.multiplyScalar(E).add(p); t2.multiplyScalar(E).add(p); F(t1); F(t2); F(p); N.crossVectors(t1.sub(p), t2.sub(p)).normalize(); } geo.attributes.position.setXYZ(i, p.x, p.y, p.z); geo.attributes.normal.setXYZ(i, N.x, N.y, N.z); } }
