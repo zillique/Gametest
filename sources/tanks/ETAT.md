@@ -13,3 +13,4 @@
 - 29/12/2026 : allure du tank kaki acceptée par le commanditaire, « non c'est bon » (rien à changer : couleur, usure, forme). Restent les trois retouches de près.
 - 29/12/2026 : première maison réaliste (V1) faite, lumière calculée ici en 24 minutes, 0 unité Colab ; copiée dans `etape2/livre/`. Retouche demandée avant contrôle : pavés trop unis, lumière trop plate et jaune, vitres et fleurs peu crédibles.
 - 29/12/2026 : tank kaki intact CONFORME au second contrôle (59 968 triangles, 5,5 Mo). En cours : états détruit, abîmé, en feu, tank ennemi, version lointaine.
+- 29/12/2026 : V1 retouchée, contrôleur neuf : réaliste et coloré, refusée de peu (reflets des flaques, enduit écaillé flou, volets trop bleutés). Aperçu montré au commanditaire. Corrections et budget de la ville en cours.

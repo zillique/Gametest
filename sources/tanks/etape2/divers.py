@@ -7,23 +7,33 @@ def pose(n, im, x, y, w, h):
     moy = (a[..., :3] * m).sum((0, 1)) / max(m.sum(), 1); b = np.where(g > .02, f / np.maximum(g, .02), moy); a[..., :3] = np.where(m > .6, a[..., :3], b); at.paste(Image.fromarray(a.clip(0, 255).astype(np.uint8)), (x, y)); zones[n] = [(x + 1) / W, (y + h - 1) / W, (x + w - 1) / W, (y + 1) / W]
 def vide(w, h): im = Image.new('RGBA', (w * K, h * K), (0, 0, 0, 0)); return im, ImageDraw.Draw(im)
 def teinte(c, m): return tuple(int(max(0, min(255, v * m))) for v in c) + (255,)
-def fleur(d, x, y, r, a0, m):
-    for i in range(5):
-        a = a0 + i * 1.257; px, py = x + math.cos(a) * r * .55, y + math.sin(a) * r * .55; e = r * .5; q = m * (.88 + .2 * R.random()); d.ellipse([px - e, py - e, px + e, py + e], fill=teinte((228, 222, 222), q)); d.ellipse([px - e * .6, py - e * .75, px + e * .55, py + e * .3], fill=teinte((250, 246, 244), min(1.04, q * 1.06)))
-        d.line([x, y, px + math.cos(a) * e * .5, py + math.sin(a) * e * .5], fill=teinte((175, 150, 158), q), width=max(1, int(r * .06)))
-    d.ellipse([x - r * .13, y - r * .13, x + r * .13, y + r * .13], fill=(236, 214, 130, 255))
-im, d = vide(256, 256); c = 128 * K
-for r0, n, m in ((92, 26, .55), (78, 22, .75), (55, 14, .9), (24, 6, 1.0)):
-    for i in range(n): a = i / n * 6.283 + R.random() * .4; r = r0 * (.75 + .35 * R.random()) * K; fleur(d, c + math.cos(a) * r, c + math.sin(a) * r * .86, (20 + 7 * R.random()) * K, R.random() * 6, m * (1.06 - .22 * (math.sin(a) > 0)))
-pose('fleur', im, 0, 0, 256, 256)
+def pixels(n, fn, x, y, w=128, s=3):   # petite image calculee point par point ; fn(x, y) de -1 a 1 -> couleur 0..1, presence
+    v, u = np.mgrid[0:w * s, 0:w * s] / (w * s) * 2 - 1; c, a = fn(u, -v); pose(n, Image.fromarray((np.dstack([c.clip(0, 1), a.clip(0, 1)]) * 255).astype(np.uint8), 'RGBA'), x, y, w, w)
+G_ = Image.fromarray((R.random((96, 96)) * 255).astype(np.uint8)); grain = np.asarray(G_.resize((384, 384), 3), float) / 255 - .5
+def petite_fleur(k):   # cinq petales inegaux, nervures fines, coeur pale
+    def fn(x, y):
+        c = np.ones((*x.shape, 3)); a = np.zeros(x.shape)
+        for i in (0, 2, 4, 1, 3):
+            t = i * 1.2566 + k * .7 + R.normal(0, .1); L = .93 * R.uniform(.82, 1.02); l = .4 * R.uniform(.85, 1.1); u = x * np.cos(t) + y * np.sin(t); v = -x * np.sin(t) + y * np.cos(t); q = u / L; b = l * np.sqrt(np.clip(np.sin(np.clip(q, 0, 1) ** 1.25 * 3.1416), 0, 1)) * (1 + .06 * np.sin(q * 23 + i)); m = (np.abs(v) < b) & (q > 0) & (q < 1 - .07 * np.exp(-(v / .07) ** 2)); bord = np.clip((b - np.abs(v)) / .09, 0, 1)
+            s = (.62 + .42 * q) * (.72 + .28 * bord) * (1 - .13 * (np.sin(v / np.maximum(b, .05) * 11) > .8) * (q < .75)) * R.uniform(.88, 1.06) + grain * .1; g = np.dstack([s, s * (.97 - .1 * (1 - q)), s * (.97 - .06 * (1 - q))]); c[m] = g[m]; a[m] = 1
+        r = np.hypot(x, y); m = r < .1; c[m] = np.array([.95, .9, .62]) * (.8 + .4 * grain[m][:, None]); return c, a
+    return fn
+def feuille_g(k):   # feuille de geranium : ronde, dentelee, echancree, anneau sombre et nervures
+    vert_ = [(.33, .46, .16), (.27, .41, .15), (.40, .50, .17), (.46, .46, .16)][k]
+    def fn(x, y):
+        y = y + .28; r = np.hypot(x, y); t = np.arctan2(x, y); b = (1.1 - .1 * np.abs(t) ** 1.5 * .3) * (1 - .13 * np.abs(np.sin(t * 3.5 + .1 * k)) ** 3) * (1 + .025 * np.sin(t * 38 + k)); b = b * np.where(np.abs(t) > 2.75, .16, 1) * .86; q = r / b; m = q < 1
+        ner = sum(np.exp(-((t - a) * r / .016) ** 2) for a in np.linspace(-2.3, 2.3, 7)) + .5 * sum(np.exp(-((((t - a) * r) - s * np.clip(r - .35, 0, 1) * .5) / .012) ** 2) for a in np.linspace(-2.3, 2.3, 7) for s in (-1, 1)) * (r > .35); an = np.exp(-((q - .6 - grain * .15) / .13) ** 2)
+        s = .82 + .2 * np.cos(t * 7) * q * .5 + .3 * grain + .12 * q; c = np.array(vert_) * s[..., None]; c = c * (1 - .38 * an[..., None]) + np.array([.42, .5, .25]) * np.clip(ner, 0, 1)[..., None] * .3; c = c * np.where(q > .93, 1.25, 1)[..., None]
+        if k == 3: c = c * (1 - (q > .75)[..., None] * .4) + np.array([.42, .24, .1]) * (q > .75)[..., None] * .4
+        return c, m.astype(float)
+    return fn
+for k in range(4): pixels(f'fleur{k}', petite_fleur(k), k % 2 * 128, k // 2 * 128)
 def feuille(d, x, y, r, a0, m, lobes=7, pro=.16, col=(110, 158, 62)):
     q = [(x + math.cos(a0 + t) * r * (1 - pro * abs(math.sin(t * lobes / 2 + 1.57)) - .35 * math.exp(-((t - math.pi) / .35) ** 2)), y + math.sin(a0 + t) * r * (1 - pro * abs(math.sin(t * lobes / 2 + 1.57)) - .35 * math.exp(-((t - math.pi) / .35) ** 2))) for t in np.linspace(0, 6.283, 90)]
     d.polygon([(px + r * .06, py + r * .08) for px, py in q], fill=teinte(col, m * .45)); d.polygon(q, fill=teinte(col, m)); b = (x - math.cos(a0) * r * .6, y - math.sin(a0) * r * .6)
     for t in np.linspace(-1.9, 1.9, 7): e = (x + math.cos(a0 + t) * r * .78, y + math.sin(a0 + t) * r * .78); d.line([b, e], fill=teinte((168, 196, 112), m), width=max(1, int(r * .035)))
-im, d = vide(256, 256)
-for m, n, r0 in ((.45, 26, 100), (.7, 22, 88), (.95, 18, 70), (1.12, 9, 40)):
-    for i in range(n): a = R.random() * 6.283; r = r0 * R.random() ** .5 * K; feuille(d, c + math.cos(a) * r, c + math.sin(a) * r, (24 + 14 * R.random()) * K, R.random() * 6, m * (.85 + .3 * R.random()))
-pose('geranium', im, 256, 0, 256, 256)
+c = 128 * K
+for k in range(4): pixels(f'feuille{k}', feuille_g(k), 256 + k % 2 * 128, k // 2 * 128)
 for k, col in enumerate([(92, 140, 54), (112, 152, 58), (150, 122, 52)]):
     im, d = vide(256, 256)
     for i in range(6): x0, y0 = (40 + 176 * R.random()) * K, 250 * K; d.line([(x0, y0), (x0 + 50 * K * (R.random() - .5), 120 * K), (x0 + 90 * K * (R.random() - .5), 12 * K)], fill=(92, 66, 44, 255), width=3 * K)
@@ -35,13 +45,15 @@ im = Image.new('RGBA', (256 * K, 256 * K), (236, 228, 208, 255)); d = ImageDraw.
 for y in range(0, 256, 4): d.line([0, y * K, 256 * K, y * K], fill=(222, 212, 190, 255), width=1)
 for x in range(16, 256, 32):
     for y in range(24, 256, 40):
-        for i in range(6): a = i * 1.047; d.ellipse([(x + 7 * math.cos(a) - 3.4) * K, (y + 7 * math.sin(a) - 3.4) * K, (x + 7 * math.cos(a) + 3.4) * K, (y + 7 * math.sin(a) + 3.4) * K], fill=(178, 166, 142, 255))
+        for i in range(6): a = i * 1.047; d.ellipse([(x + 7 * math.cos(a) - 3.4) * K, (y + 7 * math.sin(a) - 3.4) * K, (x + 7 * math.cos(a) + 3.4) * K, (y + 7 * math.sin(a) + 3.4) * K], fill=(208, 199, 178, 255))
 d.rectangle([0, 238 * K, 256 * K, 246 * K], fill=(196, 180, 150, 255)); pose('rideau', im, 512, 0, 256, 256)
 im = Image.new('RGBA', (8, 8), (255, 255, 255, 255)); pose('blanc', im, 768, 0, 64, 64)
-# croute de pain
-n = R.random((64, 64)); n = np.array(Image.fromarray((n * 255).astype(np.uint8)).resize((256, 256), 3)).astype(float) / 255; g = np.array([[[226, 158, 78]]]) * (.72 + .45 * n[..., None]); im = Image.fromarray(np.dstack([g.clip(0, 255), np.full((256, 256), 255)]).astype(np.uint8)); d = ImageDraw.Draw(im)
-for x in range(20, 256, 50): d.line([x, 60, x + 34, 196], fill=(246, 214, 150, 255), width=13); d.line([x + 8, 60, x + 42, 196], fill=(150, 88, 38, 255), width=3)
-pose('pain', im.filter(ImageFilter.GaussianBlur(1)), 832, 0, 128, 256)
+# croute de pain : de haut en bas la longueur, de gauche a droite le tour
+v, u = np.mgrid[0:512, 0:256]; v, u = v / 512, u / 256; n1, n2, n3 = (np.asarray(Image.fromarray((R.random((a, b)) * 255).astype(np.uint8)).resize((256, 512), 3), float) / 255 - .5 for a, b in ((14, 8), (60, 34), (240, 130))); dos = np.sin(u * 3.1416)
+c = np.array([.72, .45, .19])[None, None] * (.62 + .5 * dos + .3 * n1 + .22 * n2 + .16 * n3)[..., None] * np.array([1, .97, .9]) ** (1 - dos)[..., None]; c *= (1 - .45 * np.exp(-np.minimum(v, 1 - v) / .05))[..., None]
+for k in range(4): e = (v - .2 - k * .2 - (u - .5) * .3) + .012 * n1; o = np.clip((.33 - np.abs(u - .5 + .05 * n1)) / .1, 0, 1); o = o * o * (3 - 2 * o); f_ = np.exp(-(e / .03) ** 2) * o; c = c * (1 - f_[..., None] * .9) + np.array([.95, .78, .5]) * (.85 + .5 * n3[..., None]) * f_[..., None] * .9; c *= (1 - .55 * np.exp(-((e - .05) / .012) ** 2) * o)[..., None]
+fa = np.clip(n1 + n2 * .9 + n3 * .8 - .12, 0, 1)[..., None] * 1.3 * dos[..., None]; c = c * (1 - fa) + np.array([.95, .9, .8]) * fa
+im = Image.fromarray((np.dstack([c.clip(0, 1), np.ones(u.shape)]) * 255).astype(np.uint8), 'RGBA'); pose('pain', im, 832, 0, 128, 256)
 # enseigne : bois peint use, lettres dorees, epi
 w, h = 698, 512; im = Image.new('RGBA', (w * 2, h * 2), (86, 42, 26, 255)); d = ImageDraw.Draw(im); OR = (246, 202, 62, 255); F = lambda t, b='DejaVuSerif-Bold': ImageFont.truetype(f'/usr/share/fonts/truetype/dejavu/{b}.ttf', t)
 d.rounded_rectangle([44, 44, w * 2 - 44, h * 2 - 44], 70, outline=OR, width=16); d.rounded_rectangle([74, 74, w * 2 - 74, h * 2 - 74], 50, outline=(196, 130, 48, 255), width=6)

@@ -1,11 +1,12 @@
 """Transforme la lumiere calculee en images pour la page. python habille.py <dossier> [lots]
 lum_<lot>_a.png : lumiere qui rebondit et ciel (racine carree, divisee par le maximum note dans lum.json)
 lum_<lot>_b.png : rouge = part de soleil, vert = salissure, bleu = mousse et eau"""
-import sys, json, os, numpy as np; from PIL import Image; from scipy.ndimage import gaussian_filter, map_coordinates
+import sys, json, os, numpy as np; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from PIL import Image; from scipy.ndimage import gaussian_filter, map_coordinates
 S = sys.argv[1]; D = np.load(f'{S}/scene.npz', allow_pickle=True); f = f'{S}/lum.json'; J = json.load(open(f)) if os.path.exists(f) else {}
 G = gaussian_filter(np.random.default_rng(5).random((512, 512)), 1.6, mode='wrap'); G = (G - G.mean()) / G.std()
 br = lambda a, b: map_coordinates(G, [(a * 4) % 512, (b * 4) % 512], order=1, mode='grid-wrap')
 fbm = lambda a, b: br(a * .5, b * .5) * .65 + br(a * 1.3 + 9, b * 1.3) * .35
+FLAQUES = [(-1.5, 12.6, 1.5, .85), (2.1, 17.2, .75, 1.5), (-.9, 21.5, 1.15, 1.0), (3.2, 27.5, .6, 1.3)]   # centre x, z et rayons
 pas = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 for lot in sys.argv[2:] or [str(q) for q in D['lots']]:
     L = np.load(f'{S}/lum_{lot}.npz'); ig, so, va, bl = L['ig'].copy(), L['soleil'].copy(), L['valide'], L['bloc']; H, W = va.shape; A = np.dstack([ig, so]); plein = va.copy(); b2 = bl.copy(); VO = ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1))
@@ -23,15 +24,28 @@ for lot in sys.argv[2:] or [str(q) for q in D['lots']]:
         for dy, dx in VO:
             q = np.roll(A, (dy, dx), (0, 1)); m = (np.roll(bl, (dy, dx), (0, 1)) == bl) & (np.abs(np.log((q[..., :3].sum(2) + .02) / (A[..., :3].sum(2) + .02))) < .45); w = m * (1. if dy == 0 or dx == 0 else .7); su += q * w[..., None]; nb += w
         s4 = A[..., 3].copy(); A = su / nb[..., None]; A[..., 3] = s4 * .6 + A[..., 3] * .4
-    A[..., :3] = A[..., :3] * .5 + (A[..., :3] @ [.2126, .7152, .0722])[..., None] * [1.06, 1., .9] * .5   # rebond un peu moins colore : une surface claire a l'ombre garde sa couleur
+    A[..., :3] = A[..., :3] * .62 + (A[..., :3] @ [.2126, .7152, .0722])[..., None] * .38; A[..., :3] *= [.86, .99, 1.24]   # l'ombre tire vers le bleu, comme sous un ciel d'apres la pluie ; commun a toute la ville
+    # creux : un point plus sombre que ses voisins de la meme piece l'est un peu plus encore (avant-toits, stores, volets, appuis)
+    li = A[..., :3].sum(2) + .01; fl = li.copy()
+    for k_ in range(15):
+        su, nb = fl * 1., np.ones((H, W))
+        for dy, dx in VO[:4]: m = np.roll(bl, (dy, dx), (0, 1)) == bl; su += np.roll(fl, (dy, dx), (0, 1)) * m; nb += m
+        fl = su / nb
+        if k_ == 0: li = fl.copy()
+    A[..., :3] *= (np.clip(li / fl, .3, 1.15) ** .7)[..., None]
     ig, so = np.maximum(A[..., :3], 0), np.clip(A[..., 3], 0, 1); mx = float(np.percentile(ig[va], 99.7)) * 1.05
     P, N, x, y = D[f'{lot}_P'], D[f'{lot}_N'], D[f'{lot}_x'], D[f'{lot}_y']; h = P[:, 0] * 1. + P[:, 2] * 1.; mur = np.abs(N[:, 1]) < .4; sale = np.zeros(len(P)); mou = np.zeros(len(P))
     vert = P[:, 1]; n1, n2 = fbm(h, vert), fbm(h * .3 + 3, vert * .3)
-    sale += np.where(mur, .13 + .05 * n1 + .05 * n2, .12 + .06 * fbm(P[:, 0], P[:, 2])); sale += mur * pas(.9, .05, vert + .1 * n1) * .42; mou += mur * pas(.55, .0, vert + .1 * n1) * .5 * (N[:, 2] < .3)
+    sale += np.where(mur, .13 + .08 * n1 + .1 * n2, .16 + .1 * fbm(P[:, 0], P[:, 2])); sale += mur * (pas(1.25, .15, vert + .28 * n2 + .1 * n1) * .5 + pas(.35, .0, vert + .05 * n1) * .25) * (vert < 3); mou += mur * pas(.55, .0, vert + .1 * n1) * .5 * (N[:, 2] < .3)
     for c in D[f'{lot}_c']:
-        a, b, n, lon, fo = c[:3], c[3:6], c[6:9], c[9], c[10]; d = b - a; l = np.linalg.norm(d); d /= l; q = P - a; t = q @ d; k = (t > -.05) & (t < l + .05) & (np.abs(q @ n) < .25) & (q[:, 1] < .02) & (q[:, 1] > -lon * 2.5) & (N @ n > .3); t, v = t[k], -q[k, 1]; r = br(t * 5.5 + a[2] * 3, np.full(len(t), a[1])) * .5 + br(t * 9, v * .15 + a[1]) * .5; sale[k] += fo * .34 * np.clip(.45 + .5 * r, 0, 1.4) * np.exp(-v / lon * (1.2 + .5 * br(t * 7, t * 0 + 3)).clip(.5, 3))
+        a, b, n, lon, fo = c[:3], c[3:6], c[6:9], c[9], c[10]; d = b - a; l = np.linalg.norm(d); d /= l; q = P - a; t = q @ d; k = (t > -.05) & (t < l + .05) & (np.abs(q @ n) < .25) & (q[:, 1] < .02) & (q[:, 1] > -lon * 2.5) & (N @ n > .3); t, v = t[k], -q[k, 1]; r = br(t * 5.5 + a[2] * 3, np.full(len(t), a[1])) * .5 + br(t * 9, v * .15 + a[1]) * .5; sale[k] += fo * np.clip(.22 + .8 * r, 0, 1.5) * np.exp(-v / lon * (1.2 + .5 * br(t * 7, t * 0 + 3)).clip(.5, 3))
+    # ecailles et taches de l'enduit, uniques, de quelques centimetres a un metre
+    ec = pas(.75, 1.9, fbm(h * .45 + 7, vert * .45) + .35 * br(h * 1.7, vert * 1.7) + .3 * pas(.5, 1.5, -fbm(h * .16, vert * .16 + 4))); mou = np.where(mur & (vert > 3.25), ec * .9, mou)
     toit = (N[:, 1] > .45) & (vert > 4); mou += toit * (pas(.3, 1.5, fbm(P[:, 0] * .8, P[:, 2] * .8 + vert)) * .5) * np.where(N[:, 2] > .2, .35, 1.); sale += toit * .25 * (n1 + 1)
-    if lot.startswith('sol'): e = fbm(P[:, 0] * .22, P[:, 2] * .22); mou = pas(1.05, 2.4, e + .35 * fbm(P[:, 0], P[:, 2])) * .95
+    if lot.startswith('sol'):   # traces des chenilles, humidite, et quelques flaques dans les creux
+        import rue; pl = json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/../maquette/plan.json')); X_, Z_ = P[:, 0], P[:, 2]; ax = rue.axe(pl)(Z_); e = fbm(X_ * .5, Z_ * .5); e2 = fbm(X_ * 1.6, Z_ * 1.6); route = D[f'{lot}_k'] == 0
+        tr = sum(np.exp(-((X_ - ax - s * 1.55 - .12 * np.sin(Z_ * .35)) / .34) ** 2) for s in (-1, 1)); sale = np.where(route, .1 + .1 * np.clip(e2 + .6, 0, 2) + tr * (.42 + .12 * e2), .18 + .13 * np.clip(e + e2 * .5 + .6, 0, 2)); mou = np.clip(.22 + .16 * e + tr * .13, 0, .55)
+        for fx, fz, rx, rz in FLAQUES: q = 1 - np.hypot((X_ - fx) / rx, (Z_ - fz) / rz) + .24 * e2 + .3 * e; mou = np.maximum(mou, np.clip(.62 + q * .8, 0, 1) * (route & (q > -.6)))
     B = np.zeros((H, W, 3)); B[..., 0] = so; B[y, x, 1] = np.clip(sale, 0, 1); B[y, x, 2] = np.clip(mou, 0, 1)
     ho = bl < 0
     for _ in range(2):

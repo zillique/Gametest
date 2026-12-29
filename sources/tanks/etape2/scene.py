@@ -2,13 +2,13 @@
 import sys, os, json, math, struct, numpy as np; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from forge import *; import rue, importlib
 from PIL import Image
 S, FINIS = sys.argv[1], sys.argv[2].split(','); ici = os.path.dirname(os.path.abspath(__file__)); p = json.load(open(ici + '/../maquette/plan.json')); Z = json.load(open(f'{S}/mat/divers.json')); D = {}; formes = []; lots = []
-FEUILLES = ('divers',); ECLAT = {'rideau_allume': 1.6, 'interieur': 0.}
+FEUILLES = ('divers',); ECLAT = {'rideau_allume': 1.2, 'lampe': 20.}
 def lot(nom, f, W):
-    f.range(W); t = f.tableaux(); ecrit_glb(f'{S}/{nom}.glb', t, nom); P = np.concatenate([c.P.reshape(-1, 3) for c in f.cartes]); N = np.concatenate([c.N.reshape(-1, 3) for c in f.cartes]); xy = [np.stack(np.meshgrid(np.arange(c.w) + c.x, np.arange(c.h) + c.y), 2).reshape(-1, 2) for c in f.cartes]; k = np.concatenate([np.full(c.w * c.h, i) for i, c in enumerate(f.cartes)]); xy = np.concatenate(xy)
+    f.range(W); t = f.tableaux(); print({m: len(a['i']) for m, a in t.items()}); ecrit_glb(f'{S}/{nom}.glb', t, nom); P = np.concatenate([c.P.reshape(-1, 3) for c in f.cartes]); N = np.concatenate([c.N.reshape(-1, 3) for c in f.cartes]); xy = [np.stack(np.meshgrid(np.arange(c.w) + c.x, np.arange(c.h) + c.y), 2).reshape(-1, 2) for c in f.cartes]; k = np.concatenate([np.full(c.w * c.h, i) for i, c in enumerate(f.cartes)]); xy = np.concatenate(xy)
     r = np.concatenate([np.full(c.w * c.h, min(.08, .5 * (np.linalg.norm(c.P[0, 1] - c.P[0, 0]) + np.linalg.norm(c.P[1, 0] - c.P[0, 0])))) for c in f.cartes])
     D.update({f'{nom}_P': P, f'{nom}_N': norme(N), f'{nom}_x': xy[:, 0], f'{nom}_y': xy[:, 1], f'{nom}_k': k, f'{nom}_r': r, f'{nom}_t': np.array([f.W, f.H]), f'{nom}_c': np.array(f.coul).reshape(-1, 11)}); lots.append(nom)
     for m, a in t.items(): 
-        if m != 'verre': formes.append((a['p'], a['i'], a['c'] * (.55 if m == 'divers' else 1), ECLAT.get(m, 0.), m in FEUILLES))
+        if m not in ('verre', 'piece'): formes.append((a['p'], a['i'], a['c'] * (.55 if m == 'divers' else 1), ECLAT.get(m, 0.), m in FEUILLES))
     print(nom, sum(len(a['i']) for a in t.values()), 'triangles', len(t), 'matieres, lumiere', f.W, 'x', f.H)
 for n in FINIS:
     b = next(q for q in p['immeubles'] if q['id'] == n); f = Forge(16); importlib.import_module(n.lower()).construit(f, b, Z, next((q for q in p['enseignes'] if q['immeuble'] == n), None)); lot(n, f, 640)

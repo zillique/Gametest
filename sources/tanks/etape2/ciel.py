@@ -6,7 +6,7 @@ p = json.load(open('../maquette/plan.json'))['soleil']; az, ht = math.radians(p[
 u = (math.atan2(s[2], s[0]) / (2 * math.pi) + .5) % 1; a = np.roll(a, int(round(u * W - x)), 1); l = a @ [.2126, .7152, .0722]                      # three : u = atan2(z, x) / 2pi + 0,5
 yy, xx = np.mgrid[0:H, 0:W]; e = (yy + .5) / H * math.pi; g = ((xx + .5) / W - .5) * 2 * math.pi; d = np.dstack([np.cos(g) * np.sin(e), np.cos(e), np.sin(g) * np.sin(e)]); co = d @ s
 cap = np.percentile(l[: H // 2], 97); a *= np.minimum(1, cap * 1.15 / np.maximum(l, 1e-6))[..., None]; l = a @ [.2126, .7152, .0722]
-m = (d[..., 1:2] > 0); po = np.sin(e)[..., None]; ma = (l[..., None] * po * m).sum() / (po * m).sum(); a *= .95 / ma; l = a @ [.2126, .7152, .0722]; ch = np.array([1.08, 1.0, .88])
+m = (d[..., 1:2] > 0); po = np.sin(e)[..., None]; ma = (l[..., None] * po * m).sum() / (po * m).sum(); a *= .95 / ma; l = a @ [.2126, .7152, .0722]; ch = np.array([.84, .98, 1.24])   # ciel d'apres la pluie : ce qui n'est pas au soleil est un peu bleute, pour toute la ville
 li = l[..., None] * ch * .62 + a * .38; li = np.where(m, li, np.array([.30, .24, .17])); li *= 1 + .35 * np.clip(co, 0, 1)[..., None] ** 4 * [1.1, 1, .8]
 def hdr(f, a): h, w = a.shape[:2]; i = bpy.data.images.new('x', w, h, float_buffer=True, alpha=True); i.pixels.foreach_set(np.dstack([a[::-1], np.ones((h, w))]).astype(np.float32).ravel()); i.file_format = 'HDR'; i.filepath_raw = f; i.save()
 k = max(1, W // 1024); hdr(f'{S}/ciel_lumiere.hdr', li[: H // k * k, : W // k * k].reshape(H // k, k, W // k, k, 3).mean((1, 3)))
