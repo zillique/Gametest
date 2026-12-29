@@ -1,0 +1,24 @@
+OCÉAN, CIRCUIT A « PREMIUM » : CRÉDITS ET LICENCES
+Page : circuit-A-premium.html
+
+BIBLIOTHÈQUE INCLUSE DANS LA PAGE
+- Three.js 0.187.0 (https://threejs.org), avec ses modules d'effets d'image (EffectComposer, RenderPass, ShaderPass, UnrealBloomPass) et BufferGeometryUtils.
+  Licence MIT, Copyright © 2010-2026 three.js authors. Le texte complet de la licence figure au début de la page et doit y rester.
+
+OUTIL DE FABRICATION, NON INCLUS DANS LA PAGE
+- esbuild 0.28.2, licence MIT.
+
+MODÈLES
+- Dauphins, baleine, baleineau, poissons, coraux, algues, roches, arche et fond marin : créés par le code pour ce projet. Aucun modèle téléchargé.
+
+MATIÈRES ET LUMIÈRE
+- Peau, sable, roche, corail, éventails, vagues, reflets, rayons et particules : calculés par le code au démarrage. Aucune image ni matière téléchargée.
+
+RÉFÉRENCES VISUELLES
+- Des photographies ont servi à observer les formes et les proportions des animaux et des coraux. Aucune n'est incluse dans la page.
+
+SON ET POLICES
+- Aucun son. Police d'affichage du système de l'appareil, non incluse.
+
+RÉSEAU ET DONNÉES
+- La page fonctionne sans connexion une fois chargée. Elle n'envoie et n'enregistre aucune donnée.

@@ -30,5 +30,17 @@
     "moteur": "Unity"
    }
   ]
+ },
+ {
+  "titre": "Scènes 3D",
+  "texte": "À regarder. Glissez le doigt pour tourner autour, pincez pour vous éloigner.",
+  "credits": "scenes/dauphin/credits.txt",
+  "pages": [
+   {
+    "dossier": "scenes/dauphin",
+    "nom": "Le circuit du dauphin",
+    "moteur": "Three.js"
+   }
+  ]
  }
 ]
