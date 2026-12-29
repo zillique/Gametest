@@ -1,6 +1,6 @@
 // Charge et affiche la ville finie : immeubles a trois niveaux de detail, exemplaires communs dessines en groupe, tableaux d'images.
 import * as THREE from 'three';
-export const SEUILS = [35, 39, 80, 88];   // metres : niveau 0 puis 1 entre 35 et 39 ; 1 puis 2 entre 80 et 88 ; entre les deux, fondu
+export const SEUILS = [29, 33, 72, 79];   // metres : niveau 0 puis 1 entre 29 et 33 ; 1 puis 2 entre 72 et 79 ; entre les deux, fondu
 // plusieurs images compressees de meme taille -> un seul tableau
 export function tableau(images, repete, srgb) { const a = images[0], t = new THREE.CompressedArrayTexture(a.mipmaps.map((m, i) => { const l = m.data.byteLength, d = new Uint8Array(l * images.length); images.forEach((q, k) => d.set(new Uint8Array(q.mipmaps[i].data.buffer, q.mipmaps[i].data.byteOffset, l), k * l)); return { data: d, width: m.width, height: m.height }; }), a.mipmaps[0].width, a.mipmaps[0].height, images.length, a.format, a.type); t.minFilter = a.mipmaps.length > 1 ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.magFilter = THREE.LinearFilter; if (repete) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = repete ? 8 : 1; t.generateMipmaps = false; t.needsUpdate = true; t.octets = a.mipmaps.reduce((s, m) => s + m.data.byteLength, 0) * images.length; return t; }
 const attributs = (g, n) => { for (const k of ['iLum', 'iMat', 'iTeinte']) g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4)); return g; };

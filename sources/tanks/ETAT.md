@@ -18,3 +18,4 @@
 - 29/12/2026 : états abîmé et détruit, tank ennemi : bons au contrôle neuf ; refusés : flammes, métal brûlé, version lointaine. Corrections en cours.
 - 29/12/2026 : feu précalculé (planche de 64 images, 0,72 Mo), métal brûlé lisse, jupe et roues reprises, version lointaine dès 40 m ; relecture par le contrôleur en cours.
 - 29/12/2026 : métal brûlé, jupe et roues CONFORMES. Restent : bas des flammes coupé vu de haut, version lointaine à passer à 58-62 m, dossier à ramener sous 6 Mo, feu en retard d'une image. Corrections en cours.
+- 29/12/2026 : V1 allégée (29 566 / 5 830 / 1 500 triangles, 3 matières de rendu), flaques, enduit, volets et pavés repris ; budget de la ville écrit (etape2/BUDGET.md). Relecture en cours. À trancher par le commanditaire : poids total de la ville, 90 Mo prévus, 150 à 200 estimés.

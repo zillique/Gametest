@@ -19,7 +19,7 @@ class Carte:
     """w x h points ; P et N : place et direction de chaque point dans le monde"""
     def __init__(s, P, N): s.P, s.N = P, N; s.h, s.w = P.shape[:2]; s.x = s.y = 0
 # Niveaux de detail : 0 de pres, 1 des 35 m, 2 des 80 m. Le meme programme est rejoue a chaque niveau : memes cartes de lumiere, moins de triangles.
-TOL = (.0025, .022, .075); MINI = (0., .036, .1)   # ecart de forme tolere, et largeur sous laquelle une surface disparait (metres)
+TOL = (.0025, .022, .075); FIN = (.0025, .008, .03); MINI = (0., .036, .1)   # ecart de forme tolere, et largeur sous laquelle une surface disparait (metres)
 def utiles(P, axe, tol):
     """lignes a garder dans une grille pour que la forme ne bouge pas de plus de tol"""
     A = np.moveaxis(P, axe, 0); n = len(A); t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(A, axis=0), axis=2).max(1) + 1e-7)]; g = {0, n - 1}; pile = [(0, n - 1)]
@@ -55,8 +55,8 @@ class Forge:
         g = np.cross(P[I[:, 1]] - P[I[:, 0]], P[I[:, 2]] - P[I[:, 0]]); inv = (g * N[I].sum(1)).sum(1) < 0; I = I.copy(); I[inv] = I[inv][:, [0, 2, 1]]; I = I[np.linalg.norm(g, axis=1) > 1e-9]
         col = np.broadcast_to(lin(col), (n, 3)); a['p'].append(P); a['n'].append(N); a['u'].append(U); a['c'].append(col); a['l'].append(L); a['k'].append(np.full(n, carte)); a['i'].append(I + a['nb']); a['nb'] += n
     # surface en grille, le socle de tout le reste ; P : lignes x colonnes x 3 dans le repere M
-    def nappe(s, mat, M, P, N, uv, col, dens=None, carte=None, L=None, lod=None, mini=None, seul=None):
-        """lod : (lignes, colonnes, direction) a garder par niveau, sinon choisies toutes seules ; seul : niveaux ou la surface existe"""
+    def nappe(s, mat, M, P, N, uv, col, dens=None, carte=None, L=None, lod=None, mini=None, seul=None, leve=None):
+        """leve : decalage de chaque ligne des le niveau 1 ; lod : (lignes, colonnes, direction) a garder par niveau, sinon choisies toutes seules ; seul : niveaux ou la surface existe"""
         P = np.asarray(P, float); N = norme(np.asarray(N, float)); h, w = P.shape[:2]; R = M[:3, :3]; Pw = P @ R.T + M[:3, 3]; Nw = norme(N @ R.T)
         if carte is None:
             d = dens or s.d; lu = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Pw, axis=1), axis=2).mean(0))]; lv = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Pw, axis=0), axis=2).mean(1))]
@@ -67,9 +67,10 @@ class Forge:
             carte = s.carte(ech(Pw), norme(ech(Nw))); L = np.stack(np.meshgrid(lu / lu[-1] * (nw - 1) + .5, lv / lv[-1] * (nh - 1) + .5), 2)
         uv = np.broadcast_to(np.asarray(uv, float), (h, w, 2)); L = np.broadcast_to(np.asarray(L, float), (h, w, 2)); C = lin(col); C = np.broadcast_to(C if C.ndim == 3 else C.reshape(-1, 3)[0], (h, w, 3)); k = s.niv
         if seul is not None and k not in seul: return carte
+        if leve is not None and k: Pw = Pw + (np.asarray(leve) @ R.T)[:, None]
         ta = sorted((np.linalg.norm(np.diff(Pw, axis=1), axis=2).sum(1).max(), np.linalg.norm(np.diff(Pw, axis=0), axis=2).sum(0).max()))[0]
         if ta < (MINI[k] if mini is None else mini[k]): return carte
-        li, co, nn = (lod[k] if lod and lod[k] else (None, None, None)); li = utiles(Pw, 0, TOL[k]) if li is None else li; co = utiles(Pw, 1, TOL[k]) if co is None else co; q = np.ix_(li, co); Pw, uv, L, C = Pw[q], uv[q], L[q], C[q]; Nw = Nw[q] if nn is None else np.broadcast_to(norme(R @ np.array(nn, float)), Pw.shape); h, w = Pw.shape[:2]
+        tol = (FIN if mat == 'bois' else TOL)[k]; li, co, nn = (lod[k] if lod and lod[k] else (None, None, None)); li = utiles(Pw, 0, tol) if li is None else li; co = utiles(Pw, 1, tol) if co is None else co; q = np.ix_(li, co); Pw, uv, L, C = Pw[q], uv[q], L[q], C[q]; Nw = Nw[q] if nn is None else np.broadcast_to(norme(R @ np.array(nn, float)), Pw.shape); h, w = Pw.shape[:2]
         a = np.arange(h * w).reshape(h, w); I = np.stack([a[:-1, :-1], a[:-1, 1:], a[1:, 1:], a[:-1, :-1], a[1:, 1:], a[1:, :-1]], 2)
         s.pousse(mat, Pw.reshape(-1, 3), Nw.reshape(-1, 3), uv.reshape(-1, 2), I, C.reshape(-1, 3), L.reshape(-1, 2), carte); return carte
     def plan(s, mat, M, x0, y0, x1, y1, z, col, trous=(), pas=9, dens=None, duv=(0, 0), k=1.):
@@ -109,7 +110,7 @@ class Forge:
         if tordu and n > 1: dev[1:-1] = s.r.normal(0, tordu, (n - 1, 2)) * [1, .5]
         ax = a + np.outer(q, d * l) + np.outer(dev[:, 0], t) + np.outer(dev[:, 1], up); P = np.array([ax + t * x + up * y for x, y, _, _ in pr]); N = np.array([np.broadcast_to(t * x + up * y, ax.shape) for _, _, x, y in pr])
         c = np.r_[0, np.cumsum([math.dist(p[:2], r[:2]) for p, r in zip(pr, pr[1:])])]; o = s.r.random(2) * 7; uv = np.stack(np.meshgrid(q * l + o[0], c + o[1]), 2); d0 = 1 if ferme else 0; fin = larg < .1; av = [2 + d0, 3 + d0] if not ferme else [4, 5]
-        s.nappe(mat, M, P, N, uv, col, dens, lod=(([0, 2, 3, 5], None, None) if larg < .05 and not ferme else None, ([1, 4], None, up) if fin and not ferme else ([0, 3, 4, 5, 6, 9] if ferme else [0, 1, 4, 5], None, None), ([1, 4], None, up) if not ferme else ([1, 3, 6, 8], None, None)), mini=(0, .015, .04), seul=seul if larg >= .07 or seul else (0, 1))
+        s.nappe(mat, M, P, N, uv, col, dens, lod=(([0, 2, 3, 5], None, None) if larg < .05 and not ferme else None, ([1, 4], None, up) if fin and not ferme else ([0, 3, 4, 5, 6, 9] if ferme else [0, 1, 4, 5], None, None if ferme else up), ([1, 4], None, up) if not ferme else ([1, 3, 6, 8], None, None)), mini=(0, .015, .04), seul=seul if larg >= .07 or seul else (0, 1), leve=[up * e * (i in ((3, 6) if ferme else (1, 4))) * (s.niv == 2 or not ferme) for i in range(len(pr))])
         for f, i, sg in ((bouts[0], 0, -1), (bouts[1], -1, 1)):
             if f: k = [np.array([ax[i] + t * x + up * y for x, y, _, _ in ((pr[1:9] if ferme else pr))])]; K = k[0]; m = K.mean(0); s.nappe(mat, M, np.array([K, np.broadcast_to(m, K.shape)]), np.broadcast_to(d * sg, (2, len(K), 3)), np.array([(K - m)[:, :2] * 1. + o, np.broadcast_to(o, (len(K), 2))]), lin(col) * .8, 4, seul=(0,))
     def boite(s, mat, M, c, t, col, bis=.01, faces='xXyYZ', dens=None, k=1., seul=None):
@@ -137,9 +138,9 @@ class Forge:
         c = s.carte(G @ R.T + M[:3, 3], np.broadcast_to(R @ norme(np.array([0, .35, 1.])), G.shape).copy()); f = lambda p: np.stack([np.clip((p[:, 0] - x0) / (x1 - x0), 0, 1) * (nw - 1) + .5, np.clip((p[:, 1] - y0) / (y1 - y0), 0, 1) * (nh - 1) + .5], 1); return c, f
     def carton(s, mat, M, C, u, v, uv, col, anc, nor=None):
         """feuille plate : centre C, demi-axes u et v, zone uv de l'image"""
-        s.nc += 1; pas = (1, 5, 16)[s.niv]
+        s.nc += 1; pas = (1, 7, 16)[s.niv]
         if s.nc % pas: return
-        u, v = u * (1, 2., 3.3)[s.niv], v * (1, 2., 3.3)[s.niv]; P = np.array([C - u - v, C + u - v, C + u + v, C - u + v]); n = norme(np.cross(u, v)); n = n if n[2] > 0 else -n; n = norme(n * .5 + (nor if nor is not None else np.array([0, .3, .8]))); R = M[:3, :3]
+        u, v = u * (1, 2.35, 3.3)[s.niv], v * (1, 2.35, 3.3)[s.niv]; P = np.array([C - u - v, C + u - v, C + u + v, C - u + v]); n = norme(np.cross(u, v)); n = n if n[2] > 0 else -n; n = norme(n * .5 + (nor if nor is not None else np.array([0, .3, .8]))); R = M[:3, :3]
         a, b, c, d = uv; s.pousse(mat, P @ R.T + M[:3, 3], np.broadcast_to(R @ n, (4, 3)).copy(), np.array([[a, b], [c, b], [c, d], [a, d]], float), [[0, 1, 2], [0, 2, 3]], col, anc[1](P), anc[0])
     def coulure(s, M, x0, x1, y, lon, force):
         """la pluie a coule sous cette ligne : trainee sombre sur ce qui est dessous"""

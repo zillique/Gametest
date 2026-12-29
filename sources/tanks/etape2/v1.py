@@ -5,7 +5,7 @@ from communs import ECH, VL, VH
 CREME, ZINC, FER = '#fff1d2', '#8f979a', '#4a423c'
 def construit(f, b, Z, enseigne=None):
     c = b['couleurs']; w, d, h, y0, n = b['largeur'], b['profondeur'], b['h_etage'], b['h_rdc'], b['etages']; H = y0 + n * h; F = X(T(b['x'], 0, b['z']), RY(math.radians(b['orientation']))); r = hasard(b['graine'] * 31 + 7); alea = f.r
-    bois, vert, mur = lin(c['menuiserie']) * 1.44, lin(c['accent']) * 1.15, lin(c['mur']); mur = (mur * .97 + mur @ [.2126, .7152, .0722] * .03) * [1.03, .95, .9]; vert = (vert * .9 + vert @ [.2126, .7152, .0722] * .08) * [1.75, 1.45, .72]; PI = lin('#dcbb84'); var = lambda q, a=.1: lin(q) * (1 + (r() - .5) * 2 * a) * [1, 1 + (r() - .5) * a * .4, 1 + (r() - .5) * a * .6]
+    bois, vert, mur = lin(c['menuiserie']) * 1.44, lin(c['accent']) * 1.15, lin(c['mur']); mur = (mur * .97 + mur @ [.2126, .7152, .0722] * .03) * [1.03, .95, .9]; vert = (vert * .74 + vert @ [.2126, .7152, .0722] * .26) * [1.42, 1.16, .86]; PI = lin('#dcbb84'); var = lambda q, a=.1: lin(q) * (1 + (r() - .5) * 2 * a) * [1, 1 + (r() - .5) * a * .4, 1 + (r() - .5) * a * .6]
     G4 = [X(F, RY(i * math.pi / 2), T(0, 0, (w if i % 2 else d) / 2)) for i in range(4)]
     def fleurs(G, x, y, z, l, k):   # jardiniere : bac, terre, feuilles et fleurs
         f.boite('bois', G, (x, y - .11, z), (l, .19, .22), bois * 1.1, .015, 'xXyYZ'); f.boite('bois', G, (x, y - .02, z), (l + .03, .035, .25), bois * 1.25, .008, 'xXyYZ')

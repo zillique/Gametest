@@ -41,9 +41,9 @@ def geranium(Z, graine):   # 60 cm de geranium : grappes de feuilles, feuilles s
     return fab
 def pain(pa, long_, larg, haut, n1, n2, g, dens):   # bosse irreguliere, croute dessinee en long
     def fab(f):
-        s = np.linspace(.02, math.pi - .02, n1); a_ = np.linspace(-.45, math.pi + .45, n2); R_ = np.sin(s) ** .5 * (1 + .05 * np.sin(s * 5 + g)); co = .02 * np.sin(s * 2 + g * 2) * (long_ / .3)
+        s = np.linspace(.02, math.pi - .02, n1); a_ = np.linspace(-1, 1, n2); a_ = math.pi / 2 + (math.pi / 2 + .45) * np.sign(a_) * abs(a_) ** (1.55 if n2 == 4 else 1); R_ = np.sin(s) ** .5 * (1 + .05 * np.sin(s * 5 + g)); co = .02 * np.sin(s * 2 + g * 2) * (long_ / .3)
         P = np.array([[[larg / 2 * R_[i] * math.cos(t) + co[i], haut * (.32 + .68 * math.sin(t)) * R_[i] ** .8 * (1 + .05 * math.sin(t * 5 + s[i] * 4 + g)), -long_ / 2 * math.cos(s[i])] for t in a_] for i in range(n1)]); N = np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)); N[..., 1] += 1e-9; N *= np.sign((N * (P - [0, haut * .35, 0])).sum(2, keepdims=True) + 1e-12)
-        k = lambda n, m: sorted({round(v) for v in np.linspace(0, n - 1, m)}); f.nappe('pain*', I4, P, N, [[[pa[0] + (pa[2] - pa[0]) * j / (n2 - 1), pa[1] + (pa[3] - pa[1]) * i / (n1 - 1)] for j in range(n2)] for i in range(n1)], np.ones(3), dens, lod=((list(range(n1)), list(range(n2)), None), ([1, n1 - 2], k(n2, 3), None), None), mini=(0, 0, 9))
+        k = lambda n, m: sorted({round(v) for v in np.linspace(0, n - 1, m)}); f.nappe('pain*', I4, P, N, [[[pa[0] + (pa[2] - pa[0]) * j / (n2 - 1), pa[1] + (pa[3] - pa[1]) * i / (n1 - 1)] for j in range(n2)] for i in range(n1)], np.ones(3), dens, lod=((list(range(n1)), list(range(n2)), None), ([1, n1 - 2], k(n2, 3) if n1 > 5 else [0, n2 - 1], None), None), mini=(0, 0, 9))
     return fab
 def prepare(Z):
     pa = Z['pain']; modele('volet_g', volet(-1)); modele('volet_d', volet(1)); modele('rang', rang); modele('faitiere', faitiere); modele('geranium0', geranium(Z, 5)); modele('geranium1', geranium(Z, 8))
