@@ -3,8 +3,8 @@
 **But** : vérifier l'hypothèse. Un décor très détaillé, dont la lumière est calculée d'avance, tourne-t-il bien sur son téléphone quand seuls les tanks sont calculés en direct ? Et est-ce assez beau ?
 
 ## Décor (fixe, précalculé)
-- **Lieu** : un carrefour de ville imaginaire, 90 m sur 90 m, vidé par la guerre, fin d'après-midi après la pluie. Quatre rues sans rien en commun, décrites dans `PLAN-VILLE.md` : avenue des tours au nord, rue des néons à l'est, vieille ville au sud, zone détruite à l'ouest.
-- **Immeubles** : 24 au moins, 3 par côté de rue, 4 modèles au moins par rue. Fabriqués avec 4 jeux de pièces, un par quartier (murs, fenêtres, balcons, toits), assemblés autrement à chaque fois. 24 matières au plus, en 1024. Détail fin jusqu'au 4e étage, plus simple au-dessus. Fenêtres en creux de 15 cm au moins, corniches, balcons, enseignes inventées, pièces visibles dans les immeubles éventrés. Couleurs de `PLAN-VILLE.md`, jamais deux voisins identiques.
+- **Lieu** : un carrefour de ville imaginaire, 150 m sur 150 m environ avec sa rue de ceinture (voir « La boucle » dans `PLAN-VILLE.md`), vidé par la guerre, fin d'après-midi après la pluie. Quatre rues sans rien en commun, décrites dans `PLAN-VILLE.md` : avenue des tours au nord, rue des néons à l'est, vieille ville au sud, zone détruite à l'ouest.
+- **Immeubles** : 24 au moins dans les rues, plus la ceinture (pièces et matières déjà faites, aucune matière nouvelle), 3 par côté de rue, 4 modèles au moins par rue. Fabriqués avec 4 jeux de pièces, un par quartier (murs, fenêtres, balcons, toits), assemblés autrement à chaque fois. 24 matières au plus, en 1024. Détail fin jusqu'au 4e étage, plus simple au-dessus. Fenêtres en creux de 15 cm au moins, corniches, balcons, enseignes inventées, pièces visibles dans les immeubles éventrés. Couleurs de `PLAN-VILLE.md`, jamais deux voisins identiques.
 - **Place centrale** : 20 m, statue abîmée, rail de tram.
 - **Sol** : bitume, pavés, trottoirs, bordures de 12 cm, traces de chenilles, plaques, gravats, flaques.
 - **Objets** : 8 voitures garées dont 3 épaves, réverbères, feux, abribus, bancs, sacs de sable, barrages antichars, câbles, arbres, un mât radar qui tourne sur un toit (mobile, comme les objets cassables : exclus des ombres et reflets précalculés, ombre calculée en direct).
@@ -28,7 +28,7 @@
 - **Objets cassables** : voitures écrasées, réverbère qui tombe, barrière.
 
 ## Commandes
-Pouce gauche : avancer et tourner. Pouce droit : viser. Gros bouton de tir, bouton de visée rapprochée. Clavier : ZQSD ou flèches, souris, espace. Bouton Recommencer, bouton Son.
+Pouce gauche : avancer et tourner. Pouce droit : viser. Gros bouton de tir, bouton de visée rapprochée. Sur ordinateur (demande n° 13) : flèches du clavier pour diriger le tank (haut avance, bas recule, gauche et droite tournent la caisse, sur place aussi) ; la souris oriente la tourelle et le canon, indépendamment de la caisse. Ajouts de ma part : clic gauche ou espace pour tirer, clic droit pour la visée rapprochée, molette pour la distance, ZQSD en double des flèches. Bouton Recommencer, bouton Son.
 
 ## La preuve
 - Un bouton « Précalculé / Calculé en direct ». Même décor, mêmes matières, même finesse d'image, qualité automatique coupée. « En direct » recalcule à chaque image les ombres de tout le décor et les reflets ; la lumière qui rebondit y est remplacée par une lumière simple, et c'est écrit à l'écran.
@@ -36,12 +36,12 @@ Pouce gauche : avancer et tourner. Pouce droit : viser. Gros bouton de tir, bout
 - Hypothèse retenue si le précalculé tient 30 images par seconde, coûte au moins 30 % de moins, et si lui le trouve plus beau.
 
 ## Ordre de fabrication
-1. **Maquette** des quatre rues en volumes simples et colorés : contrôle de la variété et du soleil, montrée au commanditaire.
+1. **Maquette** des quatre rues : faite, rues et couleurs acceptées. **1 bis** : ajout de la boucle, contrôlée par calcul et par un tour complet filmé.
 2. **Un immeuble fini par quartier et une flaque**, avec la lumière calculée d'avance, et le tank fini : essai technique, images montrées.
-3. **Les 24 immeubles**, tank pilotable, bouton de comparaison : essai sur son téléphone, son avis.
+3. **Les quatre rues finies et la ceinture en version simple mais roulable**, tank pilotable, tourelle et canon dirigés, bouton de comparaison : essai sur son téléphone, son avis. Finition de la ceinture ensuite.
 4. **Ennemi, tir, destruction, radar, casse** : second essai.
 Le pilote montre quatre quartiers sur huit et un seul ennemi. Le reste vient après son avis.
 
 ## Livraison
-- Un seul lien à partager, connexion nécessaire. Carrefour : 60 Mo au plus. Écran de chargement ; images légères d'abord, fines ensuite en fondu.
-- Page légère : `jeux/tanks/index.html`. Décor : `jeux/tanks/monde/carrefour/`. Fabrication : `sources/tanks/`.
+- Un seul lien à partager, connexion nécessaire. Carrefour et boucle : 90 Mo au plus, 15 Mo avant de pouvoir jouer. Écran de chargement ; images légères d'abord, fines ensuite en fondu.
+- Page légère : `tanks/index.html`. Décor : `tanks/monde/carrefour/`. Fabrication : `sources/tanks/`.

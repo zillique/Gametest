@@ -10,6 +10,10 @@
 7. « il faut des rues très variées, en building, en couleurs etc pour voir la richesse de ce que peut faire 3js unity. Y réfléchir auparavant, et avant de créer »
 8. « cela permettra aussi de voir les ombres et reflets sur les tanks, les canons etc »
 9. **Le cap de tout le projet** : « bref, un jeu qui soit une démo technique 3js unity »
+10. Style : choix **A, « Réaliste et coloré »** : mêmes rues, mêmes couleurs, vraies matières usées, salies, mouillées. « très coloré pour certaines rues mais c'est une démo technique »
+11. « il faut que l'on puisse rouler dans les rues en faisant une boucle, donc pas de cul-de-sac sur le côté »
+12. « les tanks doivent pouvoir être détruits, le canon dirigé etc »
+13. « on dirige le tank avec les flèches du clavier, droite, gauche etc et le canon est orienté et dirigé par la souris »
 
 ## Règles tirées de ses avis sur les jeux précédents
 - Demande type Unity (jeu soigné), sa préférée. Lumière franche, vraies ombres. Tout le décor au même niveau de soin, pas seulement le tank du joueur.
@@ -30,6 +34,9 @@
 | Angle parasite une seconde après un virage | à 45 km/h, virage de 0,4 s puis relâcher : moins de 1 degré entre 1 et 2 s après |
 | Reflets sur le tank | même tank photographié dans deux rues : les couleurs reflétées changent nettement ; images en gros plan du canon, de la tourelle et des roues à chaque contrôle |
 | Ombres sur le tank | le canon et la tourelle portent une ombre visible sur la caisse ; l'ombre d'un immeuble traverse le tank peu à peu, jamais d'un coup |
+| Boucle | depuis chaque rue, on rejoint les trois autres sans demi-tour et sans repasser par la place ; 0 cul-de-sac ; passage de 6 m au moins, 4,4 m seulement sur 5 m de long, 9 m dégagés à chaque virage (tank de 3,6 m sur 7 m) ; prouvé par calcul, puis deux tours conduits par le programme : la ceinture, et le circuit par les quatre rues |
+| Canon | la tourelle tourne sur 360 degrés et le canon monte et descend, tous deux séparés de la caisse, au doigt et à la souris, à l'arrêt comme en roulant ; l'obus part de la bouche du canon |
+| Destruction | les deux tanks : intact, chenille cassée, détruit ; chaque passage montré en vidéo |
 | Variété des rues | contrôlé sur la maquette avant de fabriquer, puis sur le rendu fini : une image par rue, textes des enseignes effacés, couleurs gardées ; un agent neuf qui ne connaît pas le plan les distingue toutes ; couleur dominante, hauteur, sol et forme des toits différents entre deux rues voisines |
 | Variété des immeubles | jamais deux façades identiques côte à côte ; 4 modèles au moins par rue |
 | Reflets | flaque agrandie 2 fois à 3 instants : aucun carré visible |

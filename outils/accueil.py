@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Refait index.html à partir de catalogue.json et contrôle le dépôt. Usage : python3 outils/accueil.py"""
-import json, os, sys, html
+import json, os, re, sys, html
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(R)
 Mo = 1048576; erreurs = []; blocs = ""; vus = set(); e = html.escape
 for s in json.load(open("catalogue.json", encoding="utf8")):
@@ -14,9 +14,14 @@ for s in json.load(open("catalogue.json", encoding="utf8")):
     c = s.get("credits")
     if not c or not os.path.isfile(c): erreurs.append("crédits absents : " + s["titre"])
     blocs += f'<h2>{e(s["titre"])}</h2><p>{e(s["texte"])}</p><div class="g">{cartes}</div><p><a href="{c}">Crédits et licences</a></p>'
-for rayon in ("jeux", "scenes"):
+for n in sorted(os.listdir(".")):  # un dossier par page, à la racine : le lien reste court
+    if os.path.isdir(n) and n[0] != "." and n not in ("outils", "sources", "jeux", "scenes") and n not in vus: erreurs.append(f"{n} absent de catalogue.json")
+for rayon in ("jeux", "scenes"):  # anciennes adresses : seulement des renvois vers un dossier qui existe
     for n in sorted(os.listdir(rayon)):
-        if os.path.isdir(f"{rayon}/{n}") and f"{rayon}/{n}" not in vus: erreurs.append(f"{rayon}/{n} absent de catalogue.json")
+        f = f"{rayon}/{n}/index.html"
+        if not os.path.isdir(f"{rayon}/{n}"): continue
+        m = re.search(r'replace\("\.\./\.\./([^/"]+)/"', open(f, encoding="utf8").read()) if os.path.isfile(f) and os.path.getsize(f) < 5000 else None
+        if not m or not os.path.isfile(m[1] + "/index.html"): erreurs.append(f"{rayon}/{n} : ancienne adresse sans renvoi valable")
 total = 0
 for d, ds, fs in os.walk("."):
     if ".git" in ds: ds.remove(".git")
