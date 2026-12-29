@@ -29,7 +29,7 @@ uniform mat4 uBase; varying vec3 vTank; ${train ? 'attribute vec2 aTache; varyin
           c0 = textureCubeUV( envMap, envMapRotation * normalize( M * w ), .12 ).rgb * envMapIntensity;
         #endif
         float h = length( p.xy ), creux = .55 + .45 * dot( n, normalize( vec3( -.25, .75, .6 ) ) ); // haut de la coupe dans l'ombre du boitier, bas eclaire
-        c0 *= .80 * mix( .16, 1., smoothstep( 1.02, .66, h ) ) * mix( .22, 1.15, creux * creux ); c0 *= 1. - .35 * smoothstep( .32, .16, h ); c0 = mix( c0, c0 * vec3( .62, .60, .55 ), amp2 * .7 ); return mix( c0, c0 * vec3( .95, .90, .78 ) + .03, amp ); }` : ''))
+        c0 *= .62 * mix( .16, 1., smoothstep( 1.02, .66, h ) ) * mix( .22, 1.15, creux * creux ); c0 *= 1. - .35 * smoothstep( .32, .16, h ); c0 = mix( c0, c0 * vec3( .62, .60, .55 ), amp2 * .7 ); return mix( c0, c0 * vec3( .95, .90, .78 ) + .03, amp ); }` : ''))
       .replace('#include <map_fragment>', THREE.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv );', 'textureGrad( map, gU, gX, gY );').replace('#ifdef USE_MAP', `#ifdef USE_MAP
         { gX = dFdx( vMapUv ); gY = dFdy( vMapUv ); vec2 u = vMapUv * ${e.toFixed(3)}; gU = vMapUv + ( vec2( texture2D( dPeint, u * 1.7 ).b, texture2D( dPeint, u * 1.7 + .37 ).b ) - .5 ) * ${(4 / taille).toFixed(5)} * ( 1. - smoothstep( 3., 9., vViewPosition.z ) ); }   // bords brises : cache les carres de la compression`))
       .replace('#include <roughnessmap_fragment>', THREE.ShaderChunk.roughnessmap_fragment.replace('texture2D( roughnessMap, vRoughnessMapUv )', 'textureGrad( roughnessMap, gU, gX, gY )').replace('texelRoughness.g', 'texelRoughness.r'))

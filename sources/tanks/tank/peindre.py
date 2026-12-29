@@ -63,8 +63,8 @@ for A in quels:
         blanc = decal(p, n, pochoir('27'), (3.02, -.80, 1.02), (0, -1, 0), (-.96, 0, .28), .13) + sum(decal(p, n, pochoir('27'), (-2.18 if s > 0 else -1.05, s * 1.79, 1.03), (-s, 0, 0), (0, 0, 1), .23) for s in (1, -1)) + decal(p, n, pochoir('27'), (-3.24, 0, 1.22), (0, 1, 0), (0, 0, 1), .13, .2)
         for s in (1, -1): blanc = np.maximum(blanc, (np.abs(np.abs(l) - 1.69) < .035) * (f > 3.02) * (f < 3.36) * (n[:, 2] > .2) * (l * s > 0) * EST(PEINT))
     elif A == 'B':
-        blanc = sum(decal(p, n, pochoir('27'), (-.19, s * 1.30, 2.055), (-s, 0, 0), (0, -s * .5, .7), .15) for s in (1, -1))
-        for f_, l_, s_ in ((-.42, .950, 1), (.10, -.950, -1)): blanc += decal(p, n, pochoir('LEVAGE', 60), (f_, l_, 2.216), (-s_, 0, 0), (0, -s_, 0), .09)   # sur le toit, loin des blocs lateraux
+        blanc = sum(decal(p, n, pochoir('27'), (-.262, s * 1.30, 2.055), (-s, 0, 0), (0, -s * .5, .7), .15) for s in (1, -1))
+        for f_, l_, s_ in ((-.48, .948, 1), (.09, -.948, -1)): blanc += decal(p, n, pochoir('LEVAGE', 60), (f_, l_, 2.216), (-s_, 0, 0), (0, -s_, 0), .10)   # sur le toit, loin des blocs lateraux
         t = .95 * (np.abs(f - 5.42) < .015) * (np.hypot(l, z - 1.9) < .13); blanc = np.maximum(blanc, t * EST(PEINT))
     else: blanc = np.zeros(N, np.float32)
     blanc = np.clip(blanc, 0, 1) * EST(PEINT) * sm(.28, .45, b3 * .6 + b4 * .4 + .12); c = mix(c, C255(196, 192, 176), blanc * .85)

@@ -113,16 +113,16 @@
   ]
  ],
  "triangles": {
-  "caisse": 14324,
-  "tourelle": 8980,
+  "caisse": 14060,
+  "tourelle": 8779,
   "masque": 648,
-  "tube": 1887,
+  "tube": 1863,
   "trappe": 518,
-  "roue": 874,
-  "poulie": 712,
-  "barbotin": 1002,
-  "rouleau": 120,
-  "maillon": 100
+  "roue": 892,
+  "poulie": 920,
+  "barbotin": 1158,
+  "rouleau": 72,
+  "maillon": 101
  },
  "elev_min": [
   -8.0,
