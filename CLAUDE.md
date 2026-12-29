@@ -9,7 +9,7 @@ Adresse : https://zillique.github.io/Gametest/ . Le dépôt est PUBLIC, tout ce 
 - Dans chaque dossier : `index.html` (la page) et `apercu.jpg` (image, 640 px de large).
 - `jeux/<nom-du-jeu>/monde/` : pour un gros jeu, son décor précalculé, découpé en morceaux chargés au fur et à mesure (`monde/<zone>/<morceau>`), avec une liste `monde/liste.json`. Adresses relatives seulement.
 - `catalogue.json` : liste de tout ce qui est en ligne. La page d'accueil est fabriquée à partir de ce fichier, ne pas la modifier à la main.
-- `outils/` : programmes du dépôt.
+- `outils/` : programmes du dépôt. `sources/` : fabrication des jeux sans dépôt propre (règles, fiches, état, programmes).
 - Noms en minuscules, sans accent ni espace, avec des tirets.
 
 ## Pour ajouter une page
@@ -22,7 +22,7 @@ Adresse : https://zillique.github.io/Gametest/ . Le dépôt est PUBLIC, tout ce 
 - Rien de privé, de médical ni de client, aucun nom, e-mail, mot de passe ni clé.
 - Ne jamais renommer ni déplacer un dossier déjà partagé : son lien ne marcherait plus.
 - Aucun fichier de plus de 50 Mo, moins de 900 Mo en tout (contrôlé par `outils/accueil.py`).
-- Les programmes de fabrication restent dans le dépôt du projet, seulement le résultat ici.
+- Les programmes de fabrication restent dans le dépôt du projet ; à défaut de dépôt propre, dans `sources/<nom-du-jeu>/` (public aussi : rien de privé).
 - Ne pas toucher au dossier d'un autre jeu. Jamais d'envoi forcé.
 
 ## Erreurs à ne pas refaire

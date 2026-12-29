@@ -1,0 +1,44 @@
+# Jeu de tanks : règles
+
+## Demandes du commanditaire (mots exacts, coquilles corrigées, 29/12/2026)
+1. « un jeu en pré-calcul sur HTML unique, quelque chose qui permette beaucoup de détails »
+2. « un jeu de tank où il faut détruire d'autres tanks », « un monde un peu type Call of Duty », « ultra détaillé pour pousser le raisonnement à fond de cette idée »
+3. « très léger sur le téléphone, et beaucoup de détails hébergés sur un GitHub Pages »
+4. « 3js type unity avec décor précalculé dans gametest, pour tester notre hypothèse d'un monde fin et détaillé sur gametest et de ne calculer que ce qui est mobile, donc les tanks »
+5. « Les tanks doivent pouvoir être détruits etc, bref, une vraie simulation de tank »
+6. « dans une ville […] pour voir les détails, reflets, ombres, etc, avec des rues très variées, radars etc »
+7. « il faut des rues très variées, en building, en couleurs etc pour voir la richesse de ce que peut faire 3js unity. Y réfléchir auparavant, et avant de créer »
+8. « cela permettra aussi de voir les ombres et reflets sur les tanks, les canons etc »
+9. **Le cap de tout le projet** : « bref, un jeu qui soit une démo technique 3js unity »
+
+## Règles tirées de ses avis sur les jeux précédents
+- Demande type Unity (jeu soigné), sa préférée. Lumière franche, vraies ombres. Tout le décor au même niveau de soin, pas seulement le tank du joueur.
+- Rien qui apparaisse d'un coup. Conduite stable, jamais « savonnette ». On peut monter sur les trottoirs.
+- Reflets au sol sans carrés ni escaliers. Caméra assez haute pour voir la rue.
+- Pilotable au doigt, en paysage et en portrait, et au clavier.
+- Accord par étapes : un petit morceau de ville essayé sur SON téléphone avant toute extension.
+
+## Contrôles chiffrés
+| Point | Seuil |
+|---|---|
+| Premier affichage jouable | 15 Mo téléchargés au plus |
+| Image, sur son téléphone | 60 par seconde visées ; 95 % des images sous 33 ms pendant 3 minutes, modèle du téléphone noté |
+| Appels de dessin / triangles à l'écran | 150 / 600 000 au plus, ombres et reflets compris |
+| Mémoire des images | 200 Mo au plus (somme calculée), images compressées pour la carte graphique, matières en 1024 par défaut |
+| Fichier le plus lourd / monde entier | 20 Mo / 300 Mo |
+| Décor qui surgit | caméra immobile, avant et après chaque changement de détail : moins de 0,1 % des pixels modifiés |
+| Angle parasite une seconde après un virage | à 45 km/h, virage de 0,4 s puis relâcher : moins de 1 degré entre 1 et 2 s après |
+| Reflets sur le tank | même tank photographié dans deux rues : les couleurs reflétées changent nettement ; images en gros plan du canon, de la tourelle et des roues à chaque contrôle |
+| Ombres sur le tank | le canon et la tourelle portent une ombre visible sur la caisse ; l'ombre d'un immeuble traverse le tank peu à peu, jamais d'un coup |
+| Variété des rues | contrôlé sur la maquette avant de fabriquer, puis sur le rendu fini : une image par rue, textes des enseignes effacés, couleurs gardées ; un agent neuf qui ne connaît pas le plan les distingue toutes ; couleur dominante, hauteur, sol et forme des toits différents entre deux rues voisines |
+| Variété des immeubles | jamais deux façades identiques côte à côte ; 4 modèles au moins par rue |
+| Reflets | flaque agrandie 2 fois à 3 instants : aucun carré visible |
+| Ombre du tank dans une ombre d'immeuble | jamais plus sombre que l'ombre seule, tolérance 2 niveaux sur 255 |
+| Erreurs dans la page | 0 |
+
+## Limites à dire
+- Le décor précalculé est fixe : un immeuble ne peut pas s'écrouler librement. Les objets cassables (voitures, murets, réverbères, vitrines) sont prévus d'avance, avec leur version cassée.
+- La lumière du jour ne change pas pendant la partie.
+
+## Erreurs à ne pas refaire
+(une ligne par erreur : l'erreur, sa cause, le contrôle qui la trouve, la date)
