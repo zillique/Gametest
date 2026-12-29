@@ -65,3 +65,9 @@
 - Flammes en rubans beiges collés, métal brûlé qui ressemble à de la pierre (29/12/2026) : même grain appliqué partout, feu trop transparent. Contrôle : à l'ombre, le cœur du feu est la zone la plus claire de l'image et sa base est continue ; tôle brûlée regardée à 1 m.
 - Bas des flammes coupé en lignes droites vu de haut (29/12/2026) : panneaux de feu qui traversent la tôle, images prises seulement à hauteur d'homme. Contrôle : vues à 35, 50 et 90 degrés, aucun bord droit.
 - Livre du tank à 6,39 Mo pour 6 permis (29/12/2026) : planche de feu ajoutée sans repeser le tout. Contrôle : poids total du dossier après chaque ajout, 6 000 000 octets au plus.
+
+## Demande 15 (29/12/2026)
+« ok pourquoi pas »
+- Répond à : deux versions de la même ville, la complète sur ordinateur (environ 150 Mo) et une allégée sur téléphone (images plus petites, 90 Mo au plus) ?
+- Contrôle : poids réellement téléchargé pour un tour complet, mesuré dans chaque version : 150 Mo au plus sur ordinateur, 90 Mo au plus sur téléphone ; 15 Mo au plus avant de jouer dans les deux.
+- Mêmes rues, mêmes immeubles, mêmes couleurs dans les deux versions : seule la taille des images change.
