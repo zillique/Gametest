@@ -71,3 +71,6 @@
 - Répond à : deux versions de la même ville, la complète sur ordinateur (environ 150 Mo) et une allégée sur téléphone (images plus petites, 90 Mo au plus) ?
 - Contrôle : poids réellement téléchargé pour un tour complet, mesuré dans chaque version : 150 Mo au plus sur ordinateur, 90 Mo au plus sur téléphone ; 15 Mo au plus avant de jouer dans les deux.
 - Mêmes rues, mêmes immeubles, mêmes couleurs dans les deux versions : seule la taille des images change.
+- Reflet précalculé cassé en éclats dans une flaque, vu en avançant (29/12/2026) : vérifié seulement de quelques points fixes. Contrôle : chaque flaque comparée à un vrai miroir, sous 3 angles et en avançant sur 2 m, aucun éclat.
+- Allègement qui abîme des détails déjà acceptés : pains, tuiles, géraniums (29/12/2026). Contrôle : garder les vues acceptées et comparer les mêmes cadrages avant de livrer.
+- Poids avant de jouer compté trop bas, ciel et photos oubliés (29/12/2026). Contrôle : additionner tous les fichiers réellement téléchargés, page et outils compris.
