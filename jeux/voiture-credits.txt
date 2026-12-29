@@ -56,3 +56,10 @@ three.js, licence MIT, © 2010-2025 three.js authors, https://threejs.org
 
 Le reste (voitures garées, arbres, vitrines, enseignes, feux, pièces, sons, calcul de la
 lumière) est produit par le code du jeu.
+
+JEU 5 (vrai Unity)
+Averse dorée, version Unity : sources
+- Rue, voiture, pièces, cônes, textures, règles et conduite : repris du jeu jumeau Three.js , dont les maillages et les images sont fabriqués par programme. Aucun modèle ni image tiers.
+- Sons : fabriqués par calcul dans Jeu3.cs. Aucun enregistrement.
+- Moteur : Unity 6000.7.1f1 et Universal Render Pipeline (Unity Technologies, conditions d'utilisation de Unity).
+- Caractères à l'écran : police par défaut de Unity ; sur le film, DejaVu Sans (licence libre Bitstream Vera).
