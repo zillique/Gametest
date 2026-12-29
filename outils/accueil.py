@@ -14,14 +14,13 @@ for s in json.load(open("catalogue.json", encoding="utf8")):
     c = s.get("credits")
     if not c or not os.path.isfile(c): erreurs.append("crédits absents : " + s["titre"])
     blocs += f'<h2>{e(s["titre"])}</h2><p>{e(s["texte"])}</p><div class="g">{cartes}</div><p><a href="{c}">Crédits et licences</a></p>'
-for n in sorted(os.listdir(".")):  # un dossier par page, à la racine : le lien reste court
-    if os.path.isdir(n) and n[0] != "." and n not in ("outils", "sources", "jeux", "scenes") and n not in vus: erreurs.append(f"{n} absent de catalogue.json")
-for rayon in ("jeux", "scenes"):  # anciennes adresses : seulement des renvois vers un dossier qui existe
+for rayon in ("jeux", "scenes"):
     for n in sorted(os.listdir(rayon)):
-        f = f"{rayon}/{n}/index.html"
-        if not os.path.isdir(f"{rayon}/{n}"): continue
-        m = re.search(r'replace\("\.\./\.\./([^/"]+)/"', open(f, encoding="utf8").read()) if os.path.isfile(f) and os.path.getsize(f) < 5000 else None
-        if not m or not os.path.isfile(m[1] + "/index.html"): erreurs.append(f"{rayon}/{n} : ancienne adresse sans renvoi valable")
+        if os.path.isdir(f"{rayon}/{n}") and f"{rayon}/{n}" not in vus: erreurs.append(f"{rayon}/{n} absent de catalogue.json")
+for n in sorted(os.listdir(".")):  # à la racine : seulement des renvois de quelques lignes (anciens liens courts)
+    if not os.path.isdir(n) or n[0] == "." or n in ("outils", "sources", "jeux", "scenes"): continue
+    f = f"{n}/index.html"; m = re.search(r'replace\("\.\./([^"]+)/"', open(f, encoding="utf8").read()) if os.path.isfile(f) and os.path.getsize(f) < 5000 else None
+    if not m or m[1] not in vus: erreurs.append(f"{n} : dossier à la racine sans renvoi valable")
 total = 0
 for d, ds, fs in os.walk("."):
     if ".git" in ds: ds.remove(".git")

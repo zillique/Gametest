@@ -4,10 +4,11 @@ But : mettre en ligne des jeux et des scènes 3D pour les essayer et les partage
 Adresse : https://zillique.github.io/Gametest/ . Le dépôt est PUBLIC, tout ce qui y est envoyé est visible par tous.
 
 ## Où ranger
-- `<nom>/` à la racine : un dossier par jeu ou par scène, nom court, car il fait le lien à partager (« oui des liens courts c'est mieux », 29/12/2026). Exemple : `dauphin/`.
-- `jeux/` et `scenes/` : anciennes adresses, seulement de petites pages qui renvoient vers les nouvelles. Ne rien y ajouter d'autre, ne pas les supprimer.
+- `jeux/<nom-du-jeu>/` : un dossier par jeu. `scenes/<nom>/` : pages 3D qui ne sont pas des jeux.
+- Le nom du dossier fait le lien à partager : il doit dire ce que c'est (« les liens courts on ne comprend plus à quoi cela correspond, donc reviens à avant », 29/12/2026). Exemple : `jeux/voiture-3-type-unity/`.
+- `dauphin/`, `voiture-1/` à `voiture-5/` à la racine : liens courts essayés le 29/12/2026, simples renvois vers les vraies pages. Ne pas les supprimer, ne pas en ajouter.
 - Dans chaque dossier : `index.html` (la page) et `apercu.jpg` (image, 640 px de large).
-- `<nom>/monde/` : pour un gros jeu, son décor précalculé, découpé en morceaux chargés au fur et à mesure (`monde/<zone>/<morceau>`), avec une liste `monde/liste.json`. Adresses relatives seulement.
+- `jeux/<nom-du-jeu>/monde/` : pour un gros jeu, son décor précalculé, découpé en morceaux chargés au fur et à mesure (`monde/<zone>/<morceau>`), avec une liste `monde/liste.json`. Adresses relatives seulement.
 - `catalogue.json` : liste de tout ce qui est en ligne. La page d'accueil est fabriquée à partir de ce fichier, ne pas la modifier à la main.
 - `outils/` : programmes du dépôt. `sources/` : fabrication des jeux sans dépôt propre (règles, fiches, état, programmes).
 - Noms en minuscules, sans accent ni espace, avec des tirets.

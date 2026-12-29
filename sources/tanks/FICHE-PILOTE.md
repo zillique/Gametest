@@ -44,4 +44,4 @@ Le pilote montre quatre quartiers sur huit et un seul ennemi. Le reste vient apr
 
 ## Livraison
 - Un seul lien à partager, connexion nécessaire. Carrefour et boucle : 90 Mo au plus, 15 Mo avant de pouvoir jouer. Écran de chargement ; images légères d'abord, fines ensuite en fondu.
-- Page légère : `tanks/index.html`. Décor : `tanks/monde/carrefour/`. Fabrication : `sources/tanks/`.
+- Page légère : `jeux/tanks/index.html`. Décor : `jeux/tanks/monde/carrefour/`. Fabrication : `sources/tanks/`.
