@@ -57,3 +57,9 @@
 - Rails tordus à travers l'arrière du tank (29/12/2026) : objets oubliés dans la liste des obstacles, alors que « 0 contact » était annoncé. Contrôle : tout objet de plus de 20 cm de haut est dans la liste, puis regard sur une image par seconde du film.
 - Tank refusé de près au premier contrôle (29/12/2026) : boue en petits carrés, poulie et jantes à facettes, phares sans verre. Causes : image trop grossière à cet endroit, triangles dépensés ailleurs. Contrôle : gros plan à moins de 2 m de chaque zone, regardé à 100 % avant de livrer.
 - Première maison à 74 826 triangles et 20 matières sur 24 (29/12/2026) : le budget de la ville n'avait pas été ramené à un immeuble. Contrôle : un immeuble au plus 30 000 triangles de près, 6 000 dès 35 m, 1 500 dès 80 m, et matières communes listées pour toute la ville avant d'en faire un autre.
+
+## Demande 14 (29/12/2026)
+« oui parfait. ne pas oublier, pour alleger que les précalcul seront fait et télécharger sur le guithub pour ne garder en calcu len corus de jeu que ce qui est mobile, comme nous l'avons vu »
+- « oui parfait » répond à : ce niveau de réalisme et ces couleurs conviennent-ils pour toute la ville ? La maison V1 est donc le modèle de rendu.
+- Contrôle : pendant le jeu, aucune lumière, ombre ni reflet du décor fixe n'est recalculé ; seuls tanks, tirs, fumée, destruction et radar le sont. La page donne la liste de ce qui est calculé en direct.
+- Flammes en rubans beiges collés, métal brûlé qui ressemble à de la pierre (29/12/2026) : même grain appliqué partout, feu trop transparent. Contrôle : à l'ombre, le cœur du feu est la zone la plus claire de l'image et sa base est continue ; tôle brûlée regardée à 1 m.

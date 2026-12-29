@@ -48,6 +48,14 @@ for x in range(16, 256, 32):
         for i in range(6): a = i * 1.047; d.ellipse([(x + 7 * math.cos(a) - 3.4) * K, (y + 7 * math.sin(a) - 3.4) * K, (x + 7 * math.cos(a) + 3.4) * K, (y + 7 * math.sin(a) + 3.4) * K], fill=(208, 199, 178, 255))
 d.rectangle([0, 238 * K, 256 * K, 246 * K], fill=(196, 180, 150, 255)); pose('rideau', im, 512, 0, 256, 256)
 im = Image.new('RGBA', (8, 8), (255, 255, 255, 255)); pose('blanc', im, 768, 0, 64, 64)
+# feuillage en grappe et tete de geranium entiere, composes avec les dessins ci-dessus
+def compose(n, fns, x, y, w=160, k=0):
+    S_ = 480; im = Image.new('RGBA', (S_, S_)); q = np.random.default_rng(20 + k); v_, u_ = np.mgrid[0:384, 0:384] / 192 - 1; base = [Image.fromarray((np.dstack([c.clip(0, 1), a.clip(0, 1)]) * 255).astype(np.uint8), 'RGBA') for c, a in (fn(u_, -v_) for fn in fns)]; fe = n.startswith('grappe'); m = 9 if fe else 21
+    for i in range(m):
+        t = i * 2.4 + q.normal(0, .2); r = math.sqrt((m - 1 - i) / m) * (.62 if fe else .74); e = int(S_ * (.42 if fe else .27) * q.uniform(.85, 1.1)); b = base[i % len(base)].rotate(q.random() * 360, resample=3).resize((e, int(e * (1 - .3 * r))), 3); a = np.asarray(b, float).copy(); a[..., :3] *= ((.45 + .55 * i / m) if fe else (.72 + .3 * i / m)) * q.uniform(.92, 1.06); b = Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA')
+        im.paste(b, (int(S_ / 2 + r * math.cos(t) * S_ / 2 - e / 2), int(S_ / 2 + r * math.sin(t) * S_ / 2 - b.size[1] / 2)), b.getchannel('A').point(lambda z: 255 if z > 110 else 0))
+    pose(n, im, x, y, w, w)
+for k in range(2): compose(f'grappe{k}', [feuille_g(0), feuille_g(1), feuille_g(2)], 700 + k * 161, 512, k=k); compose(f'ombelle{k}', [petite_fleur(j) for j in range(4)], 700 + k * 161, 673, k=k)
 # croute de pain : de haut en bas la longueur, de gauche a droite le tour
 v, u = np.mgrid[0:512, 0:256]; v, u = v / 512, u / 256; n1, n2, n3 = (np.asarray(Image.fromarray((R.random((a, b)) * 255).astype(np.uint8)).resize((256, 512), 3), float) / 255 - .5 for a, b in ((14, 8), (60, 34), (240, 130))); dos = np.sin(u * 3.1416)
 c = np.array([.72, .45, .19])[None, None] * (.62 + .5 * dos + .3 * n1 + .22 * n2 + .16 * n3)[..., None] * np.array([1, .97, .9]) ** (1 - dos)[..., None]; c *= (1 - .45 * np.exp(-np.minimum(v, 1 - v) / .05))[..., None]

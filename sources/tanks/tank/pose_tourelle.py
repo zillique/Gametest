@@ -20,7 +20,7 @@ def nuage(e):
     return np.concatenate(pts)
 COM = np.array([0, -.15, 1.86])   # f = .15 : le canon pese vers l'avant
 res = []
-for f, l, yaw, e in json.loads(sys.argv[2]) if len(sys.argv) > 2 else [(-.85, .55, 28, -6)]:
+for f, l, yaw, e in json.loads(sys.argv[2]) if len(sys.argv) > 2 else [(-.6, 1.95, 12, -6)]:
     P = nuage(e) - COM
     def pose(r): cx, sx, cy, sy, cz, sz = (g(math.radians(a)) for a in (r[0], r[1], yaw) for g in (math.cos, math.sin)); return np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]]) @ np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]]) @ np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]])
     def haut(r):

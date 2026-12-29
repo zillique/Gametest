@@ -25,7 +25,11 @@ export function creeTank(O, { peinture = 'kaki' } = {}) {
   const ruine = (() => { const C = new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1), m = R.ruine && C.clone().multiply(new THREE.Matrix4().set(...R.ruine.M.flat())).multiply(C.clone().invert()).multiply(new THREE.Matrix4().setPosition(noeuds.tourelle.p)); if (!m) return null; const p = new THREE.Vector3(), q = new THREE.Quaternion(); m.decompose(p, q, new THREE.Vector3()); return { p, q, canon: R.ruine.canon - 1.2 }; })();
   // angle du canon le plus bas permis selon l'orientation de la tourelle (calcule par controle.py)
   T.elevMin = az => { const t = R.elev_min; if (!t) return -8; const a = ((az % 360) + 360) % 360 / 360 * t.length, i = Math.floor(a), k = a - i; return Math.max(t[i % t.length], t[(i + 1) % t.length], t[i % t.length] * (1 - k) + t[(i + 1) % t.length] * k); };
-  T.choisis = v => { if (T.version === v) return; T.version = v; for (const k of FIXES) n[k].forme.geometry = formes[v][k]; for (const k of GROUPES) T.inst[k].geometry = formes[v][k]; T.souple = null; };
+  let derniers = null; const jupes = (ab, de, baisse) => {
+    if (ab > 0 || de > 0) { const f = formes[T.version].caisse, cle = T.version; if (T.souple !== cle) { souple[cle] ||= caisseSouple({ geometry: Object.assign(f.clone(), { userData: {} }), piece: f.userData.piece }); T.souple = cle; n.caisse.forme.geometry = souple[cle].geo; } const o = {}; for (const [k, r] of Object.entries(JUPES.abime)) (o[k] ||= []).push([r, ab]); for (const [k, r] of Object.entries(JUPES.detruit)) (o[k] ||= []).push([r, de]); souple[cle].maj(o, baisse); }
+    else if (T.souple) { T.souple = null; n.caisse.forme.geometry = formes[T.version].caisse; }
+  };
+  T.choisis = v => { if (T.version === v) return; T.version = v; for (const k of FIXES) n[k].forme.geometry = formes[v][k]; for (const k of GROUPES) T.inst[k].geometry = formes[v][k]; T.souple = null; if (derniers) jupes(...derniers); };
   // distance a la camera, ramenee a un champ de 40 degres sur 1080 lignes ; 2 m d'ecart entre l'aller et le retour, pour ne pas hesiter
   T.selonDistance = (d, champ = 40, lignes = 1080) => { const e = d * Math.tan(champ * Math.PI / 360) / Math.tan(Math.PI / 9) * 1080 / lignes; T.choisis(e > LOIN + (T.version === 'loin' ? -2 : 0) ? 'loin' : 'pres'); };
   // impact : point et sens de la tole dans le monde, rayon du trou en metres. Garde les 6 derniers par piece.
@@ -41,11 +45,10 @@ export function creeTank(O, { peinture = 'kaki' } = {}) {
     if (vol > 0 && ruine) { n.tourelle.position.lerp(ruine.p, vol); n.tourelle.position.y += 4 * 1.25 * vol * (1 - vol); n.tourelle.quaternion.slerp(ruine.q, vol); n.masque.rotation.x = -(el + (ruine.canon - el) * vol) * Math.PI / 180; }
     n.tube.position.z = tubeZ - recul * R.recul; uni.tourelle.value.set(Math.cos(a), Math.sin(a), 0, 0); coque.position.y = -baisse;
     tr.forEach((t, i) => pose(T.inst.trappe, i, t.p, Q.copy(t.q).multiply(Q2.setFromAxisAngle(X, -Math.max(trappes[i] || 0, i ? 0 : 118 * vol) * Math.PI / 180))));
-    const br = Math.max(de > 0 ? .25 + .75 * de : 0, .36 * fe * (1 - de)); Object.assign(uni.etat.uTemps, { value: temps % 1000 }); uni.etat.uBrule.value = br; uni.etat.uBraise.value = Math.max(fe * .5, de) * (e.braise ?? 1); uni.etat.uTrou.value = vol > .02 ? 1 : 0;
+    const br = 1 - (1 - .36 * fe) * (1 - de); Object.assign(uni.etat.uTemps, { value: temps % 1000 }); uni.etat.uBrule.value = br; uni.etat.uBraise.value = Math.max(fe * .5, de) * (e.braise ?? 1); uni.etat.uTrou.value = vol > .02 ? 1 : 0;
     T.inst.rouleau.count = de > 0 ? nb.rouleau - 1 : nb.rouleau;   // celui qui est cache derriere la jupe pendante : garde le tank detruit sous 60 000 triangles
     // jupes
-    if (ab > 0 || de > 0) { const f = formes[T.version].caisse, cle = T.version; if (T.souple !== cle) { souple[cle] ||= caisseSouple({ geometry: Object.assign(f.clone(), { userData: {} }), piece: f.userData.piece }); T.souple = cle; n.caisse.forme.geometry = souple[cle].geo; } const o = {}; for (const [k, r] of Object.entries(JUPES.abime)) (o[k] ||= []).push([r, ab]); for (const [k, r] of Object.entries(JUPES.detruit)) (o[k] ||= []).push([r, de]); souple[cle].maj(o, baisse); }
-    else if (T.souple) { T.souple = null; n.caisse.forme.geometry = formes[T.version].caisse; }
+    jupes(...(derniers = [ab, de, baisse]));
     const R2 = baisse ? { ...R, poulie: [R.poulie[0], R.poulie[1] - baisse], barbotin: [R.barbotin[0], R.barbotin[1] - baisse], rouleaux: R.rouleaux.map(([f, z]) => [f, z - baisse]) } : R;
     // les dents du barbotin suivent la chenille rompue : on tourne la roue de l'ecart entre les deux poses, au pas des dents pres
     const phase = l => { const [f, z] = R2.barbotin, m = l.filter(q => Math.hypot(q[0] - f, q[1] - z) < R.pas * R.dents / 2 / Math.PI + .004 && q[0] < f)[1]; return m ? Math.atan2(m[1] - z, m[0] - f) : 0; }; let calage = () => 0;
@@ -57,8 +60,8 @@ export function creeTank(O, { peinture = 'kaki' } = {}) {
       r.maillons.forEach(([f, z, a], i) => { P.set(l, z, f); QD(a, d); if (cas) { const j = (Math.floor(((off + i * pas) % r.L) / pas + 1e-6) + 15) % N, [F, Z, A, ecart, lacet] = cas[j]; P.lerp(P2.set(l + sg * ecart, Z, F), k); P.y += j < 40 ? 0 : .25 * k * (1 - k); Q2.setFromEuler(E.set(-A, -sg * lacet * -1, 0, 'YXZ')); if (d) Q2.multiply(D); Q.slerp(Q2, k); } pose(T.inst.maillon, c * N + i, P, Q); }); return r; });
     for (const k in T.inst) T.inst[k].instanceMatrix.needsUpdate = true;
     // feu, fumee et lumiere du feu
-    const fum = Math.max(fe, de), leg = ab * (1 - Math.min(1, fum * 3)); if (fum > 0 || leg > 0) { if (!T.feu) { T.feu = creeFeu(); T.feu.matrixAutoUpdate = false; tank.add(T.feu); } tank.updateMatrixWorld(true); T.feu.matrixWorldAutoUpdate = false; const vif = de > 0 ? Math.max(e.flammes ?? .75, 0) * borne(de * 3) : fe, src = (de > .3 ? SOURCES.detruit : fum > 0 ? SOURCES.feu : SOURCES.abime).map(([f, l, z, t]) => { P.set(l, z - baisse, f).applyMatrix4(tank.matrixWorld); return [P.x, P.y, P.z, t]; });
-      T.feu.userData.maj({ camera, temps, vent, feu: vif, fumee: fum * (e.fumee ?? 1), legere: leg, sources: src }); const vac = .86 + .10 * Math.sin(temps * 11.3) + .07 * Math.sin(temps * 17.9 + 1) + .05 * Math.sin(temps * 29.1); uni.etat.uFeu.value.forEach((v, i) => { const q = src[Math.min(i, src.length - 1)]; v.set(q[0], q[1] + .75 * q[3], q[2], vif > .01 && i < src.length ? 2.1 * vif * vac * q[3] : 0); }); }
+    const fum = Math.max(fe, de), leg = ab * (1 - Math.min(1, fum * 3)); if (fum > 0 || leg > 0) { if (!T.feu) { T.feu = creeFeu(); T.feu.matrixAutoUpdate = false; tank.add(T.feu); } tank.updateMatrixWorld(true); T.feu.matrixWorldAutoUpdate = false; const gl = doux(de), f1 = e.flammes ?? .75, vif = Math.max(fe * (1 - gl) + f1 * fe * gl, f1 * borne(de * 3)), monde = ([f, l, z, t]) => { P.set(l, z - baisse, f).applyMatrix4(tank.matrixWorld); return [P.x, P.y, P.z, t]; }, src = SOURCES.feu.map((s, i) => monde(s.map((v, j) => v + (SOURCES.detruit[i][j] - v) * gl)));
+      T.feu.userData.maj({ camera, temps, vent, feu: vif, fumee: fum * (e.fumee ?? 1), legere: leg, sources: src, filet: monde(SOURCES.abime[0]) }); const vac = .86 + .10 * Math.sin(temps * 11.3) + .07 * Math.sin(temps * 17.9 + 1) + .05 * Math.sin(temps * 29.1); uni.etat.uFeu.value.forEach((v, i) => { const q = src[Math.min(i, src.length - 1)]; v.set(q[0], q[1] + .75 * q[3], q[2], vif > .01 && i < src.length ? 2.1 * vif * vac * q[3] : 0); }); }
     else { if (T.feu) T.feu.visible = false; uni.etat.uFeu.value.forEach(v => v.w = 0); }
     return el; };
   T.triangles = () => { let t = 0, d = 0; s.traverse(o => { if (o.isMesh && o.visible) { if (o.name.startsWith('feu')) { d++; return; } if (!o.material.name) return; t += o.geometry.index.count / 3 * (o.isInstancedMesh ? o.count : 1); d++; } }); return { triangles: t, appels: d }; };
@@ -67,5 +70,5 @@ export function creeTank(O, { peinture = 'kaki' } = {}) {
 }
 // roues deposees quand le tank est detruit. cle "cote:numero" ; f, l, z, puis rotation : couchees au sol, moyeu vers le haut
 const ROUES = { '0:0': [4.55, .15, .245, 0, .4, Math.PI / 2 - .07], '1:2': [-.35, -2.95, .242, 0, 1.2, Math.PI / 2 + .05] };
-const SOURCES = { abime: [[-2.25, .55, 1.50, .5]], feu: [[-2.30, .62, 1.47, 1.7], [-2.30, -.62, 1.47, 1.45], [-.62, .52, 2.30, 1.0]], detruit: [[.30, -.25, 1.12, 1.75], [-2.35, -.70, 1.45, 1.0], [-.35, -.60, 1.12, 1.45]] };
+const SOURCES = { abime: [[-2.25, .55, 1.50, .5]], feu: [[-2.30, .62, 1.47, 1.7], [-2.30, -.62, 1.47, 1.45], [-.62, .52, 2.30, 1.0]], detruit: [[-.35, -.60, 1.12, 1.45], [-2.35, -.70, 1.45, 1.0], [.30, -.25, 1.12, 1.75]] };
 export async function chargeTank(o) { const m = await chargeModele(o), T = creeTank(m, o); T.modele = m; return T; }

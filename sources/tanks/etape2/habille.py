@@ -1,12 +1,13 @@
 """Transforme la lumiere calculee en images pour la page. python habille.py <dossier> [lots]
 lum_<lot>_a.png : lumiere qui rebondit et ciel (racine carree, divisee par le maximum note dans lum.json)
 lum_<lot>_b.png : rouge = part de soleil, vert = salissure, bleu = mousse et eau"""
-import sys, json, os, numpy as np; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from PIL import Image; from scipy.ndimage import gaussian_filter, map_coordinates
+import sys, json, os, math, numpy as np; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from PIL import Image; from scipy.ndimage import gaussian_filter, map_coordinates
 S = sys.argv[1]; D = np.load(f'{S}/scene.npz', allow_pickle=True); f = f'{S}/lum.json'; J = json.load(open(f)) if os.path.exists(f) else {}
 G = gaussian_filter(np.random.default_rng(5).random((512, 512)), 1.6, mode='wrap'); G = (G - G.mean()) / G.std()
 br = lambda a, b: map_coordinates(G, [(a * 4) % 512, (b * 4) % 512], order=1, mode='grid-wrap')
 fbm = lambda a, b: br(a * .5, b * .5) * .65 + br(a * 1.3 + 9, b * 1.3) * .35
-FLAQUES = [(-1.5, 12.6, 1.5, .85), (2.1, 17.2, .75, 1.5), (-.9, 21.5, 1.15, 1.0), (3.2, 27.5, .6, 1.3)]   # centre x, z et rayons
+MAX = 3.2   # plus forte lumiere notee, la meme pour toute la ville : les cartes de plusieurs immeubles tiennent dans une seule image
+from rue import FLAQUES
 pas = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 for lot in sys.argv[2:] or [str(q) for q in D['lots']]:
     L = np.load(f'{S}/lum_{lot}.npz'); ig, so, va, bl = L['ig'].copy(), L['soleil'].copy(), L['valide'], L['bloc']; H, W = va.shape; A = np.dstack([ig, so]); plein = va.copy(); b2 = bl.copy(); VO = ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1))
@@ -33,7 +34,7 @@ for lot in sys.argv[2:] or [str(q) for q in D['lots']]:
         fl = su / nb
         if k_ == 0: li = fl.copy()
     A[..., :3] *= (np.clip(li / fl, .3, 1.15) ** .7)[..., None]
-    ig, so = np.maximum(A[..., :3], 0), np.clip(A[..., 3], 0, 1); mx = float(np.percentile(ig[va], 99.7)) * 1.05
+    ig, so = np.maximum(A[..., :3], 0), np.clip(A[..., 3], 0, 1); mx = MAX
     P, N, x, y = D[f'{lot}_P'], D[f'{lot}_N'], D[f'{lot}_x'], D[f'{lot}_y']; h = P[:, 0] * 1. + P[:, 2] * 1.; mur = np.abs(N[:, 1]) < .4; sale = np.zeros(len(P)); mou = np.zeros(len(P))
     vert = P[:, 1]; n1, n2 = fbm(h, vert), fbm(h * .3 + 3, vert * .3)
     sale += np.where(mur, .13 + .08 * n1 + .1 * n2, .16 + .1 * fbm(P[:, 0], P[:, 2])); sale += mur * (pas(1.25, .15, vert + .28 * n2 + .1 * n1) * .5 + pas(.35, .0, vert + .05 * n1) * .25) * (vert < 3); mou += mur * pas(.55, .0, vert + .1 * n1) * .5 * (N[:, 2] < .3)
@@ -44,11 +45,17 @@ for lot in sys.argv[2:] or [str(q) for q in D['lots']]:
     toit = (N[:, 1] > .45) & (vert > 4); mou += toit * (pas(.3, 1.5, fbm(P[:, 0] * .8, P[:, 2] * .8 + vert)) * .5) * np.where(N[:, 2] > .2, .35, 1.); sale += toit * .25 * (n1 + 1)
     if lot.startswith('sol'):   # traces des chenilles, humidite, et quelques flaques dans les creux
         import rue; pl = json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/../maquette/plan.json')); X_, Z_ = P[:, 0], P[:, 2]; ax = rue.axe(pl)(Z_); e = fbm(X_ * .5, Z_ * .5); e2 = fbm(X_ * 1.6, Z_ * 1.6); route = D[f'{lot}_k'] == 0
-        tr = sum(np.exp(-((X_ - ax - s * 1.55 - .12 * np.sin(Z_ * .35)) / .34) ** 2) for s in (-1, 1)); sale = np.where(route, .1 + .1 * np.clip(e2 + .6, 0, 2) + tr * (.42 + .12 * e2), .18 + .13 * np.clip(e + e2 * .5 + .6, 0, 2)); mou = np.clip(.22 + .16 * e + tr * .13, 0, .55)
-        for fx, fz, rx, rz in FLAQUES: q = 1 - np.hypot((X_ - fx) / rx, (Z_ - fz) / rz) + .24 * e2 + .3 * e; mou = np.maximum(mou, np.clip(.62 + q * .8, 0, 1) * (route & (q > -.6)))
+        tr = sum(np.exp(-((X_ - ax - s * 1.55 - .12 * np.sin(Z_ * .35)) / .34) ** 2) for s in (-1, 1)); sale = np.where(route, .1 + .1 * np.clip(e2 + .6, 0, 2) + tr * (.42 + .12 * e2), .18 + .13 * np.clip(e + e2 * .5 + .6, 0, 2)); mou = np.clip(.18 + .13 * e + tr * .1, 0, .38)
+        for fx, fz, rx, rz in FLAQUES: q = (1 - np.hypot((X_ - fx) / rx, (Z_ - fz) / rz)) * math.sqrt(rx * rz) + .13 * e2 + .2 * e; mou = np.where(route, np.maximum(mou, np.clip(.6 + q * .5, 0, 1)), mou)   # distance au bord en metres : 0,6 au bord, + 0,5 par metre vers le milieu
     B = np.zeros((H, W, 3)); B[..., 0] = so; B[y, x, 1] = np.clip(sale, 0, 1); B[y, x, 2] = np.clip(mou, 0, 1)
     ho = bl < 0
     for _ in range(2):
         for dy, dx in VO[:4]: q = np.roll(ho, (dy, dx), (0, 1)); m = ho & ~q; B[m, 1:] = np.roll(B, (dy, dx), (0, 1))[m, 1:]; ho = ho & ~m
     Image.fromarray((np.sqrt(np.clip(ig / mx, 0, 1)) * 255 + .5).astype(np.uint8)).save(f'{S}/lum_{lot}_a.png'); Image.fromarray((np.clip(B, 0, 1) * 255 + .5).astype(np.uint8)).save(f'{S}/lum_{lot}_b.png'); J[lot] = dict(max=round(mx, 4), taille=[W, H]); print(lot, J[lot], 'moyenne', ig[va].mean(0).round(2), 'soleil', round(float(so[va].mean()), 2))
 json.dump(J, open(f, 'w'))
+# une seule image par page de 1024 : tous les lots de la page y ont leur bande
+pl = json.load(open(f'{S}/lots.json')); T_ = pl['page']
+for k in 'ab':
+    im = Image.new('RGB', (T_, T_), (128, 128, 128) if k == 'a' else (0, 40, 0))
+    for n, o in pl['lots'].items(): im.paste(Image.open(f'{S}/lum_{n}_{k}.png').convert('RGB'), (0, o['y']))
+    im.save(f'{S}/page_0_{k}.png')

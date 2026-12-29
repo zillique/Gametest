@@ -1,18 +1,47 @@
 """Assemble tout : immeubles finis, sol, maquette autour. python scene.py <dossier> <immeubles finis, ex. V1>   Ecrit scene.npz (pour lumiere.py), morceaux et contexte en .glb"""
-import sys, os, json, math, struct, numpy as np; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from forge import *; import rue, importlib
+import sys, os, json, math, struct, numpy as np; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from forge import *; import rue, importlib, communs
 from PIL import Image
 S, FINIS = sys.argv[1], sys.argv[2].split(','); ici = os.path.dirname(os.path.abspath(__file__)); p = json.load(open(ici + '/../maquette/plan.json')); Z = json.load(open(f'{S}/mat/divers.json')); D = {}; formes = []; lots = []
 FEUILLES = ('divers',); ECLAT = {'rideau_allume': 1.2, 'lampe': 20.}
-def lot(nom, f, W):
-    f.range(W); t = f.tableaux(); print({m: len(a['i']) for m, a in t.items()}); ecrit_glb(f'{S}/{nom}.glb', t, nom); P = np.concatenate([c.P.reshape(-1, 3) for c in f.cartes]); N = np.concatenate([c.N.reshape(-1, 3) for c in f.cartes]); xy = [np.stack(np.meshgrid(np.arange(c.w) + c.x, np.arange(c.h) + c.y), 2).reshape(-1, 2) for c in f.cartes]; k = np.concatenate([np.full(c.w * c.h, i) for i, c in enumerate(f.cartes)]); xy = np.concatenate(xy)
+# familles : numero range dans la couleur (0 a 31, + 32 si la teinte vient de l'exemplaire) ; trois matieres de rendu pour toute la ville
+FAM = ['enduit', 'bois', 'boispeint', 'tuiles', 'terre', 'pierre', 'brique', 'paves', 'dalles', 'fer', 'fonte', 'zinc', 'laiton', 'toile', 'divers', 'rideau', 'pain', 'enseigne', 'lampe', 'rideau_allume', 'piece', 'verre']
+GROUPE = {'toile': 'feuilles', 'divers': 'feuilles', 'verre': 'verre'}; PAGE = 1024; communs.prepare(Z); PLACES = {}; dy = 0
+def groupes(t):
+    g = {}; out = {}
+    for m, a in t.items(): n = m.rstrip('*'); g.setdefault(GROUPE.get(n, 'ville'), []).append(dict(a, f=np.full(len(a['p']), (FAM.index(n) + 32 * m.endswith('*')) / 255.)))
+    for n, l in g.items(): nb = np.cumsum([0] + [len(a['p']) for a in l]); out[n] = {k: np.concatenate([a[k] for a in l]) for k in 'pnculf'}; out[n]['i'] = np.concatenate([a['i'] + b for a, b in zip(l, nb)])
+    return out
+nt = lambda t: sum(len(a['i']) for a in t.values())
+def lot(nom, fab, niveaux=(0, 1, 2)):
+    global dy; F3 = [fab(k) for k in niveaux]; f = F3[0]; vit = None
+    for k, q in zip(niveaux, F3):
+        assert len(q.cartes) == len(f.cartes) and all(a.P.shape == b.P.shape for a, b in zip(q.cartes, f.cartes)), 'niveaux differents'
+        q.range(PAGE); t = q.tableaux(); t0 = dict(t) if k == 0 else t0
+        for a in t.values(): a['l'] = (a['l'] * [q.W, q.H] + [0, dy]) / PAGE
+        v = t.pop('verre', None); g = groupes(t)
+        if v and k == 0: vit = groupes({'verre': v})['verre']
+        if vit and k == niveaux[-1]: g['verre'] = vit   # les vitres ne changent pas de niveau
+        ecrit_glb(f'{S}/{nom}_{k}.glb', g, nom); no = {}
+        for b in q.poses: no[b['nom']] = no.get(b['nom'], 0) + 1
+        det = {n: c * nt(MODELES[n]['niveaux'][k]) for n, c in no.items()}; to_ = nt(g) + sum(det.values()) + (len(vit['i']) if vit and k != niveaux[-1] else 0); PLACES.setdefault(nom, dict(triangles=[], page=0))['triangles'].append(to_); print(nom, 'niveau', k, ':', to_, 'triangles ; propres', {m: len(a['i']) for m, a in t.items()}, '; exemplaires', det)
+    rel = f.releve(dy, PAGE); off = 0; mo = {}; open(f'{S}/{nom}.bin', 'wb').write(b''.join(a.tobytes() for a in rel.values()))
+    for n, a in rel.items(): mo[n] = [off, len(a)]; off += len(a)
+    P = np.concatenate([c.P.reshape(-1, 3) for c in f.cartes]); N = np.concatenate([c.N.reshape(-1, 3) for c in f.cartes]); xy = np.concatenate([np.stack(np.meshgrid(np.arange(c.w) + c.x, np.arange(c.h) + c.y), 2).reshape(-1, 2) for c in f.cartes]); k = np.concatenate([np.full(c.w * c.h, i) for i, c in enumerate(f.cartes)])
+    PLACES[nom].update(modeles=mo, y=dy, h=f.H, centre=((P.min(0) + P.max(0)) / 2).round(2).tolist(), rayon=round(float(np.linalg.norm(P.max(0) - P.min(0)) / 2), 2)); dy += f.H
     r = np.concatenate([np.full(c.w * c.h, min(.08, .5 * (np.linalg.norm(c.P[0, 1] - c.P[0, 0]) + np.linalg.norm(c.P[1, 0] - c.P[0, 0])))) for c in f.cartes])
     D.update({f'{nom}_P': P, f'{nom}_N': norme(N), f'{nom}_x': xy[:, 0], f'{nom}_y': xy[:, 1], f'{nom}_k': k, f'{nom}_r': r, f'{nom}_t': np.array([f.W, f.H]), f'{nom}_c': np.array(f.coul).reshape(-1, 11)}); lots.append(nom)
-    for m, a in t.items(): 
-        if m not in ('verre', 'piece'): formes.append((a['p'], a['i'], a['c'] * (.55 if m == 'divers' else 1), ECLAT.get(m, 0.), m in FEUILLES))
-    print(nom, sum(len(a['i']) for a in t.values()), 'triangles', len(t), 'matieres, lumiere', f.W, 'x', f.H)
-for n in FINIS:
-    b = next(q for q in p['immeubles'] if q['id'] == n); f = Forge(16); importlib.import_module(n.lower()).construit(f, b, Z, next((q for q in p['enseignes'] if q['immeuble'] == n), None)); lot(n, f, 640)
-f = Forge(12); rue.construit(f, p); lot('sol_sud', f, 512)
+    for m, p_, i, c in [(m, a['p'], a['i'], a['c']) for m, a in t0.items()] + list(f.deplie()):
+        if m not in ('verre', 'piece'): formes.append((p_, i, c * (.55 if m == 'divers' else 1), ECLAT.get(m, 0.), m in FEUILLES))
+    print(nom, 'lumiere', f.W, 'x', f.H, len(P), 'points')
+def immeuble(n):
+    b = next(q for q in p['immeubles'] if q['id'] == n)
+    def fab(k): f = Forge(16, k); importlib.import_module(n.lower()).construit(f, b, Z, next((q for q in p['enseignes'] if q['immeuble'] == n), None)); return f
+    return fab
+def sol(k): f = Forge(12, k); rue.construit(f, p); return f
+for n in FINIS: lot(n, immeuble(n))
+lot('sol_sud', sol, (0,)); json.dump(dict(page=PAGE, familles=FAM, lots=PLACES, sondes=[dict(nom='rue', x=0, y=3.2, z=18), dict(nom='place', x=4.5, y=3, z=9)] + [dict(nom=f'flaque{i}', x=x, y=round(rue.hauteur(p)(x, z) + .06, 3), z=z) for i, (x, z, _, _) in enumerate(rue.FLAQUES)]), open(f'{S}/lots.json', 'w'))
+ecrit_glb(f'{S}/communs.glb', {f'{n}.{k}.{g}': a for n, m in MODELES.items() for k in range(3) for g, a in groupes(m['niveaux'][k]).items()}, 'communs')
+assert dy <= PAGE, 'page pleine'
 def garde(z, restes):   # memes fichiers, moins les triangles refaits
     b = open(f'{S}/contexte/{z}.glb', 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; J = json.loads(b[20:20 + n]); D_ = bytearray(b[28 + n:]); k = 0
     for me in J['meshes']:

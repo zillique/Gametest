@@ -2,6 +2,7 @@
 import numpy as np, math
 from forge import lin, norme
 I4 = np.eye(4)
+FLAQUES = [(-1.5, 12.6, 1.5, .85), (2.1, 17.2, .75, 1.5), (-.9, 21.5, 1.15, 1.0), (3.2, 27.5, .6, 1.3)]   # centre x, z et rayons
 def axe(p):
     ax = next(q for q in p['rues'] if q['id'] == 'sud')['axe']; return lambda z: np.interp(z, [a[1] for a in ax], [a[0] for a in ax])
 def hauteur(p):
