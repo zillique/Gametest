@@ -54,3 +54,4 @@
 - Climatiseurs devant les enseignes (29/12/2026) : posés au hasard. Contrôle : lire chaque enseigne sur l'image.
 - Rails en pointillés (29/12/2026) : relief du sol plus haut que le rail. Contrôle : vue plongeante sur le rail.
 - Rayures blanches sur un toit (29/12/2026) : jour entre les rangs de tuiles. Contrôle : regarder les toits d'en bas.
+- Rails tordus à travers l'arrière du tank (29/12/2026) : objets oubliés dans la liste des obstacles, alors que « 0 contact » était annoncé. Contrôle : tout objet de plus de 20 cm de haut est dans la liste, puis regard sur une image par seconde du film.

@@ -1,5 +1,6 @@
 // Formes simples accumulees par matiere, puis reunies en quelques maillages.
 import * as THREE from 'three';
+import { zoneDe } from './commun.js';
 const { Matrix4, Vector3 } = THREE; const cache = {};
 export const lin = c => { if (Array.isArray(c)) return c; if (!cache[c]) { const k = new THREE.Color(c); cache[c] = [k.r, k.g, k.b]; } return cache[c]; };
 export const varier = (c, r, a = .1) => { const k = lin(c), m = 1 + (r() - .5) * 2 * a, t = (r() - .5) * a * .5; return [k[0] * m * (1 + t), k[1] * m, k[2] * m * (1 - t)]; };
@@ -11,9 +12,11 @@ const v = new Vector3();
 const COINS = [[1, 1, 1], [1, 1, -1], [1, -1, -1], [1, -1, 1], [-1, 1, -1], [-1, 1, 1], [-1, -1, 1], [-1, -1, -1]];
 const FACES = [[[3, 2, 1, 0], [1, 0, 0]], [[7, 6, 5, 4], [-1, 0, 0]], [[5, 0, 1, 4], [0, 1, 0]], [[7, 2, 3, 6], [0, -1, 0]], [[6, 3, 0, 5], [0, 0, 1]], [[2, 7, 4, 1], [0, 0, -1]]];
 export class Lot {
-  constructor() { this.m = new Map(); }
-  g(k) { let a = this.m.get(k); if (!a) this.m.set(k, a = { p: [], n: [], c: [], u: [] }); return a; }
-  tri(k, a, b, c, n, col, ua, ub, uc) { const g = this.g(k); for (const [q, u] of [[a, ua], [b, ub], [c, uc]]) { g.p.push(q[0], q[1], q[2]); g.n.push(n[0], n[1], n[2]); g.c.push(col[0], col[1], col[2]); g.u.push(u ? u[0] : 0, u ? u[1] : 0); } }
+  constructor() { this.m = new Map(); this.zone = null; }
+  // zone : morceau du decor des formes qui suivent (null = decide triangle par triangle)
+  ici(x, z) { this.zone = zoneDe(x, z); } libre() { this.zone = null; }
+  g(k) { let a = this.m.get(k); if (!a) this.m.set(k, a = { p: [], n: [], c: [], u: [], z: [] }); if (!a.z.length || a.z.at(-1)[1] !== this.zone) a.z.push([a.p.length / 9, this.zone]); return a; }
+  tri(k, a, b, c, n, col, ua, ub, uc) { if (k === 'tissu') { const e = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], f = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]; if ((e[1] * f[2] - e[2] * f[1]) * n[0] + (e[2] * f[0] - e[0] * f[2]) * n[1] + (e[0] * f[1] - e[1] * f[0]) * n[2] < 0) [b, c, ub, uc] = [c, b, uc, ub]; } const g = this.g(k); for (const [q, u] of [[a, ua], [b, ub], [c, uc]]) { g.p.push(q[0], q[1], q[2]); g.n.push(n[0], n[1], n[2]); g.c.push(col[0], col[1], col[2]); g.u.push(u ? u[0] : 0, u ? u[1] : 0); } }
   // quadrilatere en repere F, sens inverse des aiguilles vu de face ; uv = [u0,v0,u1,v1]
   quad(k, F, a, b, c, d, col, uv) {
     col = lin(col); const q = [a, b, c, d].map(p => v.set(...p).applyMatrix4(F).toArray());
@@ -46,8 +49,11 @@ export class Lot {
     pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; this.quad(k, F, [p[0], p[1], z0], [q[0], q[1], z0], [q[0], q[1], z1], [p[0], p[1], z1], col); });
   }
   cable(k, a, b, f, e, col, n = 10) { let p = a; for (let i = 1; i <= n; i++) { const t = i / n, q = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - f * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t]; this.poutre(k, ID, p, q, e, e, col); p = q; } }
-  maillages(matiere) {
-    const G = new THREE.Group(); for (const [k, a] of this.m) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(a.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(a.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(a.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(a.u, 2)); const m = new THREE.Mesh(g, matiere(k)); m.name = k; m.castShadow = !/^(lumiere|rayon|sol)/.test(k); m.receiveShadow = !/^(lumiere|rayon|enseigne)/.test(k); G.add(m); } return G;
+  // un maillage par matiere et par morceau du decor ; seul = tout dans le meme morceau
+  maillages(matiere, seul = null) {
+    const G = new THREE.Group(); for (const [k, a] of this.m) { const n = a.p.length / 9, part = new Map(); let j = 0; for (let t = 0; t < n; t++) { while (j + 1 < a.z.length && a.z[j + 1][0] <= t) j++; const z = seul ?? a.z[j][1] ?? zoneDe((a.p[t * 9] + a.p[t * 9 + 3] + a.p[t * 9 + 6]) / 3, (a.p[t * 9 + 2] + a.p[t * 9 + 5] + a.p[t * 9 + 8]) / 3); let l = part.get(z); if (!l) part.set(z, l = []); l.push(t); }
+      for (const [z, l] of part) { const g = new THREE.BufferGeometry(); for (const [nom, s, d] of [['position', a.p, 3], ['normal', a.n, 3], ['color', a.c, 3], ['uv', a.u, 2]]) { const q = new Float32Array(l.length * 3 * d); for (let i = 0; i < l.length; i++) for (let e = 0; e < 3 * d; e++) q[i * 3 * d + e] = s[l[i] * 3 * d + e]; g.setAttribute(nom, new THREE.BufferAttribute(q, d)); }
+        const m = new THREE.Mesh(g, matiere(k)); m.name = k; m.userData.zone = z; m.castShadow = !/^(lumiere|rayon|sol)/.test(k); m.receiveShadow = !/^(lumiere|rayon|enseigne)/.test(k); G.add(m); } } return G;
   }
   triangles() { let n = 0; for (const a of this.m.values()) n += a.p.length / 9; return n; }
 }

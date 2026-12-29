@@ -1,0 +1,16 @@
+// Parcours fermes du tank : lignes droites et virages en arc de cercle, puis vitesse a chaque instant.
+export function parcours(points, pas = .1) {
+  const n = points.length, arcs = points.map((b, i) => { const a = points[(i + n - 1) % n], c = points[(i + 1) % n]; const u = [b[0] - a[0], b[1] - a[1]], v = [c[0] - b[0], c[1] - b[1]], lu = Math.hypot(...u), lv = Math.hypot(...v); u[0] /= lu; u[1] /= lu; v[0] /= lv; v[1] /= lv; const w = Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1]); return { b, u, v, w, t: b[2] * Math.tan(Math.abs(w) / 2), r: b[2], lu }; });
+  arcs.forEach((a, i) => { const q = arcs[(i + n - 1) % n]; if (a.t + q.t > a.lu + 1e-6) throw new Error(`virages trop larges entre ${q.b} et ${a.b}`); });
+  const P = []; let s = 0; const pt = (x, z, dx, dz, k) => { if (P.length) { const q = P.at(-1), d = Math.hypot(x - q.x, z - q.z); if (d < 1e-6) return; s += d; } P.push({ x, z, cap: Math.atan2(dx, dz), k, s }); };
+  arcs.forEach((a, i) => { const q = arcs[(i + n - 1) % n], x0 = q.b[0] + q.v[0] * q.t, z0 = q.b[1] + q.v[1] * q.t, x1 = a.b[0] - a.u[0] * a.t, z1 = a.b[1] - a.u[1] * a.t, L = Math.hypot(x1 - x0, z1 - z0), m = Math.max(1, Math.ceil(L / pas)); for (let j = 0; j <= m; j++) pt(x0 + (x1 - x0) * j / m, z0 + (z1 - z0) * j / m, a.u[0], a.u[1], 0);
+    const g = Math.sign(a.w), nx = -a.u[1] * g, nz = a.u[0] * g, cx = x1 + nx * a.r, cz = z1 + nz * a.r, k = Math.max(1, Math.ceil(Math.abs(a.w) * a.r / pas)); for (let j = 1; j <= k; j++) { const t = a.w * j / k, c = Math.cos(t), d = Math.sin(t); pt(cx - (nx * c - nz * d) * a.r, cz - (nx * d + nz * c) * a.r, a.u[0] * c - a.u[1] * d, a.u[0] * d + a.u[1] * c, 1 / a.r); } });
+  const f = P[0], e = P.at(-1); const L = s + Math.hypot(f.x - e.x, f.z - e.z); if (Math.hypot(f.x - e.x, f.z - e.z) < 1e-3) P.pop(); return { points: P, longueur: L };
+}
+export function aDistance(T, s) { const L = T.longueur, P = T.points; s = ((s % L) + L) % L; let a = 0, b = P.length - 1; while (a < b) { const m = (a + b + 1) >> 1; P[m].s <= s ? a = m : b = m - 1; } const p = P[a], q = P[(a + 1) % P.length], d = (q.s > p.s ? q.s : L) - p.s, t = d > 1e-9 ? (s - p.s) / d : 0; let c = q.cap - p.cap; c = Math.atan2(Math.sin(c), Math.cos(c)); return { x: p.x + (q.x - p.x) * t, z: p.z + (q.z - p.z) * t, cap: p.cap + c * t, k: p.k }; }
+// vitesse limitee dans les virages, acceleration et freinage bornes ; rend la distance pour un temps donne
+export function horaire(T, { vmax = 13.5, lateral = 6, accel = 3.5, frein = 5 } = {}) {
+  const N = Math.ceil(T.longueur / .25), d = T.longueur / N, v = Array.from({ length: N }, (_, i) => { const k = aDistance(T, i * d).k; return k ? Math.min(vmax, Math.sqrt(lateral / k)) : vmax; });
+  for (let t = 0; t < 2; t++) { for (let i = 1; i <= N; i++) v[i % N] = Math.min(v[i % N], Math.sqrt(v[i - 1] ** 2 + 2 * accel * d)); for (let i = N - 1; i >= -1; i--) { const j = (i + N) % N; v[j] = Math.min(v[j], Math.sqrt(v[(j + 1) % N] ** 2 + 2 * frein * d)); } }
+  const t = [0]; for (let i = 0; i < N; i++) t.push(t[i] + 2 * d / (v[i] + v[(i + 1) % N])); return { duree: t[N], vitesses: v, distance(x) { x = ((x % t[N]) + t[N]) % t[N]; let a = 0, b = N; while (a < b) { const m = (a + b + 1) >> 1; t[m] <= x ? a = m : b = m - 1; } return (a + (x - t[a]) / ((t[a + 1] ?? t[N] + 1) - t[a])) * d; } };
+}

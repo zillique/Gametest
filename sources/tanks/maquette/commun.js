@@ -1,4 +1,7 @@
 // Calculs partages entre la page et les controles. Aucune mesure ici : tout vient de plan.json.
+// morceau du decor (9 en tout) auquel appartient un point
+export function zoneDe(x, z) { if (Math.max(Math.abs(x), Math.abs(z)) <= 10) return 'place'; if (Math.abs(x) <= 11 && Math.abs(z) > Math.abs(x)) return z < 0 ? 'nord' : 'sud'; if (Math.abs(z) <= 11) return x > 0 ? 'est' : 'ouest'; return 'coin-' + (z < 0 ? 'n' : 's') + (x > 0 ? 'e' : 'o'); }
+export const zoneImmeuble = b => b.role === 'rue' ? b.rue : zoneDe(b.x, b.z);
 export const rad = d => d * Math.PI / 180;
 export const tousLesImmeubles = p => [...p.immeubles, ...p.coeurs_ilot, ...p.lointains];
 export function hauteurMur(b) {
@@ -23,6 +26,8 @@ export function volumes(b, avecToit = true) {
   }
   return [monde(-L, L, -P, P, 0, avecToit ? hauteurTotale(b) : hauteurMur(b))];
 }
+// ouverture de fenetre d'une facade en ruine, dans le monde (immeubles tournes vers le nord ou le sud)
+export function fenetreRayon(p, q) { const b = p.immeubles.find(b => b.id === q.immeuble), n = b.profil.length, l = b.largeur / n, o = rad(b.orientation), u = -b.largeur / 2 + (q.colonne + .5) * l, w = b.profondeur / 2, y = b.h_rdc + (q.etage - 1) * b.h_etage; return { x: b.x + u * Math.cos(o) + w * Math.sin(o), z: b.z - u * Math.sin(o) + w * Math.cos(o), y0: y + b.h_etage * .28, y1: y + b.h_etage * .8, l: l * .46 }; }
 export function versSoleil(p) {
   const a = rad(p.soleil.azimut_ouest_du_sud), h = rad(p.soleil.hauteur);
   return [-Math.sin(a) * Math.cos(h), Math.sin(h), Math.cos(a) * Math.cos(h)];
