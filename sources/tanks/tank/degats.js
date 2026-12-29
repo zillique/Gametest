@@ -2,17 +2,18 @@
 import * as THREE from 'three';
 const V = (f, l, z) => new THREE.Vector3(l, z, f), lisse = k => k * k * (3 - 2 * k), borne = k => Math.min(1, Math.max(0, k));
 const JF = [[3.18, 1.86], [1.84, .70], [.68, -.46], [-.48, -1.62], [-1.64, -3.02]], HAUT = 1.285, BAS = .66;
-// jupes touchees selon l'etat. tombe : couchee au sol (f, l, lacet, appui) ; pend : tenue par une seule charniere (angle, ecart) ; ouvre : soulevee vers l'exterieur (angle, travers) ; plie : bas releve vers l'exterieur (courbure, bout le plus touche)
+// jupes touchees selon l'etat. tombe : couchee au sol (f, l, lacet, appui) ; pend : tenue par une seule charniere, celle de derriere ou celle de devant (angle, ecart, 1 = devant) ; ouvre : soulevee vers l'exterieur (angle, travers) ; plie : bas releve vers l'exterieur (courbure, bout le plus touche)
 export const JUPES = {
   abime: { 2: ['tombe', .75, 2.72, .32, .03], 3: ['plie', 1.5, 1] },
-  detruit: { 0: ['ouvre', .42, .10], 4: ['tombe', -4.0, 2.05, -.5, .05], 6: ['tombe', 1.75, -2.95, -.38, .04], 7: ['ouvre', .95, -.16], 8: ['pend', .30, .12] },
+  detruit: { 0: ['ouvre', .42, .10], 4: ['tombe', -4.0, 2.05, -.5, .05], 6: ['tombe', 1.75, -2.95, -.38, .04], 7: ['pend', -.34, .17, 1], 8: ['pend', .30, .12] },
 };
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _e = new THREE.Euler(), _c = new THREE.Vector3(), _d = new THREE.Vector3();
 function bouge(p, i, r, k, sol) { // p : point dans le repere de la caisse, modifie sur place
   const s = i < 5 ? 1 : -1, [f0, f1] = JF[i % 5], [genre, a, b, c, d] = r;
+  const elan = 1.45 * lisse(borne(k / .13)) * (1 - lisse(borne((k - .70) / .30)));   // l'explosion ouvre les jupes d'un coup : la roue passe dessous, puis elles retombent
   if (genre === 'tombe') { const g = Math.min(1, k * 1.25), y = g * g, m = lisse(borne(k)); _c.copy(V((f0 + f1) / 2, s * 1.77, (HAUT + BAS) / 2)); _q.setFromEuler(_e.set(0, c * m, s * (Math.PI / 2 - .04) * lisse(borne(k * 1.15)), 'YXZ')); p.sub(_c).applyQuaternion(_q).add(_d.set(_c.x + (b - _c.x) * m, _c.y + (sol + d + .03 - _c.y) * y, _c.z + (a - _c.z) * m)); }
-  else if (genre === 'pend') { _c.copy(V(f1 + .12, s * 1.755, HAUT)); _q.setFromEuler(_e.set(a * k, 0, s * b * k, 'ZXY')); p.sub(_c).applyQuaternion(_q).add(_c); }
-  else if (genre === 'ouvre') { _c.copy(V((f0 + f1) / 2, s * 1.755, HAUT)); _q.setFromEuler(_e.set(b * k, 0, s * a * k, 'ZXY')); p.sub(_c).applyQuaternion(_q).add(_c); }
+  else if (genre === 'pend') { _c.copy(V(c ? f0 - .12 : f1 + .12, s * 1.755, HAUT)); _q.setFromEuler(_e.set(a * k, 0, s * (b * k + (c ? elan : 0)), 'ZXY')); p.sub(_c).applyQuaternion(_q).add(_c); }
+  else if (genre === 'ouvre') { _c.copy(V((f0 + f1) / 2, s * 1.755, HAUT)); _q.setFromEuler(_e.set(b * k, 0, s * (a * k + elan), 'ZXY')); p.sub(_c).applyQuaternion(_q).add(_c); }
   else { const h = HAUT - .06 - p.y; if (h > 0) { let u = (p.z - f1) / (f0 - f1); if (b < 0) u = 1 - u; const K = a * k * (.12 + 1.0 * u * u) * (1 + .22 * Math.sin(u * 9 + i)), ph = K * h, e = (p.x * s - 1.77); if (Math.abs(ph) > 1e-4) { const sx = (1 - Math.cos(ph)) / K, sy = Math.sin(ph) / K; p.x = s * (1.77 + sx + e * Math.cos(ph)); p.y = HAUT - .06 - sy + e * Math.sin(ph); } } }
   return p;
 }

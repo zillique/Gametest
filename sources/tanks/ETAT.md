@@ -16,3 +16,4 @@
 - 29/12/2026 : V1 retouchée, contrôleur neuf : réaliste et coloré, refusée de peu (reflets des flaques, enduit écaillé flou, volets trop bleutés). Aperçu montré au commanditaire. Corrections et budget de la ville en cours.
 - 29/12/2026 : rendu de V1 accepté pour toute la ville (« oui parfait »).
 - 29/12/2026 : états abîmé et détruit, tank ennemi : bons au contrôle neuf ; refusés : flammes, métal brûlé, version lointaine. Corrections en cours.
+- 29/12/2026 : feu précalculé (planche de 64 images, 0,72 Mo), métal brûlé lisse, jupe et roues reprises, version lointaine dès 40 m ; relecture par le contrôleur en cours.
