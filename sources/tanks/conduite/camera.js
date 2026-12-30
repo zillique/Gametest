@@ -2,11 +2,12 @@
 // donc rien ne glisse a l'ecran quand la caisse s'arrete de tourner.
 // Seuls les vrais murs l'arretent (immeubles, ponts, remparts, voitures). Tout le reste, enseignes, toiles, lampadaires, balcons, s'efface devant elle : voir fondu.js.
 // Elle prevoit les murs : des rayons du cote ou tourne la souris disent ce que la vue va rencontrer, et la distance diminue avant, sans jamais aller plus vite que « approche ».
+// Elle s'approche a 12 m/s au plus ; plus vite, et juste ce qu'il faut, si un mur dur la retient et que le tank allait sortir de l'image.
 // Si un coup d'oeil est trop rapide, la camera tourne autour du tank avec un petit retard sur le regard, au lieu de sauter.
 // Elle monte peu, lentement et rarement : son calme passe avant la taille du tank a l'ecran.
 import { mou } from './fondu.js';
 const DEG = Math.PI / 180, borne = (v, a, b) => v < a ? a : v > b ? b : v, lisse = t => t * t * (3 - 2 * t), tour = a => Math.atan2(Math.sin(a), Math.cos(a));
-export const CAMERA = { distance: 14, min: 3, max: 16, pivot: 2.9, dessus: 1.2 * DEG, regard: -6 * DEG, haut: 25 * DEG, bas: -50 * DEG, marge: .4, retour: 4, approche: 27, pente: 6, penteFixe: 16, retard: .04, retardMax: 50 * DEG, glisse: 26, champ: 64, large: 45, loupe: 20, loin: 150,
+export const CAMERA = { distance: 14, min: 3, max: 16, pivot: 2.9, dessus: 1.2 * DEG, regard: -6 * DEG, haut: 25 * DEG, bas: -50 * DEG, marge: .4, retour: 4, approche: 12, presse: 27, pressant: .9, pente: 6, penteFixe: 16, retard: .04, retardMax: 66 * DEG, glisse: 26, champ: 64, large: 45, loupe: 20, loin: 150,
   leves: [0, 6, 12, 18], monte: 18 * DEG, elan: 60 * DEG, gain: 2.5, montee: .06, penche: .28, pencheMax: 7 * DEG, attente: 4 };
 const gros = s => !mou(s), VIDE = () => (x, y, z, m) => m;
 
@@ -36,7 +37,7 @@ export function creeCamera(monde, options = {}) {
     { const v = borne((but - c.leve) * 2, -C.monte, C.monte); vl += borne(v - vl, -C.elan * dt, C.elan * dt); c.leve = Math.max(0, c.leve + vl * dt); }
     const a = angle(c.leve), C1 = Math.cos(a), S1 = Math.sin(a), droit = q => jet0(-Math.sin(q) * C1, S1, -Math.cos(q) * C1, loin + .01);
     const cible = Math.max(.3, Math.min(veut, permis(a, 3), vl > .02 || but > c.leve + .02 ? permis(a + 4 * DEG, 6) + .4 : 99, vl < -.02 ? permis(a - 4 * DEG, 6) + .4 : 99));
-    const neuve = D === null; if (neuve) { D = cible; c.retard = 0; } else { const zoom = Math.abs(veut - loin) > .01 || c.k > 0 && c.k < 1, D1 = D > cible ? Math.max(cible, D - (zoom ? 200 : C.approche) * dt) : Math.min(cible, D + C.retour * dt * (zoom ? 20 : 1));
+    const neuve = D === null; if (neuve) { D = cible; c.retard = 0; } else { const reste0 = Math.max(.02, (C.retardMax * C.pressant - Math.abs(c.retard)) / Math.max(.2, Math.abs(vite))), vif = borne((D - cible) / reste0, C.approche, C.presse), zoom = Math.abs(veut - loin) > .01 || c.k > 0 && c.k < 1, D1 = D > cible ? Math.max(cible, D - (zoom ? 200 : vif) * dt) : Math.min(cible, D + C.retour * dt * (zoom ? 20 : 1));
       // la camera tourne autour du tank jusqu'au regard, mais seulement aussi loin que la distance deja prise le permet
       const reste = c.lacet - dep, lim = Math.abs(bouge) + C.glisse * dt / Math.max(2, D), voulu = borne(reste * (1 - Math.exp(-dt / C.retard)), -lim, lim); let f = 1; while (f > .05 && droit(dep + voulu * f) < D1) f -= .125; if (f <= .05) f = 0; let q = dep + voulu * f;
       // le tank avance et un coin de mur entre dans l'axe : la camera se decale de quelques degres du cote libre, plutot que de foncer sur le tank

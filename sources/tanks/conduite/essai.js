@@ -18,7 +18,7 @@ const R = new THREE.WebGLRenderer({ antialias: simple, preserveDrawingBuffer: fi
 		#endif`); }
 
 const plan = await (await fetch('../maquette/plan.json')).json(); plan.rail.bout_tordu = false;   // rails tordus retires : ils traversent le circuit, correction deja prevue dans la ville finale
-const monde = creeMonde(plan, await (await fetch('./saillies.json')).json()), D = construisDecor(R, plan, { boites: simple ? 16 : 32 }), { scene, S } = D, camera = new THREE.PerspectiveCamera(50, 1, .12, 600);
+const monde = creeMonde(plan, await (await fetch('./saillies.json')).json()), fondu = creeFondu(monde), D = construisDecor(R, plan, { monde, objets: fondu.objets }), { scene, S } = D, camera = new THREE.PerspectiveCamera(50, 1, .12, 600);
 
 // ---- tank
 const gerant = new THREE.LoadingManager(), ktx = new KTX2Loader(gerant).setTranscoderPath('/three/examples/jsm/libs/basis/').detectSupport(R), glb = new GLTFLoader(gerant).setKTX2Loader(ktx).setMeshoptDecoder(MeshoptDecoder), L = '../tank/livre/', lis = u => fetch(u).then(x => x.json()), [reperes, infos] = await Promise.all([lis(L + 'reperes.json'), lis(L + 'infos.json')]);
@@ -44,7 +44,7 @@ function dessineTir(t) { const k = t - coup.t, V = coup.b && k >= 0 && k < 2.6, 
   const u = k - .06, g = Math.max(0, 1 - u / .16); f(eclat, coup.p && u > 0 && g > 0, coup.p || [0, 0, 0], 2.4 + u * 10, g); poudre.forEach((s, i) => { const h = i * 2.399, r = (1 - Math.exp(-u * 3.2)); f(s, coup.p && u > 0 && u < 2.3, coup.p ? [coup.p[0] - coup.d[0] * r * 1.6 + Math.cos(h) * r * 1.3, coup.p[1] + .2 + r * (.5 + i % 3 * .5), coup.p[2] - coup.d[2] * r * 1.6 + Math.sin(h) * r * 1.3] : [0, 0, 0], .8 + r * 2.6, .55 * Math.max(0, 1 - u / 2.3) ** 1.4); }); }
 
 // ---- jeu
-const DEPART = aDistance(parcours(plan.trajets.circuit), 6), P = creePhysique(monde, { x: DEPART.x, z: DEPART.z, cap: DEPART.cap, elevMin: T.elevMin }), H = creeHorloge(), fondu = creeFondu(monde), C = creeCamera(monde); C.place(DEPART.cap); C.maj(0, P.entre(1), 1);
+const DEPART = aDistance(parcours(plan.trajets.circuit), 6), P = creePhysique(monde, { x: DEPART.x, z: DEPART.z, cap: DEPART.cap, elevMin: T.elevMin }), H = creeHorloge(), C = creeCamera(monde); C.place(DEPART.cap); C.maj(0, P.entre(1), 1);
 const aP = D.briques.geometry.attributes.position, debris = creeDebris(monde, aP.array); aP.setUsage(THREE.DynamicDrawUsage); D.briques.frustumCulled = false;
 let temps = 0, tir = -99, vu = P.entre(1); const v3 = new THREE.Vector3(), cv = R.domElement;
 const com = creeCommandes({ zone: cv, manette: $('manette'), bouton: $('manette').firstElementChild, boutonTir: $('tirer'), boutonVisee: $('viser'), camera: C, recommence: () => recommencer() });
