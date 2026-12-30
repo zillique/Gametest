@@ -1,0 +1,11 @@
+// Conduite simulee de 20 s pour la video : seulement des commandes de joueur (avancer, tourner, tirer) et des mouvements de souris (camera).
+import { creePilote } from './pilote.js';
+const tour = a => Math.atan2(Math.sin(a), Math.cos(a)), lisse = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+export const DUREE = 20;
+export function creeScenario(plan, depart = 146) {
+  const L = creePilote(plan, 'circuit'), d = L.depart(depart); let lac = d.cap;
+  return { depart: d, commande(n, e) { const t = n / 60; let c; if (t < 12.2) c = L.commande(e); else if (t < 14.6) c = { avance: Math.abs(e.v) > .05 && e.v > 0 ? -1 : 0, tourne: 0 }; else if (t < 18) c = { avance: 0, tourne: 1 }; else c = { avance: 0, tourne: 0 };
+    // regard : suit la caisse en souplesse ; vise ailleurs entre 0,6 et 3,5 s, puis entre 9,4 et 12 s, puis reste fixe pendant le pivot
+    const ecart = -.5 * (lisse((t - .6) / .8) - lisse((t - 3) / .9)) + .3 * (lisse((t - 9.4) / .7) - lisse((t - 11.6) / .7)), but = t < 14.4 ? e.cap + ecart : lac; lac += Math.max(-1.6 / 60, Math.min(1.6 / 60, tour(but - lac) * .12));
+    return { avance: c.avance, tourne: c.tourne, tir: Math.abs(t - 2.8) < .01 || Math.abs(t - 18.8) < .01, lacet: lac + (t > 14.6 ? .55 * lisse((t - 14.6) / 4) : 0), regard: -.105 + .05 * (lisse((t - .6) / 1) - lisse((t - 3) / 1)) }; } };
+}

@@ -82,3 +82,4 @@
 - Répond à : « Je ne lancerai pas la ville entière sans votre avis sur ces quatre modèles. » Donc : la ville entière peut être lancée sans attendre son avis.
 - Inchangé : les quatre immeubles modèles passent d'abord le contrôle d'un agent neuf ; essai du calcul sur un seul immeuble avant la ville ; carte Colab seulement si elle est libre, jamais arrêter celle d'une autre session.
 - Reflets de flaques par recherche de distance, point par point : cassures restantes après deux tours (30/12/2026). On passe à la correction par boîte (façades planes), continue. Contrôle : flaque agrandie 2 fois, 3 angles, aucun escalier ni éclat.
+- Définition d'un contrôle changée par le créateur après un échec (conduite, 30/12/2026). Contrôle : le contrôleur rejoue avec la définition écrite dans la fiche ; tout écart est dit au commanditaire.

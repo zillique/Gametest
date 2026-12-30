@@ -45,3 +45,6 @@ export function hasard(graine) {
   let a = (graine * 2654435761) >>> 0;
   return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 }
+// relief du sol, partage entre le dessin (decor.js) et la conduite : crateres de la zone detruite, paves bombes de la rue sud
+export const relief = p => (x, z) => { let y = .015 + .03 * Math.sin(x * 1.7 + z) * Math.sin(z * 2.1 - x * .6); for (const c of p.crateres) { const d = Math.hypot(x - c.x, z - c.z) / c.r; if (d < 2) y += d < 1 ? -c.h * (1 - d * d) + .16 * d * d : .16 * Math.max(0, 1 - (d - 1) * 1.6); } const b = Math.min(1, Math.min(-10 - x, x + 45, z + 10, 9 - z) / 1.2); return y * Math.max(0, b); };
+export function paves(p) { const ax = p.rues.find(q => q.id === 'sud').axe, c = z => { for (let i = 1; i < ax.length; i++) if (z <= ax[i][1]) { const t = (z - ax[i - 1][1]) / (ax[i][1] - ax[i - 1][1]); return ax[i - 1][0] + (ax[i][0] - ax[i - 1][0]) * t; } return ax.at(-1)[0]; }; return { c, bombe: (x, z) => { const d = Math.min(1, Math.abs(x - c(z)) / 3.8); return .12 * (1 - d * d) * Math.min(1, (45.2 - z) / 2.5) - .02; } }; }
