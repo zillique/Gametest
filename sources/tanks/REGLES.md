@@ -76,3 +76,8 @@
 - Poids avant de jouer compté trop bas, ciel et photos oubliés (29/12/2026). Contrôle : additionner tous les fichiers réellement téléchargés, page et outils compris.
 - Pièce tombée au sol qui tourne avec le tank (29/12/2026) : elle restait attachée à la caisse. Contrôle : avancer le tank de 5 m et le tourner de 90 degrés, chaque pièce au sol bouge de 0 m.
 - Coin carré et flammes isolées sur la tourelle (30/12/2026) : défaut pâle de la planche renforcé par les couleurs, pied en demi-cercle, nappes traversant la tourelle. Contrôle : feu agrandi 2,5 fois à 3 hauteurs et 5 instants, ni bord droit ni morceau isolé.
+
+## Demande 16 (30/12/2026)
+« bah si tu peux lancer la ville entière quand tu en auras besoin, ceela devrat etre aussi bon »
+- Répond à : « Je ne lancerai pas la ville entière sans votre avis sur ces quatre modèles. » Donc : la ville entière peut être lancée sans attendre son avis.
+- Inchangé : les quatre immeubles modèles passent d'abord le contrôle d'un agent neuf ; essai du calcul sur un seul immeuble avant la ville ; carte Colab seulement si elle est libre, jamais arrêter celle d'une autre session.
