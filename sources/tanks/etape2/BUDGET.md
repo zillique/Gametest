@@ -52,16 +52,19 @@ Volets, tuiles, faîtières, géraniums et pains sont des exemplaires communs : 
 
 | | Limite | A1 |
 |---|---|---|
-| Triangles de près / dès 33 m / dès 79 m | 30 000 / 6 000 / 1 500 | 21 661 / 5 960 / 1 480 |
+| Triangles de près / dès 33 m / dès 79 m | 30 000 / 6 000 / 1 500 | 21 627 / 5 958 / 1 442 |
 | Matières de rendu | 3 communes | les 3 mêmes que V1 |
 | Formes téléchargées | | 0,71 Mo |
 | Images ajoutées (acier brossé) | | 0,18 Mo en 512, 0,59 en 1024 |
-| Points de lumière | | 156 072, à 6 par mètre sur les grandes surfaces (8 visés, **pas tenu**) |
-| Temps du calcul de lumière, 400 passages, 2 processeurs | | 10 min 59 s |
+| Points de lumière | | 299 987 : 12 par mètre sous 15 m et 4 au-dessus pour ce qui se voit de la rue ; 2 sur le côté collé à la tour ronde et sur l'arrière |
+| Mémoire de la lumière | | 504 lignes sur 1 024 d'une page, soit 1,55 Mo (0,92 avant, à 5 ou 6 points par mètre) |
+| Temps du calcul de lumière, 400 passages, 2 processeurs | | 21 min 7 s |
 
 Les bureaux derrière les vitres (plafond, lampes, bureaux, stores) ne coûtent aucun triangle : un petit calcul par point de vitre, comme pour les fenêtres de V1. Une tour se juge à la distance de son pied, pas de son milieu, sinon elle passerait trop tôt en version simple.
 
-V1, N1, A1 et leur bout de rue ensemble : 27,0 Mo sur le disque, 11,0 au premier affichage, 36,4 Mo de mémoire pour les photos, 6,3 pour la lumière et 11,2 pour les reflets.
+**Une rue entière de tours** (A1 à A6), estimation à partir des points de A1 : 2,2 millions de points, 3,6 pages de lumière, soit 11 Mo de mémoire avec l'image des néons et 7,3 sans. Avec l'ancienne finesse : environ 6,5 et 4,4 Mo. Calcul de la lumière : environ 2 h 40 sur 2 processeurs.
+
+V1, N1, A1 et leur bout de rue ensemble : 27,4 Mo sur le disque, 11,4 au premier affichage (la mémoire ne change pas : tout tient encore dans les 2 mêmes pages), 36,4 Mo de mémoire pour les photos, 6,3 pour la lumière et 11,2 pour les reflets.
 
 ## Ville entière, comparée aux seuils
 
@@ -131,9 +134,20 @@ Rien n'est affiché avant d'être prêt : la version légère reste en place, pu
 
 ## À surveiller
 
-- Changement de niveau, caméra immobile, points modifiés de plus de 16 sur 255 : 0,19 % à 31 m et 0,11 % à 76 m. Le seuil est 0,1 % : **pas tenu à 31 m, manqué de peu à 76 m.** Ce sont des bords d'un point de large sur les tuiles, les poutres, les volets et les fenêtres, étalés par un fondu de 4 m. Une vidéo de 5 s à 45 km/h permet de juger.
-- Même mesure pour N1 : **0,28 % à 31 m, pas tenu** (0,68 % avant) ; 0,11 % à 76 m, manqué de peu.
-- Même mesure pour A1 : **0,52 % à 31 m et 0,13 % à 76 m, pas tenu.** Ce sont surtout les plantes des terrasses et du hall, et les bords des nervures. Vue de haut (30 m), à 76 m : 1,2 %.
+- **Changement de niveau, pas tenu.** Mesure refaite de trois côtés à 31 m et de deux à 76 m, caméra immobile, seul l'immeuble testé change. On garde le pire. Seuil : 0,1 % des points modifiés. Le chiffre de 0,19 % donné ici pour V1 venait d'un seul côté, le plus favorable, et ne comptait que les écarts de plus de 16 : il était trompeur.
+
+| Immeuble | Distance | Pire côté | Plus de 8 sur 255 | Plus de 16 sur 255 |
+|---|---|---|---|---|
+| V1 | 31 m | ouest | 0,94 % | 0,64 % |
+| V1 | 76 m | nord | 0,21 % | 0,13 % |
+| N1 | 31 m | sud-ouest | 0,52 % | 0,31 % |
+| N1 | 76 m | ouest | 0,13 % | 0,10 % |
+| A1 | 31 m | sud-est | 0,87 % | 0,50 % |
+| A1 | 76 m | nord | 0,18 % | 0,13 % |
+
+  Ce sont des bords d'un point de large, les fleurs et les plantes. Le niveau moyen est presque plein (5 958 à 5 982 triangles sur 6 000) : aller plus bas demande une autre méthode, pas plus de réglages.
+- **Le fondu dure 0,3 s, dans le temps** : il ne reste jamais figé si le tank s'arrête. On passe au niveau plus léger au-delà de 33 m et on revient en dessous de 29 m (79 et 72 m pour le niveau lointain). Pendant ces 0,3 s, les deux niveaux sont dessinés ensemble.
+- three.js 0.188.0, la même version que le tank et la conduite. Les formules de lumière de la ville sont écrites dans `matiere.js` pour garder l'aspect accepté.
 - Image par seconde et chaleur : pas encore essayés sur un vrai téléphone.
 
 ## Calculer la lumière de la ville sur une carte graphique

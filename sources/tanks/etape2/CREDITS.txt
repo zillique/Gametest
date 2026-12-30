@@ -3,4 +3,4 @@ Prises sur une copie GitHub non officielle (zuujis-cc0/ambientcg-materials-*), l
 Ciel (CC0, Poly Haven) : Kloofendal 48d Partly Cloudy (Pure Sky), soleil effacé et couleurs retouchées.
 Fleurs, rideaux, lierre, pains et enseigne : dessinés par divers.py.
 Enseignes, affiches, emballages, panneaux de l'immeuble N1 : dessinés par affiches.py. Marques et noms inventés. Lettres : DejaVu Sans Bold.
-Immeuble A1 : acier brossé fabriqué par matieres.py ; écran, bandeau, distributeur et vitres fêlées dessinés par affiches.py. Nom de banque inventé.
+Immeuble A1 : acier brossé fabriqué par matieres.py ; écran, bandeau, et distributeur dessinés par affiches.py ; vitres fêlées dessinées par matiere.js. Nom de banque inventé.

@@ -40,7 +40,7 @@ def modele(nom, fabrique, dens=16):
         q.range(W) if q.cartes else setattr(q, 'W', 1) or setattr(q, 'H', 1)
     MODELES[nom] = dict(cartes=[(c, c.x, c.y) for c in g.cartes], w=g.W, h=g.H, niveaux=[q.tableaux() for q in niv]); return MODELES[nom]
 class Forge:
-    def __init__(s, densite=12, niveau=0): s.m = {}; s.cartes = []; s.d = densite; s.coul = []; s.r = np.random.default_rng(7); s.niv = niveau; s.poses = []; s.nc = 0
+    def __init__(s, densite=12, niveau=0): s.m = {}; s.cartes = []; s.d = densite; s.coul = []; s.r = np.random.default_rng(7); s.niv = niveau; s.poses = []; s.nc = 0; s.regle = None   # regle(places, directions, densite, niveaux) : points de lumiere par metre selon la place, propre a l'immeuble
     def carte(s, P, N): c = Carte(P, N); c.bloc = None; s.cartes.append(c); return len(s.cartes) - 1
     def pose(s, nom, M, teinte='#ffffff', uv=(0, 0, 1), pli=0., carte=None, lm=None):
         """un exemplaire du modele. carte + lm = (x, y, largeur, hauteur) en points : place dans une carte deja faite, sinon l'exemplaire a la sienne"""
@@ -59,7 +59,7 @@ class Forge:
         """leve : decalage de chaque ligne des le niveau 1 ; lod : (lignes, colonnes, direction) a garder par niveau, sinon choisies toutes seules ; seul : niveaux ou la surface existe"""
         P = np.asarray(P, float); N = norme(np.asarray(N, float)); h, w = P.shape[:2]; R = M[:3, :3]; Pw = P @ R.T + M[:3, 3]; Nw = norme(N @ R.T)
         if carte is None:
-            d = dens or s.d; lu = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Pw, axis=1), axis=2).mean(0))]; lv = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Pw, axis=0), axis=2).mean(1))]
+            d = s.regle(Pw, Nw, dens or s.d, seul) if s.regle else dens or s.d; lu = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Pw, axis=1), axis=2).mean(0))]; lv = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Pw, axis=0), axis=2).mean(1))]
             lu += np.arange(w) * 1e-7; lv += np.arange(h) * 1e-7; nw = max(2, math.ceil(lu[-1] * d) + 1); nh = max(2, math.ceil(lv[-1] * d) + 1)
             fu = np.interp(np.linspace(0, lu[-1], nw), lu, np.arange(w)); fv = np.interp(np.linspace(0, lv[-1], nh), lv, np.arange(h))
             def ech(A):
@@ -75,7 +75,7 @@ class Forge:
         s.pousse(mat, Pw.reshape(-1, 3), Nw.reshape(-1, 3), uv.reshape(-1, 2), I, C.reshape(-1, 3), L.reshape(-1, 2), carte, No.reshape(-1, 3)); return carte   # le cote visible suit la vraie forme, meme quand l'eclairage est simplifie
     def plan(s, mat, M, x0, y0, x1, y1, z, col, trous=(), pas=9, dens=None, duv=(0, 0), k=1.):
         """mur plat tourne vers +z, perce de rectangles"""
-        d = dens or s.d; R = M[:3, :3]; nw = max(2, math.ceil((x1 - x0) * d) + 1); nh = max(2, math.ceil((y1 - y0) * d) + 1); g = np.stack(np.meshgrid(np.linspace(x0, x1, nw), np.linspace(y0, y1, nh)), 2); G = np.dstack([g, np.full((nh, nw), z)]); n = R @ [0, 0, 1.]
+        R = M[:3, :3]; co = np.array([[[x, y, z] for x in (x0, x1)] for y in (y0, y1)]) @ R.T + M[:3, 3]; d = s.regle(co, np.broadcast_to(R @ [0, 0, 1.], co.shape), dens or s.d, None) if s.regle else dens or s.d; nw = max(2, math.ceil((x1 - x0) * d) + 1); nh = max(2, math.ceil((y1 - y0) * d) + 1); g = np.stack(np.meshgrid(np.linspace(x0, x1, nw), np.linspace(y0, y1, nh)), 2); G = np.dstack([g, np.full((nh, nw), z)]); n = R @ [0, 0, 1.]
         c = s.carte(G @ R.T + M[:3, 3], np.broadcast_to(n, G.shape).copy())
         xs = sorted({x0, x1, *[v for t in trous for v in (t[0], t[2]) if x0 < v < x1]}); ys = sorted({y0, y1, *[v for t in trous for v in (t[1], t[3]) if y0 < v < y1]})
         dec = lambda q: [v for a, b in zip(q, q[1:]) for v in np.linspace(a, b, max(1, math.ceil((b - a) / pas)) + 1)[:-1]] + [q[-1]]; xs, ys = dec(xs), dec(ys)
@@ -101,34 +101,37 @@ class Forge:
         """les quatre cotes d'une ouverture"""
         for a, b, n in (((x0, y0), (x0, y1), (1, 0)), ((x0, y1), (x1, y1), (0, -1)), ((x1, y1), (x1, y0), (-1, 0)), ((x1, y0), (x0, y0), (0, 1))):
             P = [[[*a, z], [*b, z]], [[*a, z - prof], [*b, z - prof]]]; l = math.dist(a, b); s.nappe(mat, M, P, np.full((2, 2, 3), (*n, 0.)), [[[0, 0], [l, 0]], [[0, prof], [l, prof]]], col, dens, seul=(0, 1) if n == (0, 1) else None)
-    def poutre(s, mat, M, a, b, larg, z0, z1, col, bis=.02, tordu=0., n=1, ferme=False, dens=None, bouts=(False, False), haut=(0, 0, 1), seul=None):
-        """piece allongee de a a b ; largeur dans le plan, epaisseur de z0 a z1 suivant 'haut' ; aretes adoucies ; fil du bois en long"""
+    def poutre(s, mat, M, a, b, larg, z0, z1, col, bis=.02, tordu=0., n=1, ferme=False, dens=None, bouts=(False, False), haut=(0, 0, 1), seul=None, face=False):
+        """piece allongee de a a b ; face : au niveau moyen, seulement le devant ; largeur dans le plan, epaisseur de z0 a z1 suivant 'haut' ; aretes adoucies ; fil du bois en long"""
         a, b, up = np.array(a, float), np.array(b, float), np.array(haut, float); d = b - a; l = np.linalg.norm(d); d /= l; t = norme(np.cross(up, d)); up = np.cross(d, t); h = larg / 2; e = min(bis, h * .8, (z1 - z0) * .45)
         pr = [(-h, z0, -1, 0), (-h, z1 - e, -1, 0), (-h + e, z1, 0, 1), (h - e, z1, 0, 1), (h, z1 - e, 1, 0), (h, z0, 1, 0)]
         if ferme: pr = [(0, z0, 0, -1), (-h + e, z0, 0, -1), (-h, z0 + e, -1, 0)] + pr[1:5] + [(h, z0 + e, 1, 0), (h - e, z0, 0, -1), (0, z0, 0, -1)]
         q = np.linspace(0, 1, n + 1); dev = np.zeros((n + 1, 2))
         if tordu and n > 1: dev[1:-1] = s.r.normal(0, tordu, (n - 1, 2)) * [1, .5]
         ax = a + np.outer(q, d * l) + np.outer(dev[:, 0], t) + np.outer(dev[:, 1], up); P = np.array([ax + t * x + up * y for x, y, _, _ in pr]); N = np.array([np.broadcast_to(t * x + up * y, ax.shape) for _, _, x, y in pr])
-        c = np.r_[0, np.cumsum([math.dist(p[:2], r[:2]) for p, r in zip(pr, pr[1:])])]; o = s.r.random(2) * 7; uv = np.stack(np.meshgrid(q * l + o[0], c + o[1]), 2); d0 = 1 if ferme else 0; fin = larg < .1 and not (mat == 'tole' and z1 - z0 > .027) and mat != 'laque'; metal = (mat in ('tole', 'laque', 'beton') and larg < .2 or mat == 'acier') and not ferme and z1 - z0 > .027   # cadre de fer profond : garde ses cotes au niveau 1
+        c = np.r_[0, np.cumsum([math.dist(p[:2], r[:2]) for p, r in zip(pr, pr[1:])])]; o = s.r.random(2) * 7; uv = np.stack(np.meshgrid(q * l + o[0], c + o[1]), 2); d0 = 1 if ferme else 0; fin = larg < .1 and not (mat == 'tole' and z1 - z0 > .027) and mat != 'laque'; metal = (mat in ('tole', 'laque', 'beton') and larg < .2 or mat == 'acier') and not ferme and z1 - z0 > .0285; mont = mat == 'boispeint' and fin and not ferme and z1 - z0 > .055 and abs(d[1]) > .7   # cadre de fer profond : garde ses cotes au niveau 1
         av = [2 + d0, 3 + d0] if not ferme else [4, 5]
-        s.nappe(mat, M, P, N, uv, col, dens, lod=(([0, 2, 3, 5], None, None) if (larg < .05 or metal) and not ferme else None, ([0, 2, 3, 5], None, None) if metal else ([1, 4], None, up) if fin and not ferme else ([0, 3, 4, 5, 6, 9] if ferme else [0, 1, 4, 5], None, None if ferme else up), ([0, 2, 3, 5], None, None) if mat == 'acier' and seul == (2,) else ([1, 4], None, up) if not ferme else ([1, 3, 6, 8], None, None)), mini=(0, .015, .04), seul=seul if larg >= .07 or seul else (0, 1), leve=[up * e * (i in ((3, 6) if ferme else (1, 4))) * (s.niv == 2 or not ferme) for i in range(len(pr))])
+        s.nappe(mat, M, P, N, uv, col, dens, lod=(([0, 2, 3, 5], None, None) if (larg < .05 or metal) and not ferme else None, ([0, 2, 3, 5], None, None) if (metal or mont) and not face else ([1, 4], None, up) if (fin or face) and not ferme else ([0, 3, 4, 5, 6, 9] if ferme else [0, 2, 3, 5], None, None), ([0, 2, 3, 5], None, None) if mat == 'acier' and seul == (2,) else ([1, 4], None, up) if not ferme else ([1, 3, 6, 8], None, None)), mini=(0, .015, .04), seul=seul if larg >= .07 or seul else (0, 1), leve=[up * e * (i in ((3, 6) if ferme else (1, 4))) * (s.niv == 2 or (fin and not mont or face) and not ferme) for i in range(len(pr))])
         for f, i, sg in ((bouts[0], 0, -1), (bouts[1], -1, 1)):
-            if f: k = [np.array([ax[i] + t * x + up * y for x, y, _, _ in ((pr[1:9] if ferme else pr))])]; K = k[0]; m = K.mean(0); s.nappe(mat, M, np.array([K, np.broadcast_to(m, K.shape)]), np.broadcast_to(d * sg, (2, len(K), 3)), np.array([(K - m)[:, :2] * 1. + o, np.broadcast_to(o, (len(K), 2))]), lin(col) * .8, 4, seul=(0,))
-    def boite(s, mat, M, c, t, col, bis=.01, faces='xXyYZ', dens=None, k=1., seul=None):
-        """boite aux aretes adoucies sur la face avant (Z) ; faces : lesquelles dessiner"""
+            if f:   # bout de la piece : un eventail, ferme aussi du cote du mur ; la photo suit la coupe, sans etirement
+                co = np.array([p[:2] for p in (pr[1:9] if ferme else pr)]); K = np.array([ax[i] + t * x + up * y for x, y in co]); m = K.mean(0); u_ = co - co.mean(0) + o; ca = s.nappe(mat, M, np.array([K, np.broadcast_to(m, K.shape)]), np.broadcast_to(d * sg, (2, len(K), 3)), np.array([u_, np.broadcast_to(o, u_.shape)]), lin(col) * .8, 4, seul=(0,))
+                if s.niv == 0: R = M[:3, :3]; V = np.array([K[-1], K[0], m]); q_ = s.cartes[ca]; s.pousse(mat, V @ R.T + M[:3, 3], np.broadcast_to(R @ (d * sg), (3, 3)).copy(), np.array([u_[-1], u_[0], o]), [[0, 1, 2]], lin(col) * .8, np.array([[q_.w - .5, .5], [.5, .5], [q_.w / 2, q_.h - .5]]), ca)
+    def boite(s, mat, M, c, t, col, bis=.01, faces='xXyYZ', dens=None, k=1., seul=None, mini=None):
+        """boite aux aretes adoucies sur la face avant (Z) ; faces : lesquelles dessiner ; seul : niveaux, les memes pour toutes les faces ou {face: niveaux}"""
+        par = seul if isinstance(seul, dict) else {}; seul = None if par else seul
         x, y, z = c; a, b, d = (v / 2 for v in t); e = min(bis, a * .6, b * .6, d * .8); o = s.r.random(2) * 7; de = dens
         xs = [-a, -a + e, a - e, a]; ys = [-b, -b + e, b - e, b]
         if 'Z' in faces:
-            G = np.array([[[X_, Y_, d if (0 < i < 3 and 0 < j < 3) else d - e] for i, X_ in enumerate(xs)] for j, Y_ in enumerate(ys)]); N = np.array([[[(-1, 0, 0, 1)[i], (-1, 0, 0, 1)[j], .001 + (1 if (0 < i < 3 and 0 < j < 3) else .35)] for i in range(4)] for j in range(4)]); N[1:3, 1:3] = 0, 0, 1; s.nappe(mat, M, G + c, N, (G[..., :2] + c[:2]) * k + o, col, de, lod=(([0, 3], [0, 3], (0, 0, 1)) if bis <= .006 else ([0, 1, 2, 3], [0, 1, 2, 3], None),) + (([0, 3], [0, 3], (0, 0, 1)),) * 2, seul=seul)
+            G = np.array([[[X_, Y_, d if (0 < i < 3 and 0 < j < 3) else d - e] for i, X_ in enumerate(xs)] for j, Y_ in enumerate(ys)]); N = np.array([[[(-1, 0, 0, 1)[i], (-1, 0, 0, 1)[j], .001 + (1 if (0 < i < 3 and 0 < j < 3) else .35)] for i in range(4)] for j in range(4)]); N[1:3, 1:3] = 0, 0, 1; s.nappe(mat, M, G + c, N, (G[..., :2] + c[:2]) * k + o, col, de, lod=(([0, 3], [0, 3], (0, 0, 1)) if bis <= .006 else ([0, 1, 2, 3], [0, 1, 2, 3], None),) + (([0, 3], [0, 3], (0, 0, 1)),) * 2, mini=mini, seul=par.get('Z', seul))
         for f, u, v, n in (('x', (0, 0, -1), (0, 1, 0), (-1, 0, 0)), ('X', (0, 0, 1), (0, 1, 0), (1, 0, 0)), ('y', (1, 0, 0), (0, 0, 1), (0, -1, 0)), ('Y', (1, 0, 0), (0, 0, -1), (0, 1, 0)), ('z', (-1, 0, 0), (0, 1, 0), (0, 0, -1))):
             if f not in faces: continue
             u, v, n = map(np.array, (u, v, n)); hs = np.array([a, b, d]); P = np.array([[n * hs + u * hs * i + v * hs * j for i in (-1, 1)] for j in (-1, 1)]).astype(float)
             if f != 'z': P[..., 2] = np.minimum(P[..., 2], d - e)
-            U = np.array([[[(p @ np.abs(u)), (p @ np.abs(v))] for p in r] for r in P]); s.nappe(mat, M, P + c, np.broadcast_to(n, P.shape), U * k + o, col, de, seul=seul or ((0,) if f in 'xXz' and max(t) > 3 * min(t) and min(t) < .1 else (0, 1) if min(t) < .25 else None))
+            U = np.array([[[(p @ np.abs(u)), (p @ np.abs(v))] for p in r] for r in P]); s.nappe(mat, M, P + c, np.broadcast_to(n, P.shape), U * k + o, col, de, mini=mini, seul=par.get(f) or seul or ((0,) if f in 'xXz' and max(t) > 3 * min(t) and min(t) < .1 else (0, 1) if min(t) < .25 else None))
     def tube(s, mat, M, pts, r, col, n=6, dens=4, tour=(0, 1), k=1., seul=None):
         """tuyau le long d'une ligne ; r : rayon ou liste"""
         p = np.array(pts, float); r = np.broadcast_to(r, len(p)); d = norme(np.gradient(p, axis=0)); ref = np.array([0, 1, 0.]) if abs(d[:, 1]).mean() < .8 else np.array([1., 0, 0]); ref = ref if np.linalg.norm(np.cross(d, ref), axis=1).min() > .05 else max(np.eye(3), key=lambda e: np.linalg.norm(np.cross(d, e), axis=1).min()); u = norme(np.cross(d, ref)); v = np.cross(u, d); a = np.linspace(tour[0], tour[1], n + 1) * 2 * math.pi
-        N = np.array([u * math.cos(t) + v * math.sin(t) for t in a]); P = p[None] + N * r[None, :, None]; l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; s.nappe(mat, M, P, N, np.stack(np.meshgrid(l * k, a / 6.283 * 2 * math.pi * r.mean() * k), 2), col, dens, lod=(None, (([0, n // 2, n] if r.max() < .012 else sorted({0, n // 3, 2 * n // 3, n})) if r.max() < .03 else list(range(0, n, max(1, n // 3))) + [n], None, None), (list(range(0, n, max(1, n // 3))) + [n], None, None)), mini=(0, .05, .2), seul=seul)
+        N = np.array([u * math.cos(t) + v * math.sin(t) for t in a]); P = p[None] + N * r[None, :, None]; l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; s.nappe(mat, M, P, N, np.stack(np.meshgrid(l * k, a / 6.283 * 2 * math.pi * r.mean() * k), 2), col, dens, lod=(None, (([0, n // 2, n] if r.max() < .012 else sorted({0, n // 3, 2 * n // 3, n})) if r.max() < .03 else list(range(0, n, max(1, n // 3))) + [n], None, None), (list(range(0, n, max(1, n // 3))) + [n], None, None)), mini=(0, 0 if seul and 1 in seul else .05, .2), seul=seul)   # seul=(0, 1) : cable fin garde expres au niveau moyen
     def tour_(s, mat, M, prof, col, n=10, dens=5, sx=1, sz=1, k=1., seul=(0, 1)):
         """forme tournee autour de y : prof = [(rayon, hauteur)]"""
         pr = np.array(prof, float); a = np.linspace(0, 2 * math.pi, n + 1); P = np.array([[[r * math.sin(t) * sx, y, r * math.cos(t) * sz] for t in a] for r, y in pr]); g = np.gradient(pr, axis=0); N = np.array([[[math.sin(t) * dy, -dr, math.cos(t) * dy] for t in a] for dr, dy in g]) + 1e-9

@@ -3,10 +3,19 @@ Faces : 0 = avenue (est), 3 = place (sud), 1 = cote de la tour ronde (nord), 2 =
 import math, numpy as np
 from forge import T, RX, RY, RZ, X, lin, hasard, norme
 from communs import ECH, oriente
+JOINT = np.array([1., 1., .25])   # joint entre deux dalles de l'ecran : matiere.js le fait palir puis disparaitre a 25 m
 NOIR, ACIER, SOMBRE = '#17191c', '#b9bfc1', '#3b4246'
 def construit(f, b, Z, enseignes):
     c = b['couleurs']; w, d, h, y0, n = b['largeur'], b['profondeur'], b['h_etage'], b['h_rdc'], b['etages']; H = y0 + n * h; F = X(T(b['x'], 0, b['z']), RY(math.radians(b['orientation']))); r = hasard(b['graine'] * 31 + 7); q_ = f.r
     mur, cad, dore = lin(c['mur']), lin(c['menuiserie']), lin(c['accent']); bande = lin('#65a1a5') * [.86, .98, .98]; oran = lin('#d8b05a')
+    # lumiere : 12 points par metre sous 15 m, 4 au-dessus, 2 sur ce qu'on ne voit jamais de la rue (cote de la tour ronde et arriere) ou seulement de loin
+    Fi = np.linalg.inv(F); RETRAITS = [(y0 + q['etage'] * h, q['retrait']) for q in b['decrochements'] if q['retrait']]
+    def regle(P, N, dn, seul):
+        p = (P.reshape(-1, 3).mean(0) @ Fi[:3, :3].T) + Fi[:3, 3]; q = N.reshape(-1, 3).mean(0) @ Fi[:3, :3].T; bas = P[..., 1].min(); s = max([v for y, v in RETRAITS if p[1] > y + .2] or [0])
+        if seul in ((2,), (1, 2)): return min(dn, 2)
+        cache = (p[0] > w / 2 - s - .4 and q[0] > -.5 and p[2] < d / 2 - s - .7) or (p[2] < -d / 2 + s + .4 and q[2] < .5) or (bas < y0 and (p[0] > w / 2 - 1.2 and q[0] > .5 or p[2] < -d / 2 + 1.2 and q[2] < -.5))
+        return min(dn, 2) if cache else max(dn, 12) if bas < 15 else 4
+    f.regle = regle
     def G4(W, Q): return [X(F, RY(i * math.pi / 2), T(0, 0, (W if i % 2 else Q) / 2)) for i in range(4)]
     var = lambda q, a=.06: q * (1 + (r() - .5) * 2 * a)
     def plat(m, G, x0, y0_, x1, y1, z, zone=None, col='#ffffff', dens=4, seul=None, uv=None):   # rectangle tourne vers +z
@@ -16,19 +25,19 @@ def construit(f, b, Z, enseignes):
         P = np.array([[[x0, y, z1], [x1, y, z1]], [[x0, y, z0], [x1, y, z0]]], float); U = [[[zone[0], zone[1]], [zone[2], zone[1]]], [[zone[0], zone[3]], [zone[2], zone[3]]]] if zone else P[..., [0, 2]]
         f.nappe(m, G, P, np.full((2, 2, 3), (0, haut, 0.)), U, col, dens, mini=(0, 0, 0), seul=seul)
     bl = [Z['blanc'][0] + .01, Z['blanc'][1] - .01, Z['blanc'][2] - .01, Z['blanc'][3] + .01]
-    def vitre(G, x, y, lw, hv, z, dens=3, allume=None, seul=None):   # une vitre : rouge = lampes du bureau, vert = teinte et hasard, bleu = largeur / 4 m
-        k = r(); al = (.55 + .45 * r()) if (r() < .16 if allume is None else allume) else 0.; ve = .5 + .5 * r() if .05 <= k < .2 else .49 * r()
+    def vitre(G, x, y, lw, hv, z, dens=3, allume=None, seul=None, felee=False):   # une vitre : rouge = lampes du bureau (0,3 tout juste : vitre felee, les fentes sont dessinees par matiere.js), vert = teinte et hasard, bleu = largeur / 4 m
+        k = r(); al = (.55 + .45 * r()) if (r() < .16 if allume is None else allume) else 0.; ve = .5 + .5 * r() if .05 <= k < .2 else .49 * r(); al = .3 if felee else al
         plat('vitrage', G, x - lw / 2, y, x + lw / 2, y + hv, z, None, np.array([al, ve, lw / 4]), dens, seul, uv=[[[-lw / 2, 0], [lw / 2, 0]], [[-lw / 2, hv], [lw / 2, hv]]])
     def garde(G, xa, xb, y, z):   # garde-corps : lisse, poteaux, trois cables
         f.tube('acier', G, [(xa, y + 1.05, z), (xb, y + 1.05, z)], .024, ACIER, 6, 3, seul=(0, 1)); m = max(2, round((xb - xa) / 1.4))
-        for i in range(m + 1): x = xa + (xb - xa) * i / m; f.boite('acier', G, (x, y + .52, z), (.045, 1.04, .02), ACIER, .004, 'xXzZ', 3, seul=(0,)); f.boite('acier', G, (x, y + .01, z), (.12, .02, .1), ACIER, .004, 'xXYZ', 4, seul=(0,))
-        for k in range(4): f.tube('zinc', G, [(xa, y + .22 + k * .2, z), (xb, y + .22 + k * .2, z)], .005, ACIER, 3, 2, seul=(0,))
+        for i in range(m + 1): x = xa + (xb - xa) * i / m; f.boite('acier', G, (x, y + .52, z), (.045, 1.04, .02), ACIER, .004, 'xXzZ', 3, seul={'x': (0,), 'X': (0,), 'z': (0,), 'Z': (0, 1)}, mini=(0, .01, .1)); f.boite('acier', G, (x, y + .01, z), (.12, .02, .1), ACIER, .004, 'xXYZ', 4, seul=(0,))
+        for k in range(4): f.tube('zinc', G, [(xa, y + .22 + k * .2, z), (xb, y + .22 + k * .2, z)], .005, ACIER, 3, 2, seul=(0, 1))
     def bac(G, xa, xb, y, z, touffes):   # bac d'acier plante : herbes et arbustes verts, comme la maquette
         f.boite('laque', G, ((xa + xb) / 2, y + .25, z), (xb - xa, .5, .5), cad * .8, .015, 'Z', 5); f.boite('laque', G, ((xa + xb) / 2, y + .25, z), (xb - xa, .5, .5), cad * .8, .015, 'xXyYz', 5, seul=(0, 1)); an = f.ancre(G, xa - .2, y + .2, xb + .2, y + 1.5, z + .1, 4); f.boite('enduit', G, ((xa + xb) / 2, y + .46, z), (xb - xa - .06, .04, .44), '#3a2a1c', .004, 'Y', 3, seul=(0,))
         for i in range(touffes):
             x0 = xa + (xb - xa) * (i + .5) / touffes; R_ = .42 + .16 * r()
             for j in range(22):
-                a = r() * 6.283; u = r() * 1.7 - .7; s = math.sqrt(max(0, 1 - u * u)); D_ = np.array([math.cos(a) * s, u * .85, math.sin(a) * s]); C = np.array([x0, y + .62 + R_ * .5, z]) + D_ * R_ * (.55 + .45 * r()) * [1.05, 1, .75]; a1, a2 = oriente(D_ + [0, .35, .1], r() * 6.28); e = .15 + .08 * r(); f.carton('divers', G, C, a1 * e, a2 * e, Z[('lierre0', 'lierre1', 'grappe0', 'grappe1')[int(r() * 4)]], lin('#ffffff') * (.72 + .5 * r()) * [1.05, 1.0, .8] * (.8 + .3 * (u + .7)), an, nor=D_ * .8, moyen=(5, 1.75))
+                a = r() * 6.283; u = r() * 1.7 - .7; s = math.sqrt(max(0, 1 - u * u)); D_ = np.array([math.cos(a) * s, u * .85, math.sin(a) * s]); C = np.array([x0, y + .62 + R_ * .5, z]) + D_ * R_ * (.55 + .45 * r()) * [1.05, 1, .75]; a1, a2 = oriente(D_ + [0, .35, .1], r() * 6.28); e = .15 + .08 * r(); f.carton('divers', G, C, a1 * e, a2 * e, Z[('lierre0', 'lierre1', 'grappe0', 'grappe1')[int(r() * 4)]], lin('#ffffff') * (.72 + .5 * r()) * [1.05, 1.0, .8] * (.8 + .3 * (u + .7)), an, nor=D_ * .8, moyen=(3, 1.4))
     # ------------------------------------------------------------ facades : quatre blocs de plus en plus petits
     D_ = [q for q in b['decrochements'] if q['retrait']]; P_ = [dict(etage=0, retrait=0)] + D_ + [dict(etage=n)]; OUV = {(0, 1, 3), (0, 3, 1), (3, 2, 2), (0, 6, 2), (3, 7, 0), (0, 10, 1)}
     for t in range(len(P_) - 1):
@@ -44,21 +53,23 @@ def construit(f, b, Z, enseignes):
                         for a, e in (((-lo / 2, -ho, 0), (-lo / 2, 0, 0)), ((lo / 2, 0, 0), (lo / 2, -ho, 0)), ((-lo / 2, -.03, 0), (lo / 2, -.03, 0)), ((-lo / 2, -ho, 0), (lo / 2, -ho, 0))): f.poutre('laque', Qo, a, e, .06, -.02, .045, lin(SOMBRE), .006, dens=5, seul=(0, 1))
                         plat('vitrage', Qo, -lo / 2 + .03, -ho + .03, lo / 2 - .03, -.06, .02, None, np.array([0, .2, (lo - .06) / 4]), 3, uv=[[[-lo / 2 + .03, 1.2], [lo / 2 - .03, 1.2]], [[-lo / 2 + .03, 2.64], [lo / 2 - .03, 2.64]]])
                         for sg in (-1, 1): f.poutre('zinc', G, (x + sg * lo / 2, yy + hv - ho + .5, -.14), (x + sg * lo / 2, yy + hv - ho + .12, .02), .018, -.006, .006, ACIER, .002, dens=3, haut=(1, 0, 0), seul=(0,))
-                    else: vitre(G, x, yy, B, hv, -.18, 3, None, (0, 1) if i == 1 else None)
+                    else: vitre(G, x, yy, B, hv, -.18, 3, None, (0, 1) if i == 1 else None, (i, k, j) in ((3, 1, 3), (0, 4, 4)))
                     # allege : un panneau de metal peint par travee, joint noir entre deux
-                    f.boite('laque', G, (x, yy + h - .22, -.1), (B - (.02 if vu else 0), .44, .2), bande * q_.uniform(.94, 1.06), .012, 'yYZ' if k == e1 - 1 or not vu else 'yZ', dg, seul=(0, 1))
+                    f.boite('laque', G, (x, yy + h - .22, -.1), (B - (.02 if vu else 0), .44, .2), bande * q_.uniform(.94, 1.06), .012, 'yYZ' if k == e1 - 1 or not vu else 'yZ', dg, seul=(0,) if i == 2 else (0, 1))
                     if vu:   # visserie et larmier
                         for sg in (-1, 1):
                             for dy in (-.15, .15): f.tour_('zinc', X(G, T(x + sg * (B / 2 - .2), yy + h - .22 + dy, 0), RX(math.pi / 2)), [(.013, 0), (0, .008)], ACIER, 5, 3, seul=(0,))
-                haut_ = .09 if k == e1 - 1 else 0; f.boite('laque', G, (0, yy + h - .235 - haut_ / 2, -.1), (l, .47 - haut_, .2), bande, .004, 'Z', 3, seul=(2,))   # de loin : une seule bande par etage
+                haut_ = .09 if k == e1 - 1 else 0; f.boite('laque', G, (0, yy + h - .235 - haut_ / 2, -.1), (l, .47 - haut_, .2), bande, .004, 'Z', 3, seul=(1, 2) if i == 2 else (2,))   # de loin : une seule bande par etage ; a l'arriere, des le niveau moyen
                 f.poutre('laque', G, (-l / 2, yy + h - .425, 0), (l / 2, yy + h - .425, 0), .05, -.02, .045, bande * .8, .008, dens=5, seul=(0, 1)); f.coulure(G, -l / 2, l / 2, yy + h - .44, 1.1, .34 + .2 * r()); f.coulure(G, -l / 2, l / 2, yy + h - .03, .3, .5)
             if i == 1: plat('laque', G, -l / 2, y, l / 2, y0 + e1 * h, -.17, None, lin(c['vitres']) * .45, 2, (2,))   # cote colle a la tour ronde : de loin, un simple fond
             # nervures : profil d'acier clair, un troncon par etage
             for j in range(nb + 1):
                 x = -l / 2 + j * B; f.poutre('acier', G, (x, y, 0), (x, y0 + e1 * h, 0), .24, -.12, .34, cad * .97, .02, dens=2, seul=(2,)) if i in (0, 3) else plat('acier', G, x - .12, y, x + .12, y0 + e1 * h, .34, None, cad * .97, 2, (2,)) if i == 2 else None
+                pres = i != 1 or (G @ [x, 0, 0, 1])[0] > -14.5
+                if i == 1: f.poutre('acier', G, (x, y, 0), (x, y0 + e1 * h, 0), .24, -.12, .34, cad * .97, .02, dens=2, seul=(9,) if pres else (1,))   # cote colle a la tour ronde : un seul troncon au niveau moyen, sauf pres du coin qui se voit de la rue
                 for k in range(e0, e1):
                     ya, yb = y0 + k * h, y0 + (k + 1) * h; te = cad * q_.uniform(.93, 1.02)
-                    f.poutre('acier', G, (x, ya + (.006 if vu else 0), 0), (x, yb - (.006 if vu else 0), 0), .24, -.12, .34, te, .02, dens=5 if vu else 2, seul=(0, 1))
+                    f.poutre('acier', G, (x, ya + (.006 if vu else 0), 0), (x, yb - (.006 if vu else 0), 0), .24, -.12, .34, te, .02, dens=5 if vu else 2, seul=(0, 1) if pres else (0,))
                     if vu:
                         f.boite('acier', G, (x, yb - .22, .345), (.17, .3, .012), te * .97, .003, 'xXyYZ', 6, seul=(0,)); [f.tour_('zinc', X(G, T(x + sx * .05, yb - .22 + sy * .1, .351), RX(math.pi / 2)), [(.012, 0), (0, .008)], ACIER, 5, 3, seul=(0,)) for sx in (-1, 1) for sy in (-1, 1)]
                         f.coulure(G, x - .12, x + .12, yb - .38, 1.2, .45)
@@ -102,7 +113,7 @@ def construit(f, b, Z, enseignes):
         for j in range(k):
             x = -l / 2 + (j + .5) * B; bas = .06 if i == 0 else .42
             for ya, yb in ((bas, 2.45), (2.55, yh)):
-                te = '#ffffff' if i == 0 and abs(j - porte - .5) < 1.6 and ya < 2 or r() < .15 else lin(c['vitres']) * [.5, .95, .9] if r() < .7 else lin(c['accent']) if r() < .5 else lin('#7fc46a')
+                te = '#ffffff' if i == 0 and abs(j - porte - .5) < 1.6 and ya < 2 or r() < .15 else lin(c['vitres']) * [.42, .92, .84] if r() < .7 else lin('#58b48c') if r() < .5 else lin('#7fc46a')
                 f.nappe('verre', G, [[[x - B / 2 + .06, ya, .03], [x + B / 2 - .06, ya, .03]], [[x - B / 2 + .06, yb, .03], [x + B / 2 - .06, yb, .03]]], [[[(r() - .5) * .012, (r() - .5) * .012, 1] for _ in range(2)] for _ in range(2)], [[[x - .7, ya], [x + .7, ya]], [[x - .7, yb], [x + .7, yb]]], te, 5)
             if i == 0 and j in (porte, porte + 1):   # deux portes battantes : cadre, plinthe, grande poignee
                 for a, e in (((x - B / 2 + .1, .05, .05), (x - B / 2 + .1, 2.44, .05)), ((x + B / 2 - .1, 2.44, .05), (x + B / 2 - .1, .05, .05))): f.poutre('acier', G, a, e, .07, 0, .05, ACIER, .006, dens=6)
@@ -122,15 +133,15 @@ def construit(f, b, Z, enseignes):
         f.boite('toile', G, (x, .36, zc), (1.15, .2, .72), dore * .95, .05, 'xXYZz', 8, seul=(0, 1)); f.boite('toile', G, (x, .62, zc - .3), (1.15, .46, .16), dore * .9, .05, 'xXYZz', 8, seul=(0, 1)); [f.boite('acier', G, (x + s1 * .48, .15, zc + s2 * .28), (.05, .22, .05), ACIER, .005, 'xXZ', 4, seul=(0,)) for s1 in (-1, 1) for s2 in (-1, 1)]
     for x, zc, R_ in ((4.05, -.8, .5), (-4.2, -3.4, .55), (.55, -3.5, .5)):   # plantes en pot
         f.tour_('laque', X(G, T(x, .05, zc)), [(.2, 0), (.27, .5), (.25, .52), (.22, .47)], cad, 12, 8); an = f.ancre(G, x - .7, .4, x + .7, 2.1, zc, 5)
-        for j in range(26): a = r() * 6.283; D = np.array([math.cos(a), .4 + .9 * r(), math.sin(a)]); D = D / np.linalg.norm(D); a1, a2 = oriente(D + [0, .2, .3], r() * 6.28); e = .15 + .09 * r(); f.carton('divers', G, np.array([x, .75 + .8 * r(), zc]) + D * R_ * .75 * r() ** .5, a1 * e, a2 * e, Z[('lierre0', 'lierre1', 'grappe0')[int(r() * 3)]], lin('#ffffff') * (.75 + .4 * r()), an, nor=D * .8, moyen=(5, 1.75))
+        for j in range(26): a = r() * 6.283; D = np.array([math.cos(a), .4 + .9 * r(), math.sin(a)]); D = D / np.linalg.norm(D); a1, a2 = oriente(D + [0, .2, .3], r() * 6.28); e = .15 + .09 * r(); f.carton('divers', G, np.array([x, .75 + .8 * r(), zc]) + D * R_ * .75 * r() ** .5, a1 * e, a2 * e, Z[('lierre0', 'lierre1', 'grappe0')[int(r() * 3)]], lin('#ffffff') * (.75 + .4 * r()), an, nor=D * .8, moyen=(3, 1.4))
     for zc in (-1.0, -2.6):   # rampes de lumiere au plafond
-        sol('lampe', G, -sx + .5, zc - .07, sx - .5, zc + .07, plaf - .05, lin('#ffe2ae') * .9, 4, -1, bl, (0, 1)); f.boite('acier', G, (0, plaf - .02, zc), (2 * sx - .9, .06, .24), ACIER, .006, 'Zz', 4, seul=(0, 1))
+        sol('lampe', G, -sx + .5, zc - .07, sx - .5, zc + .07, plaf - .05, lin('#ffe2ae') * .58, 4, -1, bl, (0, 1)); f.boite('acier', G, (0, plaf - .02, zc), (2 * sx - .9, .06, .24), ACIER, .006, 'Zz', 4, seul=(0, 1))
     # colonnes, linteau, sous-face
     for i, G in enumerate(G4(w, d)):
         l = d if i % 2 else w; k = round(l / 3.4)
         for j in range(k + (0 if i % 2 else 1)):
             if i % 2 and j == 0: continue   # le coin est deja pose par l'autre face
-            x = -l / 2 + .3 + j * (l - .6) / k; f.boite('laque', G, (x, 3.05, -.3), (.5, 5.3, .5), mur * 1.02, .03, 'xXZ', 7); f.boite('laque', G, (x, 3.05, -.3), (.5, 5.3, .5), mur * 1.02, .03, 'z', 7, seul=(0, 1)); f.boite('pierre', G, (x, .2, -.3), (.62, .4, .62), pierre * .85, .03, 'xXZ', 9); f.boite('pierre', G, (x, .2, -.3), (.62, .4, .62), pierre * .85, .03, 'Yz', 9, seul=(0, 1)); f.boite('acier', G, (x, .43, -.3), (.54, .06, .54), ACIER, .008, 'xXYZz', 6, seul=(0, 1))
+            x = -l / 2 + .3 + j * (l - .6) / k; f.boite('laque', G, (x, 3.05, -.3), (.5, 5.3, .5), mur * .82, .03, 'xXZ', 7); f.boite('laque', G, (x, 3.05, -.3), (.5, 5.3, .5), mur * .82, .03, 'z', 7, seul=(0, 1)); f.boite('pierre', G, (x, .2, -.3), (.62, .4, .62), pierre * .85, .03, 'xXZ', 9); f.boite('pierre', G, (x, .2, -.3), (.62, .4, .62), pierre * .85, .03, 'Yz', 9, seul=(0, 1)); f.boite('acier', G, (x, .43, -.3), (.54, .06, .54), ACIER, .008, 'xXYZz', 6, seul=(0, 1))
             for v in (2.35, 4.2): f.boite('plastique', G, (x, v, -.3), (.505, .012, .505), mur * .45, .002, 'xXZz', 3, seul=(0,))
             f.coulure(G, x - .25, x + .25, 5.6, 2., .5)
         f.boite('acier', G, (0, y0 - .12, -.2), (l, .5, .5), cad * .96, .03, 'yZz', 6); f.coulure(G, -l / 2, l / 2, y0 - .1, .3, .5)
@@ -141,7 +152,7 @@ def construit(f, b, Z, enseignes):
             for x in np.linspace(-l / 2 + 1.2, l / 2 - 1.2, 5): f.tour_('lampe', X(G, T(x, y0 - .31, -.42), RX(math.pi)), [(.07, .004), (0, .005)], lin('#ffe2ae') * .6, 8, 5, seul=(0,)); f.tour_('acier', X(G, T(x, y0 - .31, -.42), RX(math.pi)), [(.11, 0), (.1, .012), (.07, .012)], ACIER, 8, 5, seul=(0,))
     # auvent dore, tirants, bandeau lumineux dessous
     G = G4(w, d)[0]; f.boite('laque', G, (0, 3.5, .5), (w * .5, .16, 1.9), dore, .02, 'xXyYZz', 8); f.poutre('acier', G, (-w * .25, 3.5, 1.45), (w * .25, 3.5, 1.45), .2, -.01, .03, ACIER, .008, dens=6)
-    sol('lampe', G, -w * .23, -.3, w * .23, 1.3, 3.405, lin('#ffe6b8') * .75, 5, -1, bl)
+    sol('lampe', G, -w * .23, -.3, w * .23, 1.3, 3.405, lin('#ffe6b8') * .5, 5, -1, bl)
     for s in (-1, 1): f.tube('acier', G, [(s * w * .2, 3.58, 1.25), (s * w * .2, 4.75, .06)], .016, ACIER, 5, 3, seul=(0, 1)); f.boite('acier', G, (s * w * .2, 4.75, .06), (.14, .2, .03), ACIER, .005, 'xXyYZ', 6, seul=(0,)); f.boite('acier', G, (s * w * .2, 3.6, 1.25), (.1, .06, .1), ACIER, .005, 'xXYZz', 6, seul=(0,))
     f.coulure(G, -w * .25, w * .25, 3.42, .2, .4)
     # ------------------------------------------------------------ enseignes : ecran de facade et bandeau de la banque
@@ -152,8 +163,9 @@ def construit(f, b, Z, enseignes):
             for a, e_, g in (((-l / 2 - .12, -hh / 2, 0), (-l / 2 - .12, hh / 2, 0), 0), ((l / 2 + .12, hh / 2, 0), (l / 2 + .12, -hh / 2, 0), 0), ((-l / 2 - .2, hh / 2 + .12, 0), (l / 2 + .2, hh / 2 + .12, 0), 1), ((-l / 2 - .2, -hh / 2 - .12, 0), (l / 2 + .2, -hh / 2 - .12, 0), 1)): f.poutre('laque', Q_, a, e_, .16, 0, .09, oran * 1.05, .015, dens=6)
             z_ = Z['ecran_soleil']; u = lambda q: z_[0] + (z_[2] - z_[0]) * q; v = lambda q: z_[1] + (z_[3] - z_[1]) * q
             for a in range(m):
-                for g in range(k): plat('caisson', Q_, -l / 2 + l * a / m + .006, -hh / 2 + hh * g / k + .006, -l / 2 + l * (a + 1) / m - .006, -hh / 2 + hh * (g + 1) / k - .006, .05, [u(a / m), v(g / k), u((a + 1) / m), v((g + 1) / k)], '#ffffff', 2)
-            plat('plastique', Q_, -l / 2, -hh / 2, l / 2, hh / 2, .046, None, NOIR, 1, (0, 1))
+                if a: x = -l / 2 + l * a / m; plat('caisson', Q_, x - .006, -hh / 2, x + .006, hh / 2, .052, [u(a / m), v(0), u(a / m) + 1e-4, v(1)], JOINT, 2, (0,))
+            for g in range(1, k): yy = -hh / 2 + hh * g / k; plat('caisson', Q_, -l / 2, yy - .006, l / 2, yy + .006, .052, [u(0), v(g / k), u(1), v(g / k) + 1e-4], JOINT, 2, (0,))
+            plat('caisson', Q_, -l / 2, -hh / 2, l / 2, hh / 2, .05, z_, '#ffffff', 2)
             for x in (-l * .4, l * .4):
                 for yy in (-hh * .36, 0, hh * .36): f.boite('laque', Q_, (x, yy, -.48), (.15, .15, .56), oran * .9, .01, 'xXyY', 5, seul=(0, 1) if yy else None)
             f.poutre('acier', Q_, (-l / 2, hh / 2 + .3, -.35), (l / 2, hh / 2 + .3, -.35), .4, 0, .04, ACIER, .006, dens=4, haut=(0, 1, 0), seul=(0, 1)); f.tube('plastique', G, [(l / 2 - .4, e['y'] + hh / 2 + .1, .5), (l / 2 - .3, e['y'] + hh / 2 + .5, .2), (l / 2 - .3, e['y'] + hh / 2 + 1.6, .03)], .025, NOIR, 5, 3, seul=(0,))
@@ -168,8 +180,6 @@ def construit(f, b, Z, enseignes):
         for g in range(3): f.boite('acier', GH[0], (x - .1 + g * .055, 1.158, .24 + a * .04), (.04, .01, .028), '#e8ecec', .002, 'xYZ', 10, seul=(0,))
     f.boite('acier', G, (-w / 2 + .3, 1.75, -.035), (.34, .24, .02), dore * .8, .004, 'xXyYZ', 14, seul=(0, 1)); plat('article', G, -w / 2 + .16, 1.66, -w / 2 + .44, 1.84, -.022, Z['numero'], '#ffffff', 14, (0, 1))
     for i in (0, 3):
-        Gc = G4(w, d)[i]; l = d if i else w; f.boite('plastique', Gc, (l / 2 - .3, 4.6, .06), (.1, .1, .22), cad * .7, .015, 'xXyYZ', 8, seul=(0,)); f.boite('acier', Gc, (l / 2 - .3, 4.72, .0), (.06, .16, .08), ACIER, .006, 'xXyYZ', 6, seul=(0,))
+        Gc = G4(w, d)[i]; l = d if i else w; f.boite('plastique', Gc, (l / 2 - .3, 4.6, .06), (.1, .1, .22), cad * .7, .015, 'xXyYZ', 8, seul=(0, 1)); f.boite('acier', Gc, (l / 2 - .3, 4.72, .0), (.06, .16, .08), ACIER, .006, 'xXyYZ', 6, seul=(0, 1))
     G = G4(w, d)[3]; f.boite('laque', G, (-l / 2 + 3.6, .62, -.42), (.5, .5, .2), lin('#c8281e'), .015, 'xXyYZ', 9, seul=(0, 1)); [f.tour_('laiton', X(G, T(-l / 2 + 3.6 + s * .12, .62, -.32), RX(math.pi / 2)), [(.075, 0), (.075, .08), (.05, .09), (0, .09)], '#c89a48', 9, 8, seul=(0,)) for s in (-1, 1)]
-    # vitres felees : l'image des fissures est collee sur le verre
-    for i, k, j, s_ in ((0, 0, 0, 0), (3, 1, 3, 1), (0, 4, 4, 1), (3, 3, 0, 0)):
-        Gc = G4(w, d)[i]; l = d if i else w; B = l / 5; xx = -l / 2 + (j + .5) * B; plat('affiche', Gc, xx - B * .4, y0 + k * h + .3, xx + B * .4, y0 + k * h + .3 + B * 1.04, -.172, Z[f'fele{s_}'], '#e6f2f2', 3, (0, 1))
+    f.regle = None
