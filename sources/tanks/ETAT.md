@@ -50,3 +50,9 @@
 - 30/12/2026 : Q22, avis du commanditaire après essai de la page de conduite : « oui cela a l'air d'aller ». Conduite acceptée sur la version d'essai ; restent les trois défauts en correction.
 - 30/12/2026 : rue des ruines corrigée (8 points) et lumière définitive faite sur une T4 (1 135 039 points en 160 s ; lumière, habillage, reflets, images, mesures et film en 25 min, 0,93 unité). Premier affichage 12,85 Mo, total 33,67 Mo (téléphone 15,37). Contrôle final en cours.
 - 30/12/2026 : contrôle final : la rue des ruines et R1 sont acceptés, les quatre immeubles modèles sont donc terminés. Finitions demandées (traverses au bord du trou, tas trop rouge). Le contrôleur compte 64 % de V1 et 26 % de N1 à 12 points de lumière par mètre dans le sens le plus faible : sous la règle, mais acceptés à l'image par le commanditaire. Suite : essai de lumière en demi-taille, à lui montrer ; FICHE-VILLE.md, à faire relire par un agent neuf avant de créer les 66 autres immeubles.
+
+## 30/12, soir : finitions, lumière réduite, fiche de la ville
+- Finitions de la rue (traverses, tas de R1, bloc suspendu, pieds des blocs, bordure, icône) : faites dans les programmes de `etape2/`. Lumière définitive PAS encore recalculée pour `R1,sol_ouest,debris_0,debris_1,debris_2,debris_3` (1,12 million de points, environ 3 min de carte ; ajouter `morceaux_rue.json` au paquet). `etape2/livre/` reste la version acceptée, avec l'ancienne forme.
+- Lumière réduite (`etape2/demi.py`, option éteinte) : essai sur A1 et R1 envoyé au commanditaire (Q23). Ne rien étendre avant sa réponse.
+- `FICHE-VILLE.md` écrite, en relecture par un agent neuf. Ne rien fabriquer avant son accord.
+- Pour la ville : un agent neuf par quartier, calculs longs sur la carte sans agent qui attend.

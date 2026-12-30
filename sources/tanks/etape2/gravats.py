@@ -112,11 +112,19 @@ def decolle(tas, epars, tours=140, bouge=.32, sol=None):
     if sol:   # plus rien ne flotte : un morceau sans appui descend jusqu'au sol ou jusqu'au morceau d'en dessous
         bas = np.array([abs(R[k][1] * E[k]).sum() / .95 for k in range(len(L))]); so = np.array([sol(c[0], c[2]) for c in C]); vit = np.array([k not in ote for k in range(len(L))]); ch = C[:, 1].copy()
         for _ in range(140):
-            e, _a = prise(); g = (e > -.012) & vit[i] & vit[j] & (np.abs(_a[:, 1]) > .5);   # touche par le cote ne tient pas
-            tenu = C[:, 1] - bas <= so + .004; haut = C[i, 1] > C[j, 1]; np.logical_or.at(tenu, np.where(haut, i, j)[g], True); m = vit & ~tenu
+            e, _a = prise(); g = (e > -.012) & vit[i] & vit[j] & (np.abs(_a[:, 1]) > .5)   # touche par le cote ne tient pas
+            tenu = C[:, 1] - bas <= so + .004; haut = C[i, 1] > C[j, 1]; h_, b_ = np.where(haut, i, j)[g], np.where(haut, j, i)[g]; l_ = np.einsum('nkm,nk->nm', R[b_], C[h_] - C[b_]); des = (np.abs(l_[:, [0, 2]]) < E[b_][:, [0, 2]] * .65).all(1); np.logical_or.at(tenu, h_[des], True)
+            nb = np.zeros(len(L), int); np.add.at(nb, h_, 1); mo = np.zeros((len(L), 2)); np.add.at(mo, h_, (C[b_] - C[h_])[:, [0, 2]]); tenu |= (nb > 1) & (np.linalg.norm(mo, axis=1) / np.maximum(nb, 1) < .6 * E.max(1))   # il tient si son milieu est au-dessus de l'appui, ou entre deux appuis
+            m = vit & ~tenu
             if not m.any(): break
             C[m, 1] -= np.minimum(.01, C[m, 1] - bas[m] - so[m])
-        e, _a = prise()   # un petit morceau en equilibre sur une dalle penchee n'est pas dessine
+        for _ in range(60):   # ceux qui sont descendus a cote d'un autre s'en ecartent
+            e, a = prise(); k = (e > .01) & vit[i] & vit[j]; v = a * [1, 0, 1]; n_ = np.linalg.norm(v, axis=1); k &= n_ > .3; v = v[k] / n_[k, None] * np.minimum(e[k], .03)[:, None] * .5; np.add.at(C, i[k], -v * w[k]); np.add.at(C, j[k], v * (1 - w[k]))
+        e, _ = prise()
+        for a in np.argsort(-e):
+            if e[a] < .04: break
+            if i[a] not in ote and j[a] not in ote: ote.add(i[a] if vol[i[a]] < vol[j[a]] else j[a])
+        vit = np.array([k not in ote for k in range(len(L))]); e, _a = prise()   # un petit morceau en equilibre sur une dalle penchee n'est pas dessine
         for n in np.nonzero((e > -.03) & vit[i] & vit[j])[0]:
             u, d = (i[n], j[n]) if C[i[n], 1] > C[j[n], 1] else (j[n], i[n])
             if 2 * E[u, 2] / .95 < .2 and abs(R[d][1, 1]) < .93 and vol[d] > 4 * vol[u] and C[u, 1] - bas[u] > so[u] + .05: ote.add(u)
@@ -134,7 +142,8 @@ def menus(f, t, q, nb=70):
         if nb == 0: break
         if z < (-6.95 if t['x'] < -20 else -9.8) or any(math.hypot(x - u, z - v) < w + s * .6 for u, v, w, _ in pris): continue
         k = int(q.integers(6)); gx, gz = (h(x + .1, z) - h(x - .1, z)) / .2, (h(x, z + .1) - h(x, z - .1)) / .2; n = norme(np.array([-gx, 1, -gz])); u = norme(np.cross([math.sin(a * 7), 0, math.cos(a * 7)], n)); M = np.eye(4); M[:3, 0], M[:3, 1], M[:3, 2], M[:3, 3] = u, n, np.cross(u, n), np.array([x, h(x, z), z]) + n * s * .14; f.pose(f'brique{i % 2}' if k < 2 else f'platrasS{i % 2}', M @ np.diag([s * 1.3, s * .5, s, 1.]), T_[k] * q.uniform(.8, 1.1), uv=(*q.uniform(0, 3, 2), 1)); pris.append((x, z, s * .6, 0)); nb -= 1
-def pose(f, liste, r, tas=None, pres=None, garde=None):
+CLAIRS = {153: '#58afa6', 236: '#dc8f94', 143: '#ead9b4', 252: '#6fb5ab', 192: '#ead9b4', 64: '#dc8f94'}   # gros blocs du tas de R1 qui gardent l'enduit de la maquette : creme, rose, turquoise
+def pose(f, liste, r, tas=None, pres=None, garde=None, clairs={}):
     """liste : morceaux de contexte/morceaux.json, dont la conduite connait la place et la taille ; tas(x, z) : hauteur de la poussiere, un morceau enfoui n'est pas dessine ; pres : z de la chaussee, les blocs les plus proches sont tailles brique par brique"""
     vus = []; pous = lin('#a98a68')
     for i, q in enumerate(liste):
@@ -153,6 +162,8 @@ def pose(f, liste, r, tas=None, pres=None, garde=None):
         def met(nom, M, c): f.pose(nom, M, np.clip(c * 1.02, 0, 1), uv=((0, 0, 1) if nom[:3] in ('pan', 'mur') else (r() * 3, r() * 3, 1)))
         if s <= .46: met(('platrasS' if clair else 'brique') + str(k) if s < .2 else f'{genre}M{k}', X(T(x, y, z), R, np.diag([sx, sy, sz, 1.])), c); continue
         nom = f'{genre}X' if i in fins and genre in ('pan', 'mur') else 'dalleL' if genre == 'dalle' else f'{genre}L{i % 2}'; ng += 1
+        if i in clairs:   # bloc de facade a l'enduit colore ; les tirages des autres ne bougent pas
+            f.pose(f'platrasL{i % 2}', X(T(x, y, z), R, np.diag([sx, sy, sz, 1.])), lin(clairs[i]) * (.98 - .08 * te), uv=(i * .37 % 3, i * .71 % 3, 1)); [r() for _ in range(0 if genre == 'pan' or i in fins or ng % 2 else 2)]; continue
         if genre == 'pan' or i in fins or ng % 2: met(nom, X(T(x, y, z), R, np.diag([sx, sy, sz, 1.])), c); continue
         # un gros bloc sur deux s'est brise en tombant : un moyen et des petits, dans la meme place que le debris solide
         cote = 1 if te > .5 else -1; Q = X(T(x, y, z), R); met(f'{genre}M1', X(Q, T(-cote * sx * .2, 0, 0), RY(.12 * cote), np.diag([sx * .5, sy, sz * .92, 1.])), c)

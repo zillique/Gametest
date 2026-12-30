@@ -85,6 +85,11 @@ def debris(f, p, epars, k):
     f.regle = lambda P, n, dn, seul: 12; dedans = lambda x: COUPES[k] <= x < COUPES[k + 1]
     for o in plaques(p, epars): dedans(o['x']) and plaque(f, p, o)
     gravats.pose(f, epars, hasard(21), garde=lambda x, z: dedans(x))
+def traverse(h, x):   # dans un trou seulement : bout de traverse cassee, couche sur la pente au-dela du rail, sans passer dessus. Rend z, y du dessus aux deux bouts, et la perpendiculaire au sol
+    for z0, z1 in ((.87, 1.72), (-1.72, -.87)):
+        z = np.linspace(z0, z1, 18); y = np.asarray(h(x, z))
+        if y.min() > -.08: continue
+        pe, y0 = np.polyfit(z, y, 1); y0 += (y - pe * z - y0).min() + .045; zm = (z0 + z1) / 2; gx = float(h(x + .12, zm) - h(x - .12, zm)) / .24; return z0, z1, y0 + pe * z0, y0 + pe * z1, norme(np.array([-gx, 1, -pe]))
 def construit(f, p):
     f.regle = lambda P, n, dn, seul: 12   # tout se voit de la chaussee, tout est sous 15 m
     q = np.random.default_rng(17); nx, nz, xs, zs = NX, NZ, XS, ZS; G = np.array([[[x, 0, z] for x in xs] for z in zs]); y = grille(p); N = norme(np.stack([-np.gradient(y, xs, axis=1), np.ones_like(y), -np.gradient(y, zs, axis=0)], 2)); ea = eau(p, G[..., 0], G[..., 2]); G[..., 1] = np.where(ea > 0, y + ea, y); N[ea > 0] = 0, 1, 0
@@ -109,14 +114,15 @@ def construit(f, p):
                 c = lin('#d8b98c') * var()
                 if ici and not dans(*mi): f.poutre('pierre', I4, (a[0], 0, a[1]), (b_[0], 0, b_[1]), .17, -.03, e + .008 + q.normal(0, .006), c * .95, .025, haut=(0, 1, 0), dens=10)
     # fente entre le trottoir de R1 et le suivant : comblee de terre tassee
-    re_, f.regle = f.regle, None; P = np.array([[[x, .1 + .012 * math.sin(z * 5 + x * 40), z] for x in (-21.6, -20.95)] for z in np.linspace(-4.62, -7.05, 7)]); f.nappe('boue', I4, P, np.full(P.shape, (0, 1., 0)), P[..., [0, 2]] * [1, -1], lin('#a87f52'), 36, lod=(None, ([0, 6], [0, 1], None), ([0, 6], [0, 1], None)), mini=(0, 0, 0)); f.regle = re_   # fente etroite entre deux bordures : 36 points par metre, sinon tous tombent sous la pierre
+    re_, f.regle = f.regle, None; P = np.array([[[x, y_, z] for x in (-21.62, -20.95)] for z, y_ in ((-4.44, -.05), (-4.53, .06), *((z, .1 + .012 * math.sin(z * 5)) for z in np.linspace(-4.62, -7.05, 7)))]); f.nappe('boue', I4, P, np.full(P.shape, (0, 1., 0)), P[..., [0, 2]] * [1, -1], lin('#a87f52'), 36, lod=(None, ([0, 2, 8], [0, 1], None), ([0, 2, 8], [0, 1], None)), mini=(0, 0, 0)); f.regle = re_   # fente etroite entre deux bordures : 36 points par metre, sinon tous tombent sous la pierre
     # rails du tram : ils suivent le sol creuse, sans jamais passer dessous ; traverses visibles dans les trous
     pr = [(-.0375, -.13, -1, 0), (-.0375, -.012, -1, 0), (-.0255, 0, 0, 1), (.0255, 0, 0, 1), (.0375, -.012, 1, 0), (.0375, -.13, 1, 0)]
     def forme(L): t = norme(np.gradient(L, axis=0)); co = norme(np.cross([0, 1., 0], t)); return np.array([L + co * a + [0, b_, 0] for a, b_, _, _ in pr]), np.array([co * c + np.array([0, d, 0]) for _, _, c, d in pr])
     for (s, js, L0), (_, _, L) in zip(trace(p), trace(p, f.niv)):   # la carte de lumiere vient du niveau 0 ; la forme suit le sol dessine a chaque niveau
         n = len(L); (P0, N0), (P, No) = forme(L0), forme(L); u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(L0, axis=0), axis=1))]; v = np.array([0, .1, .115, .165, .18, .28]); C = np.array([np.broadcast_to(lin('#8a5a3c') if i in (0, 1, 4, 5) else lin('#b8aca0'), (n, 3)) for i in range(6)]); gar = lambda e: sorted({0, 1, n - 1} | {i for i, j in enumerate(js) if j % e == 0}); UV = np.stack(np.meshgrid(u, v), 2)
         ca = f.nappe('acier', I4, P0, N0, UV, C, 12, seul=()); c_ = f.cartes[ca]; f.nappe('acier', I4, P, No, UV, C, carte=ca, L=np.stack(np.meshgrid(u / u[-1] * (c_.w - 1) + .5, v / v[-1] * (c_.h - 1) + .5), 2), lod=(([0, 1, 2, 3, 4, 5], list(range(n)), None), ([0, 2, 3, 5], gar(2), None), ([0, 2, 3, 5], gar(4), None)), mini=(0, 0, 0))
-    h = relief(p); T0 = {s: L for s, _, L in trace(p)}; ty = lambda s, x: float(np.interp(x, T0[s][:, 0], T0[s][:, 1]))
-    for x in np.arange(-25.6, -13.4, .7):
-        if min(float(h(x, z)) for z in (-1, -.4, .4, 1)) < -.03: a, b_ = ty(-1, x), ty(1, x); g = (b_ - a) / 1.5; f.poutre('bois', I4, (x + q.uniform(-.06, .06), a - .4 * g - .035, -1.15), (x + q.uniform(-.06, .06), b_ + .4 * g - .035, 1.15), .22, -.13, 0, lin('#6a4a34') * q.uniform(.8, 1.2), .012, haut=(0, 1, 0), dens=6, seul=(0, 1))
+    h = relief(p)
+    for x in np.arange(-25.6, -13.4, .7):   # traverses : cachees sous la terre et sous les rails, sauf leurs bouts casses dans les trous, 4,5 cm de saillie
+        dx, dx2 = q.uniform(-.06, .06), q.uniform(-.06, .06); te = q.uniform(.8, 1.2); y_ = traverse(h, x)
+        if y_: f.poutre('bois', I4, (x + dx, y_[2], y_[0]), (x + dx2, y_[3], y_[1]), .22, -.13, 0, lin('#6a4a34') * te, .012, haut=tuple(y_[4]), dens=6, seul=(0, 1))
     rails_tordus(f, p)

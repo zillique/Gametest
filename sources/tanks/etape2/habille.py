@@ -13,9 +13,16 @@ def bruit(p):   # le bruit doux qui se calculait en jeu, note ici une fois pour 
     return s
 MAXN = 8.   # idem pour les neons (LUMIERE.neons dans matiere.js)
 MAX = 3.2   # plus forte lumiere notee, la meme pour toute la ville : les cartes de plusieurs immeubles tiennent dans une seule image
-from rue import FLAQUES; import ruelle
+from rue import FLAQUES; import ruelle, demi
+def pied(lot):   # ombre de contact : un point de sol tous les 8 cm ne suffit pas au pied des blocs, et les points caches dessous se remplissaient de la lumiere d'a cote
+    P, N, x, y = (D[f'{lot}_{c}'] for c in 'PNxy'); W, H = D[f'{lot}_t']; f_ = np.ones((H, W)); v = np.ones(len(P)); s = N[:, 1] > .6; I = np.nonzero(s)[0]; Q = P[I]
+    for q in json.load(open(f'{S}/morceaux_rue.json')):
+        c, d = np.array(q[:3]), np.array(q[3:6]) / 2; r = np.linalg.norm(d) + .3; k = np.nonzero((np.abs(Q[:, 0] - c[0]) < r) & (np.abs(Q[:, 2] - c[2]) < r) & (np.abs(Q[:, 1] - c[1]) < r + .2))[0]
+        if not len(k): continue
+        R = np.array(q[9:25]).reshape(4, 4).T[:3, :3] if len(q) > 9 else np.eye(3); l = np.abs((Q[k] - c) @ R) - d; e = np.linalg.norm(np.maximum(l, 0), axis=1); po = .05 + .35 * min(2 * d[1], .5); v[I[k]] = np.minimum(v[I[k]], 1 - .62 * np.exp(-(e / po) ** 1.3))
+    f_[y, x] = v; return f_
 pas = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
-for lot in sys.argv[2:] or [str(q) for q in D['lots']]:
+for lot in [] if sys.argv[2:] == ['pages'] else sys.argv[2:] or [str(q) for q in D['lots']]:   # 'pages' : ne refait que le rangement
     L = np.load(f'{S}/lum_{lot}.npz'); ig, so, va, bl = L['ig'].copy(), L['soleil'].copy(), L['valide'], L['bloc']; H, W = va.shape; A = np.dstack([ig, so, L['neon'] if 'neon' in L else np.zeros_like(ig)]); plein = va.copy(); b2 = bl.copy(); VO = ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1))
     # remplit les points caches avec leurs voisins de la meme piece, puis la marge
     for tour in range(400):
@@ -41,6 +48,7 @@ for lot in sys.argv[2:] or [str(q) for q in D['lots']]:
         if k_ == 0: li = fl.copy()
     A[..., :3] *= (np.clip(li / fl, .3, 1.15) ** .7)[..., None]
     if len(D[f'{lot}_u']): l_ = A[..., :3] @ [.2126, .7152, .0722]; A[..., :3] *= np.minimum(np.sqrt(l_ ** 2 + .20 ** 2) / np.maximum(l_, .02), 5)[..., None]   # maison ouverte : l'oeil s'habitue au fond des pieces, leurs papiers doivent se lire depuis la rue
+    if lot in ('R1', 'sol_ouest'): A *= pied(lot)[..., None]
     NE = A[..., 4:]; NE = NE * 0 if lot in ('R1', 'sol_ouest') or lot.startswith('debris') else NE   # rue des ruines : les neons de l'autre bout de la place y valent en moyenne 0,5 % de la lumiere du jour (mesure a 400 passages) ; leur image ne pesait que du grain, 0,9 Mo
     ig, so = np.maximum(A[..., :3], 0), np.clip(A[..., 3], 0, 1); mx = MAX; Image.fromarray((np.dstack([np.sqrt(np.clip(NE / MAXN, 0, 1)), np.ones((H, W))]) * 255 + .5).astype(np.uint8)).save(f'{S}/lum_{lot}_n.png')
     P, N, x, y = D[f'{lot}_P'], D[f'{lot}_N'], D[f'{lot}_x'], D[f'{lot}_y']; h = P[:, 0] * 1. + P[:, 2] * 1.; mur = np.abs(N[:, 1]) < .4; sale = np.zeros(len(P)); mou = np.zeros(len(P))
@@ -77,5 +85,5 @@ for g in range(pl.get('pages', 1)):
     for k in 'abn':
         im = Image.new('RGBA', (T_, T_), dict(a=(128, 128, 128, 128), b=(0, 40, 0, 128), n=(0, 0, 0, 255))[k])
         for n, o in pl['lots'].items():
-            if o['page'] == g: im.paste(Image.open(f'{S}/lum_{n}_{k}.png'), (0, o['y']))
+            if o['page'] == g: im.paste(demi.range_(S, n, k) if os.path.exists(f'{S}/reduit_{n}.npz') else Image.open(f'{S}/lum_{n}_{k}.png'), (0, o['y']))
         im.save(f'{S}/page_{g}_{k}.png')

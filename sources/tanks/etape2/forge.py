@@ -205,12 +205,34 @@ class Forge:
         for c in s.cartes:
             if c.bloc: q, dx, dy = c.bloc; c.x, c.y = q['x'] + dx, q['y'] + dy
         s.W, s.H = W, (y + rang + 3) // 4 * 4; return s.H
+    # lumiere reduite apres calcul : chaque morceau (carte seule ou exemplaire) garde sa forme et recoit une place plus petite. Voir demi.py
+    def unites(s):
+        vus = {}; out = []
+        for c in s.cartes:
+            if c.bloc is None: out.append(dict(x=c.x, y=c.y, w=c.w, h=c.h, bloc=0, cartes=[c])); c.un = out[-1]
+            elif id(c.bloc[0]) in vus: vus[id(c.bloc[0])]['cartes'].append(c)
+            else: q = c.bloc[0]; out.append(dict(x=q['x'], y=q['y'], w=q['w'], h=q['h'], bloc=1, cartes=[c])); vus[id(q)] = q['un'] = out[-1]
+        return out
+    def reduit(s, W, choix):   # choix : (largeur, hauteur) de chaque morceau, dans l'ordre de unites()
+        U = s.unites(); x = y = rang = 0
+        for u, (w, h) in zip(U, choix): u['w2'], u['h2'] = int(w), int(h)
+        for u in sorted(U, key=lambda u: (-(u['h2'] + 2 * (not u['bloc'])), -(u['w2'] + 2 * (not u['bloc'])))):
+            m = 0 if u['bloc'] else 1; w, h = u['w2'] + 2 * m, u['h2'] + 2 * m
+            if x + w > W: x = 0; y += rang; rang = 0
+            u['x2'], u['y2'] = x + m, y + m; x += w; rang = max(rang, h)
+        s.H2 = (y + rang + 3) // 4 * 4
+        for u in U:   # ancienne place -> nouvelle : a * x + b, bords exacts
+            for k, n in (('x', 'w'), ('y', 'h')): a = u[n + '2'] / u[n] if u['bloc'] else (u[n + '2'] - 1) / (u[n] - 1); u['a' + k] = a; u['b' + k] = u[k + '2'] if u['bloc'] else u[k + '2'] + .5 - .5 * a
+        s.red = U; return s.H2
     def releve(s, dy, page, num=0):
         """les exemplaires : 24 nombres chacun : matrice 3x4 par colonnes, place de lumiere (x, y, l, h), decalage de matiere (x, y, etirement), pli, teinte, 0. num : page de lumiere, ajoutee par 2 a x"""
         out = {}
         for b in s.poses:
             m = MODELES[b['nom']]
-            if b['bloc']: x, y, w, h = b['bloc']['x'], b['bloc']['y'], m['w'], m['h']
+            if hasattr(s, 'red'):
+                if b['bloc']: u = b['bloc']['un']; x, y, w, h = u['x2'], u['y2'], u['w2'], u['h2']
+                else: u = s.cartes[b['carte']].un; x, y, w, h = b['lm']; x, y, w, h = u['ax'] * x + u['bx'], u['ay'] * y + u['by'], u['ax'] * w, u['ay'] * h
+            elif b['bloc']: x, y, w, h = b['bloc']['x'], b['bloc']['y'], m['w'], m['h']
             else: c = s.cartes[b['carte']]; x, y, w, h = b['lm']; x += c.x; y += c.y
             out.setdefault(b['nom'], []).append(np.r_[b['M'][:3, :4].T.ravel(), x / page + 2 * num, (y + dy) / page, w / page, h / page, b['uv'], b['pli'], b['teinte'], 0.])
         return {k: np.array(v, '<f4') for k, v in out.items()}
@@ -220,9 +242,10 @@ class Forge:
             for m, a in MODELES[b['nom']]['niveaux'][0].items(): p = a['p'].copy(); p[:, 1] += b['pli'] * np.sin(np.clip(p[:, 0], 0, 1) * math.pi); yield m.split('*')[0], p @ b['M'][:3, :3].T + b['M'][:3, 3], a['i'], a['c'] * (b['teinte'] if m.endswith('*') else 1)
     def tableaux(s):
         out = {}
-        cx = np.array([c.x for c in s.cartes]); cy = np.array([c.y for c in s.cartes])
+        cx = np.array([c.x for c in s.cartes]); cy = np.array([c.y for c in s.cartes]); red = hasattr(s, 'red')
+        if red: V = [(c.un['ax'], c.un['ay'], c.un['bx'], c.un['by']) if c.bloc is None else (1, 1, 0, 0) for c in s.cartes]; V = np.array(V)
         for m, a in s.m.items():
-            k = np.concatenate(a['k']); l = np.concatenate(a['l']); l = np.stack([(l[:, 0] + cx[k]) / s.W, (l[:, 1] + cy[k]) / s.H], 1) if len(cx) else l; out[m] = dict(p=np.concatenate(a['p']), n=np.concatenate(a['n']), u=np.concatenate(a['u']), c=np.concatenate(a['c']), l=l, i=np.concatenate(a['i']))
+            k = np.concatenate(a['k']); l = np.concatenate(a['l']); l = (l * V[k, :2] + V[k, 2:]) / [s.W, s.H2] if red else np.stack([(l[:, 0] + cx[k]) / s.W, (l[:, 1] + cy[k]) / s.H], 1) if len(cx) else l; out[m] = dict(p=np.concatenate(a['p']), n=np.concatenate(a['n']), u=np.concatenate(a['u']), c=np.concatenate(a['c']), l=l, i=np.concatenate(a['i']))
         return out
 def ecrit_glb(f, morceaux, nom='ville'):
     """morceaux : {matiere: tableaux}. TEXCOORD_1 = lumiere (0,0 en haut a gauche de l'image)"""
