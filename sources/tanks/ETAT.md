@@ -28,3 +28,4 @@
 - 30/12/2026 : tank (tous ses états, ennemi compris) CONFORME au contrôle neuf, vidéo envoyée au commanditaire, son avis attendu. Notés sans être refusés : petit trou carré du filet du panier arrière, quelques flammes en boudin. Fiche de conduite écrite (FICHE-CONDUITE.md), relecture en cours.
 - 30/12/2026 : accord pour lancer la ville entière sans attendre son avis, une fois les quatre modèles acceptés au contrôle.
 - 30/12/2026 : tank en feu et détruit acceptés par le commanditaire : « oui très bien ». Tank terminé.
+- 30/12/2026 : fiche de conduite relue et corrigée (15 points : freinage, rotation, canon contre les murs, caméra), fabrication lancée dans conduite/.
