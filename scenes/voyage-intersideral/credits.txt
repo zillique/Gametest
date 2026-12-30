@@ -1,0 +1,37 @@
+VOYAGE INTERSIDÉRAL : CRÉDITS ET LICENCES
+
+BIBLIOTHÈQUE INCLUSE DANS LA PAGE
+- Three.js 0.188.0 (https://threejs.org). Licence MIT, texte complet en bas de ce fichier.
+
+OUTIL DE FABRICATION, NON INCLUS DANS LA PAGE
+- esbuild 0.28.2, licence MIT.
+
+MODÈLES, MATIÈRES ET SON
+- Planètes, soleils, nébuleuses, galaxies, étoiles et son : calculés par le code. Aucun modèle, aucune image et aucun son téléchargés.
+
+RÉFÉRENCES VISUELLES
+- Des photographies de télescopes ont servi à observer les formes et les couleurs. Aucune n'est incluse dans la page. Les lieux sont des reconstitutions, pas des images scientifiques.
+
+LICENCE DE THREE.JS
+
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
