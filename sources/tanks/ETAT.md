@@ -37,3 +37,4 @@
 - Vérifié : même scène recalculée ici à 100 passages, moyennes à moins de 1 % de celles de la carte, soleil identique.
 - 30/12/2026 : N1 repris, enseignes plus claires que RAMO (152 à 223 contre 120). Triangles 23 202 / 5 984 / 1 262. Passage à 31 m 0,28 %, à 76 m 0,11 % : non tenus, film à faire juger (Q21). Relecture neuve de V1 et N1 à lancer sur la copie figée etape2/gel (dossier temporaire) dès qu'un agent est libre. A1 commencé.
 - 30/12/2026 : A1 (banque Orion) construit. Triangles 21 661 / 5 960 / 1 480. Non tenus : passage à 31 m 0,52 %, à 76 m 0,13 % depuis la rue et 1,2 % vu de haut, lumière 6 points par mètre pour 8. V1 et N1 inchangés. Contrôle neuf de V1, N1 et A1 lancé sur la copie figée etape2/gel2 (dossier temporaire).
+- 30/12/2026 : à faire avant de réunir ville et tank : passer la ville (etape2/matiere.js) en Three.js 0.188.0, puis comparer les mêmes vues avant et après.
