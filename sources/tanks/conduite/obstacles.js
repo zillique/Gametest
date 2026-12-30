@@ -44,6 +44,7 @@ export function creeMonde(p, saillies) {
   for (const r of R('anneau-neon')) pend('anneau de neon', r.x - .9, r.y - r.r - .3, r.z - r.r - .3, r.x + .6, r.y + r.r + .3, r.z + r.r + .3);
   for (const l of p.lampadaires) if (l.modele === 'moderne') { const s = l.x < 0 ? 1 : -1; pend('bras de lampadaire', l.x, 7.2, l.z - .15, l.x + s * 2.15, 7.8, l.z + .15); }
   for (const e of p.enseignes) if (e.type === 'drapeau' && !e.pose && ims[e.immeuble]) { const b = ims[e.immeuble], o = rad(b.orientation), c = Math.cos(o), s = Math.sin(o), w = b.profondeur / 2, P = (u, d) => [b.x + u * c + d * s, b.z - u * s + d * c], A = P(e.u - .2, w - .1), B = P(e.u + .2, w + e.l + .45); pend('enseigne en drapeau', A[0], e.y - e.h / 2 - .1, A[1], B[0], e.y + e.h / 2 + .1, B[1]); }
+  for (const e of p.enseignes) if (e.type === 'fer' && !e.pose && ims[e.immeuble]) { const b = ims[e.immeuble], o = rad(b.orientation), c = Math.cos(o), s = Math.sin(o), w = b.profondeur / 2, P = (u, d) => [b.x + u * c + d * s, b.z - u * s + d * c], A = P(e.u - .2, w - .1), B = P(e.u + .2, w + e.l + .62); pend('enseigne en fer', A[0], e.y - e.h / 2 - .1, A[1], B[0], e.y + e.h / 2 + .85, B[1]); }   // enseignes en fer de la vieille ville
 
   // le canon et l'arriere de la tourelle sont arretes par ce qui pend assez bas, sauf les feuillages et le tissu leger
   for (const [x0, y0, z0, x1, y1, z1, f] of saillies) pend(f ? 'feuillage' : 'saillie', x0, y0, z0, x1, y1, z1);
