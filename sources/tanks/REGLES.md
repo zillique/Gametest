@@ -86,3 +86,7 @@
 - Conduite, 30/12/2026 : le canon tourné de côté accroche un lampadaire et arrête le tank net (69 cas sur 160). Cause : canon solide sans effacement de la tourelle. Contrôle : 160 passages à 25 km/h, regard à 75 degrés, 0 perte de plus de 7 km/h en un soixantième de seconde.
 - Conduite, 30/12/2026 : la caméra saute jusqu'à 5,2 m quand on balaie la vue. Cause : rapprochement sans anticipation. Contrôle : balayage sur le circuit, aucun saut de plus de 0,5 m entre deux images.
 - Deux versions de Three.js dans le même jeu (30/12/2026) : tank et conduite faits en 0.188, ville en 0.180 ; la ville ne s'affiche pas en 0.188 (iblIrradiance inconnu). Cause : chaque agent a pris la version de son dossier. Contrôle : une seule version, écrite dans REGLES.md, et chaque partie ouverte avec elle sans aucune erreur de page. Version du jeu : 0.188.0.
+- Vitres fêlées en toiles d'araignée, étoiles blanches de loin (30/12/2026) : trait trop épais, jamais regardé à 35 m. Contrôle : chaque salissure ou fêlure regardée à 5, 20 et 40 m ; de loin, jamais plus claire que la façade.
+- Changement de détail mesuré d'un seul côté : 0,19 % annoncés, 1,22 % trouvés vus de l'ouest (30/12/2026). Contrôle : mesurer par trois côtés et garder le pire.
+- Trame de points qui reste figée si le tank s'arrête pendant le changement de détail (30/12/2026) : fondu lié à la distance. Contrôle : arrêt d'une seconde à 31 m, aucune trame après 0,3 s.
+- Seuil de lumière de A1 remplacé par 8 au lieu des 12 de la fiche (30/12/2026). Contrôle : recopier le seuil de la fiche, jamais de mémoire.
