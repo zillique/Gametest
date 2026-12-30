@@ -9,6 +9,7 @@ const C = 1, HAUT = 14, LOIN = 20, sortie = []; for (const g of G) { const m = n
   let B = [...m.values()].filter(b => b[1] < HAUT); if (!B.some(b => axe.some(q => Math.hypot(q.x - b[0], q.z - b[2]) < LOIN))) continue;
   // deux boites voisines n'en font qu'une si elle ne contient presque pas de vide en plus
   const vol = b => [0, 1, 2].reduce((v, j) => v * (b[j + 3] - b[j] + .1), 1); for (let ch = true; ch;) { ch = false; for (let i = 0; i < B.length; i++) for (let j = B.length - 1; j > i; j--) { const e = B[i].map((v, n) => (n < 3 ? Math.min : Math.max)(v, B[j][n])); if (vol(e) < 1.2 * (vol(B[i]) + vol(B[j]))) { B[i] = e; B.splice(j, 1); ch = true; } } }
-  sortie.push([g.nom, B.map(b => b.map((v, j) => +(j < 3 ? v - .005 : v + .005).toFixed(2)))]); }
+  sortie.push([g.nom, B.map(b => b.map((v, j) => +(j < 3 ? v - .005 : v + .005).toFixed(2))), ...g.relief ? [1] : []]); }
+const durs = new Map(); for (const [n, b] of G.durs) if (b[1] < HAUT && axe.some(q => Math.hypot(Math.max(b[0] - q.x, 0, q.x - b[3]), Math.max(b[2] - q.z, 0, q.z - b[5])) < LOIN)) { if (!durs.has(n)) durs.set(n, []); durs.get(n).push(b.map(v => +v.toFixed(2))); } for (const [n, B] of durs) sortie.push([`${n} etage`, B, 2]);   // 2 : la camera s'y arrete, voir obstacles.js
 writeFileSync(ici('groupes.json'), '[' + sortie.map(g => JSON.stringify(g)).join(',\n') + ']\n'); console.log(G.length, 'groupes, dont', sortie.length, 'pres des trajets,', sortie.reduce((n, g) => n + g[1].length, 0), 'boites');
 if (process.argv[2]) for (const g of G) { const b = [0, 1, 2, 3, 4, 5].map(j => (j < 3 ? Math.min : Math.max)(...g.pieces.map(p => p.b[j])).toFixed(1)); console.log(g.nom, '|', g.pieces.length, '|', b.join(' ')); }
