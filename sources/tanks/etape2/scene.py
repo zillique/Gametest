@@ -2,15 +2,15 @@
 import sys, os, json, math, struct, numpy as np; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from forge import *; import rue, importlib, communs
 from PIL import Image
 S, FINIS = sys.argv[1], sys.argv[2].split(','); ici = os.path.dirname(os.path.abspath(__file__)); p = json.load(open(ici + '/../maquette/plan.json')); Z = {**json.load(open(f'{S}/mat/divers.json')), **json.load(open(f'{S}/mat/affiches.json'))}; D = {}; formes = []; lots = []
-FEUILLES = ('divers',); ECLAT = {'rideau_allume': 1.2, 'lampe': 20., 'caisson': 3.2, 'neon': 30.}; NEONS = ('caisson', 'neon')
+FEUILLES = ('divers',); ECLAT = {'rideau_allume': 1.2, 'lampe': 20., 'caisson': 8., 'neon': 30.}; NEONS = ('caisson', 'neon')
 # familles : numero range dans la couleur (0 a 31, + 32 si la teinte vient de l'exemplaire) ; trois matieres de rendu pour toute la ville
-FAM = ['enduit', 'bois', 'boispeint', 'tuiles', 'terre', 'pierre', 'brique', 'paves', 'dalles', 'fer', 'fonte', 'zinc', 'laiton', 'toile', 'divers', 'rideau', 'pain', 'enseigne', 'lampe', 'rideau_allume', 'piece', 'verre', 'beton', 'tole', 'carreaux', 'affiche', 'article', 'caisson', 'neon', 'plastique']
+FAM = ['enduit', 'bois', 'boispeint', 'tuiles', 'terre', 'pierre', 'brique', 'paves', 'dalles', 'fer', 'fonte', 'zinc', 'laiton', 'toile', 'divers', 'rideau', 'acier', 'enseigne', 'lampe', 'rideau_allume', 'piece', 'verre', 'beton', 'tole', 'carreaux', 'affiche', 'article', 'caisson', 'neon', 'plastique', 'laque', 'vitrage']; MEME = {'pain': 'rideau'}   # 32 familles au plus : le pain partage les reglages du rideau
 GROUPE = {'toile': 'feuilles', 'divers': 'feuilles', 'affiche': 'feuilles', 'verre': 'verre'}; PAGE = 1024; communs.prepare(Z); PLACES = {}; pages = []; AFF = np.asarray(Image.open(f'{S}/mat/affiches_c.png').convert('RGB'), float) / 255
 def teinte_vue(a):   # couleur moyenne de l'image sous chaque triangle, pour que la lumiere renvoyee ait la bonne couleur
     I = a['i']; q = (a['u'][I] * 1024).clip(0, 1023).astype(int); mn, mx = q.min(1), q.max(1) + 1; m = np.array([(AFF[y0:y1:3, x0:x1:3] ** 2.2).mean((0, 1)) for (x0, y0), (x1, y1) in zip(mn, mx)]); return a['p'][I].reshape(-1, 3), np.arange(I.size).reshape(-1, 3), a['c'][I].reshape(-1, 3) * np.repeat(m, 3, 0)
 def groupes(t):
     g = {}; out = {}
-    for m, a in t.items(): n = m.rstrip('*'); g.setdefault(GROUPE.get(n, 'ville'), []).append(dict(a, f=np.full(len(a['p']), (FAM.index(n) + 32 * m.endswith('*')) / 255.)))
+    for m, a in t.items(): n = m.rstrip('*'); g.setdefault(GROUPE.get(n, 'ville'), []).append(dict(a, f=np.full(len(a['p']), (FAM.index(MEME.get(n, n)) + 32 * m.endswith('*')) / 255.)))
     for n, l in g.items(): nb = np.cumsum([0] + [len(a['p']) for a in l]); out[n] = {k: np.concatenate([a[k] for a in l]) for k in 'pnculf'}; out[n]['i'] = np.concatenate([a['i'] + b for a, b in zip(l, nb)])
     return out
 nt = lambda t: sum(len(a['i']) for a in t.values())
@@ -29,10 +29,11 @@ def lot(nom, fab, niveaux=(0, 1, 2)):
     rel = f.releve(dy, PAGE, pg); off = 0; mo = {}; open(f'{S}/{nom}.bin', 'wb').write(b''.join(a.tobytes() for a in rel.values()))
     for n, a in rel.items(): mo[n] = [off, len(a)]; off += len(a)
     P = np.concatenate([c.P.reshape(-1, 3) for c in f.cartes]); N = np.concatenate([c.N.reshape(-1, 3) for c in f.cartes]); xy = np.concatenate([np.stack(np.meshgrid(np.arange(c.w) + c.x, np.arange(c.h) + c.y), 2).reshape(-1, 2) for c in f.cartes]); k = np.concatenate([np.full(c.w * c.h, i) for i, c in enumerate(f.cartes)])
-    PLACES[nom].update(modeles=mo, y=dy, h=f.H, centre=((P.min(0) + P.max(0)) / 2).round(2).tolist(), rayon=round(float(np.linalg.norm(P.max(0) - P.min(0)) / 2), 2)); pages[pg] += f.H
+    PLACES[nom].update(modeles=mo, y=dy, h=f.H, centre=((P.min(0) + P.max(0)) / 2).round(2).tolist(), rayon=round(float(np.linalg.norm(P.max(0) - P.min(0)) / 2), 2), **({'haut': [round(float(P[:, 1].min()), 2), round(float(P[:, 1].max()), 2)]} if np.ptp(P[:, 1]) > 25 else {})); pages[pg] += f.H   # une tour se juge a la distance de son pied, pas de son milieu
     r = np.concatenate([np.full(c.w * c.h, min(.08, .5 * (np.linalg.norm(c.P[0, 1] - c.P[0, 0]) + np.linalg.norm(c.P[1, 0] - c.P[0, 0])))) for c in f.cartes])
     D.update({f'{nom}_P': P, f'{nom}_N': norme(N), f'{nom}_x': xy[:, 0], f'{nom}_y': xy[:, 1], f'{nom}_k': k, f'{nom}_r': r, f'{nom}_t': np.array([f.W, f.H]), f'{nom}_c': np.array(f.coul).reshape(-1, 11)}); lots.append(nom)
     for m, p_, i, c in [(m, a['p'], a['i'], a['c']) for m, a in ((m, dict(a, **dict(zip('pic', teinte_vue(a)))) if m in ('affiche', 'article', 'caisson') else a) for m, a in t0.items())] + list(f.deplie()):
+        if m == 'vitrage': c = np.full(np.shape(c), (.10, .26, .27))   # verre teinte : ce qu'il renvoie vers la rue
         if m not in ('verre', 'piece'): formes.append((p_, i, c * (.55 if m == 'divers' else 1), ECLAT.get(m, 0.), m in FEUILLES or m == 'article', m in NEONS))
     print(nom, 'lumiere', f.W, 'x', f.H, len(P), 'points')
 def immeuble(n):
@@ -41,7 +42,7 @@ def immeuble(n):
     return fab
 def sol(k): f = Forge(12, k); rue.construit(f, p); return f
 for n in FINIS: lot(n, immeuble(n))
-lot('sol_sud', sol, (0,)); json.dump(dict(page=PAGE, pages=len(pages), familles=FAM, lots=PLACES, sondes=[dict(nom='rue', x=0, y=3.2, z=18), dict(nom='place', x=4.5, y=3, z=9), dict(nom='est', x=19., y=3., z=-.8, boite=[-10.5, 60., -5.5, 5.5])] + [dict(nom=f'flaque{i}', x=x, y=round(rue.hauteur(p)(x, z) + .06, 3), z=z, **dict(zip(('boite', 'haut'), rue.boite(p, x, z)))) for i, (x, z, _, _) in enumerate(rue.FLAQUES)]), open(f'{S}/lots.json', 'w'))
+lot('sol_sud', sol, (0,)); json.dump(dict(page=PAGE, pages=len(pages), familles=FAM, lots=PLACES, sondes=[dict(nom='rue', x=0, y=3.2, z=18), dict(nom='place', x=4.5, y=3, z=9), dict(nom='est', x=19., y=3., z=-.8, boite=[-10.5, 60., -5.5, 5.5]), dict(nom='nord', x=0, y=9., z=-16., boite=[-10.9, 11., -52., 12.])] + [dict(nom=f'flaque{i}', x=x, y=round(rue.hauteur(p)(x, z) + .06, 3), z=z, **dict(zip(('boite', 'haut'), rue.boite(p, x, z)))) for i, (x, z, _, _) in enumerate(rue.FLAQUES)]), open(f'{S}/lots.json', 'w'))
 ecrit_glb(f'{S}/communs.glb', {f'{n}.{k}.{g}': a for n, m in MODELES.items() for k in range(3) for g, a in groupes(m['niveaux'][k]).items()}, 'communs')
 def garde(z, restes):   # memes fichiers, moins les triangles refaits
     b = open(f'{S}/contexte/{z}.glb', 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; J = json.loads(b[20:20 + n]); D_ = bytearray(b[28 + n:]); k = 0

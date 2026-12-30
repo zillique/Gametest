@@ -11,7 +11,7 @@ def bruit(p):   # le bruit doux qui se calculait en jeu, note ici une fois pour 
     h = lambda q: (lambda t: (t[..., 0] * t[..., 1] * t[..., 2] * t.sum(-1)) % 1)(((q * .3183099 + .1) % 1) * 17); i = np.floor(p); f = p - i; f = f * f * (3 - 2 * f); s = 0
     for c in range(8): o = np.array([c & 1, c >> 1 & 1, c >> 2]); s = s + h(i + o) * np.where(o, f, 1 - f).prod(-1)
     return s
-MAXN = 2.   # idem pour les neons (LUMIERE.neons dans matiere.js)
+MAXN = 8.   # idem pour les neons (LUMIERE.neons dans matiere.js)
 MAX = 3.2   # plus forte lumiere notee, la meme pour toute la ville : les cartes de plusieurs immeubles tiennent dans une seule image
 from rue import FLAQUES
 pas = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))

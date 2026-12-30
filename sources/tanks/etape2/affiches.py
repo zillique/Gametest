@@ -7,8 +7,7 @@ rgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)); mel = lambda a, b
 def bru(w, h, a, b): return np.asarray(Image.fromarray((R.random((a, b)) * 255).astype(np.uint8)).resize((w, h), 3), float) / 255 - .5
 def pose(n, im, x, y, w, h, sale=.12, coins=False):
     a = np.asarray(im.convert('RGBA').resize((w, h), Image.LANCZOS), float).copy(); s = 1 + sale * (bru(w, h, 5, 4) * 1.1 + bru(w, h, max(4, h // 5), max(4, w // 5)) * .9 + bru(w, h, 3, max(4, w // 3)) * .8); a[..., :3] *= s[..., None]
-    if coins: a[..., 3] = a[..., 3]
-    m = a[..., 3:] / 255; f = np.asarray(Image.fromarray((a[..., :3] * m).clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(4)), float); g = np.asarray(Image.fromarray((m[..., 0] * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(4)), float)[..., None] / 255; a[..., :3] = np.where(m > .6, a[..., :3], np.where(g > .02, f / np.maximum(g, .02), a[..., :3]))
+    m = a[..., 3:] / 255; f = np.asarray(Image.fromarray((a[..., :3] * m).clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(4)), float); g = np.asarray(Image.fromarray((m[..., 0] * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(4)), float)[..., None] / 255; a[..., :3] = np.where((m > .6) | coins, a[..., :3], np.where(g > .02, f / np.maximum(g, .02), a[..., :3]))
     at[y:y + h, x:x + w] = a.clip(0, 255); zones[n] = [(x + 1) / W, (y + h - 1) / W, (x + w - 1) / W, (y + 1) / W]
 def neuf(w, h, c): im = Image.new('RGBA', (w * K, h * K), (*c, 255)); return im, ImageDraw.Draw(im)
 def texte(d, xy, s, t, c, larg=None, b='DejaVuSans-Bold', anchor='mm', **o):
@@ -36,9 +35,15 @@ for e in ES:
         for i, s in enumerate(q):
             if s != ' ': bb = d.textbbox((x0 + d.textlength(q[:i], o), Y_), s, font=o, anchor='lm'); bm = d.textbbox((X_, Y_), q, font=o, anchor='mm'); de = d.textbbox((x0, Y_), q, font=o, anchor='lm'); dy = bm[1] - de[1]; li.append([s, (bb[0] + bb[2]) / 2 / w / K, (bb[2] - bb[0]) / 2 / w / K, 1 - (Y_ + dy + ca[3]) / h / K, 1 - (Y_ + dy + ca[1]) / h / K, t * .2 / w / K, t * .2 / h / K])
     zones['lettres_' + (e['texte'].split()[0] if dr else 'LUNO')] = li
-    for _ in range(2 if dr else 1): im.alpha_composite(Image.eval(gl.filter(ImageFilter.GaussianBlur(14)), lambda v: int(v * .62))); d = ImageDraw.Draw(im)
-    for X_, Y_, q, t in L: texte(d, (X_ + 5, Y_ + 7), q, t, mel(f, (0, 0, 0), .6), w * K * (.8 if not dr else .9)); texte(d, (X_, Y_), q, t, mel(f, c, .8), w * K * (.8 if not dr else .9))
-    pose('ens_' + (e['texte'].split()[0] if dr else 'LUNO'), im, x, y, w, h, .16)
+    # lettres et filet allumes : coeur presque blanc, bord colore, halo dans le plastique ; la transparence de l'image dit combien chaque point eclaire
+    hc = c if dr else rgb('#6ffbe6'); ma = Image.new('L', im.size, 0); g = ImageDraw.Draw(ma)
+    for X_, Y_, q, t in L:
+        while d.textlength(q, FO(t)) > w * K * (.8 if not dr else .9): t -= 1
+        g.text((X_, Y_), q, font=FO(t), fill=255, anchor='mm')
+    e_ = .07 / e['l'] * w * K; g.rounded_rectangle([e_ * .62, e_ * .62, w * K - e_ * .62, h * K - e_ * .62], e_ * 1.3, outline=255, width=int(e_ * .62))
+    fl = lambda r: np.asarray(ma.filter(ImageFilter.GaussianBlur(r)), float)[..., None] / 255; m_ = np.asarray(ma, float)[..., None] / 255; T_ = L[0][3]
+    coeur = np.clip((fl(T_ * .035) - .55) / .4, 0, 1) * m_; halo = np.clip(fl(T_ * .07) * .75 + fl(T_ * .22) * .9, 0, 1); a = np.asarray(im, float)[..., :3]; a = a + (np.array(hc) - a) * halo * .8; bord = np.array(c if dr else (190, 255, 244)); a = a + (bord + (255 - bord) * (.12 + .76 * coeur) - a) * m_
+    im = Image.fromarray(np.dstack([a, np.maximum(m_, .1 + .42 * halo)[..., 0] * 255]).clip(0, 255).astype(np.uint8), 'RGBA'); pose('ens_' + (e['texte'].split()[0] if dr else 'LUNO'), im, x, y, w, h, .05, True)
 # ---------------------------------------------------------------- affiches dechirees et collees les unes sur les autres
 def affiche(n, x, y, w, h, fond, fab, dech):
     im, d = neuf(w, h, fond); fab(d, w * K, h * K); a = np.asarray(im, float).copy(); hh, ww = a.shape[:2]; n1, n2 = bru(ww, hh, 9, 7), bru(ww, hh, 46, 34); v, u = np.mgrid[0:hh, 0:ww]; v, u = v / hh, u / ww
@@ -77,5 +82,29 @@ im, d = neuf(128, 80, (205, 201, 188)); [d.rectangle([24, 20 + i * 18, 360, 27 +
 im, d = neuf(150, 60, (240, 236, 220)); d.rounded_rectangle([10, 10, 440, 170], 20, outline=(228, 50, 70, 255), width=10); texte(d, (225, 92), 'OUVERT', 76, (228, 50, 70), 390); pose('ouvert', im, 804, 580, 150, 60)
 im, d = neuf(100, 100, (255, 210, 40)); d.polygon([(150, 30), (276, 250), (24, 250)], fill=(20, 20, 22, 255)); d.polygon([(150, 74), (236, 230), (64, 230)], fill=(255, 210, 40, 255)); d.polygon([(158, 96), (118, 168), (146, 168), (134, 218), (184, 146), (154, 146)], fill=(20, 20, 22, 255)); pose('danger', im, 804, 644, 100, 100)
 im, d = neuf(150, 40, (22, 60, 140)); texte(d, (225, 60), 'RUE DES NÉONS', 60, (255, 255, 255), 410); pose('rue', im, 804, 748, 150, 40)
+# ---------------------------------------------------------------- avenue des tours : grand ecran, bandeau de la banque, guichet, numero, vitres felees
+def pose_lum(n, im, x, y, w, h, al): b_ = np.dstack([np.asarray(im.convert('RGB'), float), np.full((im.size[1], im.size[0]), 1.) * al * 255]).clip(0, 255).astype(np.uint8); pose(n, Image.fromarray(b_, 'RGBA'), x, y, w, h, .02, True)
+es = [e for e in P['enseignes'] if e['immeuble'] == 'A1']; ec, bd = next(e for e in es if e['type'] == 'ecran'), next(e for e in es if e['type'] != 'ecran')
+im, d = neuf(264, 320, rgb(ec['fond'])); w, h = im.size; g = np.asarray(im, float).copy(); g[..., :3] *= np.linspace(1.12, .9, h)[:, None, None]; im = Image.fromarray(g.clip(0, 255).astype(np.uint8), 'RGBA'); d = ImageDraw.Draw(im)
+for r_, co in ((.3, '#ffe27a'), (.24, '#ff7a4a')): m = min(w, h); d.ellipse([w / 2 - m * r_, h / 2 - m * r_, w / 2 + m * r_, h / 2 + m * r_], fill=(*rgb(co), 255))
+for i in range(6): d.polygon([(0, h)] + [(x / 40 * w, h * (.62 + i * .07) + math.sin(x * .45 + i * 2) * h * .025) for x in range(41)] + [(w, h)], fill=(*rgb(('#0f4f86', '#1a78a8', '#2fa8b8')[i % 3]), 255))
+pose_lum('ecran_soleil', im, 0, 700, 264, 320, .36)
+im, d = neuf(620, 83, rgb(bd['fond'])); w, h = im.size; ma = Image.new('L', im.size, 0); g = ImageDraw.Draw(ma); t = h * .66
+while g.textlength(bd['texte'], FO(t)) > w * .74: t -= 1
+g.text((w * .55, h * .5), bd['texte'], font=FO(t), fill=255, anchor='mm'); cx = w * .55 - g.textlength(bd['texte'], FO(t)) / 2 - h * .5
+for a_ in range(3): k_ = h * (.1 + .13 * a_); [g.line([(cx + math.cos(q) * k_ * .4, h / 2 + math.sin(q) * k_ * .4), (cx + math.cos(q) * k_, h / 2 + math.sin(q) * k_)], fill=255, width=9) for q in np.arange(a_ * .5, 6.28, 2.094)]
+m_ = np.asarray(ma, float)[..., None] / 255; ha = np.asarray(ma.filter(ImageFilter.GaussianBlur(h * .09)), float)[..., None] / 255; a = np.asarray(im, float)[..., :3]; a = a + (np.array(rgb(bd['couleur'])) - a) * np.maximum(m_, ha * .4); pose_lum('orion', Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGB'), 328, 800, 620, 83, np.maximum(m_[..., 0] * .72, .22 + .2 * ha[..., 0]))
+im, d = neuf(120, 90, (24, 92, 104)); d.rectangle([20, 20, 340, 64], fill=(255, 242, 220, 255)); texte(d, (180, 43), 'BANQUE ORION', 34, (31, 95, 104), 300); [d.rounded_rectangle([24 + (i % 2) * 164, 92 + i // 2 * 56, 172 + (i % 2) * 164, 136 + i // 2 * 56], 8, fill=(255, 178, 60, 255) if i == 0 else (60, 160, 168, 255)) for i in range(4)]; texte(d, (98, 114), 'RETRAIT', 26, (40, 30, 20), 130); texte(d, (262, 114), 'SOLDE', 26, (255, 255, 255), 130); texte(d, (180, 236), 'insérez votre carte', 26, (255, 255, 255), 300); pose_lum('guichet', im, 328, 890, 120, 90, .4)
+im, d = neuf(80, 52, (232, 182, 74)); d.rectangle([8, 8, 232, 148], outline=(60, 44, 16, 255), width=5); texte(d, (120, 80), '13', 110, (50, 38, 18)); pose('numero', im, 456, 890, 80, 52, .06)
+for i_ in range(2):   # fissures : point de choc, rayons brises, cercles incomplets
+    im = Image.new('RGBA', (128 * K, 130 * K), (236, 246, 246, 0)); d = ImageDraw.Draw(im); q = np.random.default_rng(40 + i_); X_, Y_ = 128 * K * (.38 + .3 * i_), 130 * K * (.62 - .3 * i_); ra = []
+    for a_ in np.sort(q.uniform(0, 6.28, 13)):
+        p_ = [(X_, Y_)]; an_ = a_; lo_ = q.uniform(60, 260)
+        while math.dist(p_[-1], (X_, Y_)) < lo_: an_ = a_ + q.normal(0, .22); p_.append((p_[-1][0] + math.cos(an_) * 26, p_[-1][1] + math.sin(an_) * 26))
+        ra.append(p_); [d.line(p_[j:j + 2], fill=(236, 246, 246, 255), width=max(3, 7 - j)) for j in range(len(p_) - 1)]
+    for k_ in (1, 2, 4):
+        for a_, b_ in zip(ra, ra[1:] + ra[:1]):
+            if q.random() < .7 and len(a_) > k_ and len(b_) > k_: d.line([a_[k_], b_[k_]], fill=(236, 246, 246, 255), width=4)
+    d.ellipse([X_ - 9, Y_ - 9, X_ + 9, Y_ + 9], fill=(250, 252, 252, 255)); pose(f'fele{i_}', im, 540 + 136 * i_, 890, 128, 130, .02)
 at[960:1024, 960:1024] = 255; zones['plein'] = [970 / W, 1014 / W, 1014 / W, 970 / W]
 im = Image.fromarray(at.astype(np.uint8), 'RGBA'); im.save(f'{O}/affiches_c.png'); json.dump(zones, open(f'{O}/affiches.json', 'w')); im.convert('RGB').save(f'{O}/../f.png')

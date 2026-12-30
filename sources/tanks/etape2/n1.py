@@ -24,7 +24,7 @@ def construit(f, b, Z, enseignes):
         for k, (xa, xb, zz) in enumerate(((x0 + .05, x + .03, z + .0), (x - .03, x1 - .05, z + .028))):   # deux vantaux qui se croisent
             if (k == 1) == (s > 0): xa, xb = xa - (ouv if k else -ouv), xb - (ouv if k else -ouv)
             for a, e in (((xa + .02, ya + .05, zz), (xa + .02, y1 - .05, zz)), ((xb - .02, y1 - .05, zz), (xb - .02, ya + .05, zz))): f.poutre('tole', G, a, e, .042, 0, .03, al, .005, dens=6)
-            for yy in (ya + .075, y1 - .07): f.poutre('tole', G, (xa, yy, zz), (xb, yy, zz), .045, 0, .028, al, .005, dens=6, seul=(0,))
+            for yy in (ya + .075, y1 - .07): f.poutre('tole', G, (xa, yy, zz), (xb, yy, zz), .045, 0, .028, al, .005, dens=6, seul=(0, 1))
             f.nappe('verre', G, [[[xa + .03, ya + .08, zz + .012], [xb - .03, ya + .08, zz + .012]], [[xa + .03, y1 - .08, zz + .012], [xb - .03, y1 - .08, zz + .012]]], [[[(r() - .5) * .03, (r() - .5) * .03, 1] for _ in range(2)] for _ in range(2)], [[[xa, ya], [xb, ya]], [[xa, y1], [xb, y1]]], '#ffffff', 6)
         # appui en tole, un peu en pente, taches dessous
         f.nappe('tole', G, [[[x0 - .06, ya + .012, -.09], [x1 + .06, ya + .012, -.09]], [[x0 - .06, ya - .012, .07], [x1 + .06, ya - .012, .07]], [[x0 - .06, ya - .05, .075], [x1 + .06, ya - .05, .075]]], [[[0, 1, .15]] * 2, [[0, .8, .6]] * 2, [[0, -.1, 1]] * 2], [[[x0, 0], [x1, 0]], [[x0, .17], [x1, .17]], [[x0, .21], [x1, .21]]], al, 6)
@@ -80,13 +80,13 @@ def construit(f, b, Z, enseignes):
             x += la + .012; reste -= 1
     for i in (0, 3):
         G = G4[i]; l = d if i else w; ge = BAIES[i]; nb = len(ge); B = (l - .6) / nb; xs = [-l / 2 + .3 + (j + .5) * B for j in range(nb)]; lb = B - .14; bas = lambda q: .0 if q in ('porte', 'service') else .45
-        f.plan('carreaux', G, -l / 2, 0, l / 2, y0, 0, carr, [(x - lb / 2, bas(q), x + lb / 2, yh) for x, q in zip(xs, ge)], duv=(i * 1.3, .05)); f.coulure(G, -l / 2, l / 2, yh + .4, .8, .5)
+        f.plan('carreaux', G, -l / 2, 0, l / 2, y0, 0, carr * 1. if i else (lambda q: carr * (1.7 + 1.5 * (q[:, 1:2] < yh + .01))), [(x - lb / 2, bas(q), x + lb / 2, yh) for x, q in zip(xs, ge)], duv=(i * 1.3, .05)); f.coulure(G, -l / 2, l / 2, yh + .4, .8, .5)
         # plinthe de carreaux sombres, coupee par les portes
         u = -l / 2 - .02
         for x, q in list(zip(xs, ge)) + [(l / 2 + .02 + lb / 2, 'porte')]:
             if q in ('porte', 'service'): f.poutre('carreaux', G, (u, .17, 0), (x - lb / 2, .17, 0), .34, -.02, .03, pl, .012, bouts=(True, True), dens=12); u = x + lb / 2
         for x, q in zip(xs, ge):
-            x0, x1, ba = x - lb / 2, x + lb / 2, bas(q); f.creux('carreaux', G, x0, ba, x1, yh, 0, .16, carr * .9)
+            x0, x1, ba = x - lb / 2, x + lb / 2, bas(q); f.creux('carreaux', G, x0, ba, x1, yh, 0, .16, carr * (.9 if i else 2.9))
             if q in ('tole', 'demi'):   # rideau de fer : lames bombees, rail, barre du bas
                 yb = ba + .03 if q == 'tole' else 1.75; m = max(6, round((yh - yb) / .105)); P, N, U = [], [], []; te = cad * q_.uniform(.62, .8)
                 for a in range(m):
@@ -105,20 +105,20 @@ def construit(f, b, Z, enseignes):
             for xa, xb in V: f.nappe('verre', G, [[[xa, max(ba, .1) + .02, z + .03], [xb, max(ba, .1) + .02, z + .03]], [[xa, yh - .07, z + .03], [xb, yh - .07, z + .03]]], np.full((2, 2, 3), (0, 0, 1.)), [[[0, 0], [1.3, 0]], [[0, 2.5], [1.3, 2.5]]], '#ffffff', 5)
             if q == 'porte': continue
             # presentoir derriere la vitre
-            for y_, za, prof in ((.5, -.42, .4), (.93, -.46, .3), (1.34, -.5, .26)): f.boite('plastique', G, (x, y_ - .02, za), (lb - .02, .03, prof), '#dfe4e2', .006, 'yYZ', 8, seul=(0, 1)); rangee(G, x0 + .05, x1 - .05, y_, za + .06, 1.05)
-            f.boite('plastique', G, (x, .24, -.42), (lb, .46, .4), '#c8ccd0', .01, 'Z', 5)
+            for y_, za, prof in ((.5, -.42, .4), (.93, -.46, .3), (1.34, -.5, .26)): f.boite('plastique', G, (x, y_ - .02, za), (lb - .02, .038, prof), '#f8d4e6', .006, 'yYZ', 8, seul=(0, 1)); rangee(G, x0 + .05, x1 - .05, y_, za + .06, 1.05)
+            f.boite('plastique', G, (x, .24, -.42), (lb, .46, .4), '#e2bcd0', .01, 'Z', 5)
             if x == xs[3 if i == 0 else 0]: face('affiche', G, x0 + .12, 1.62, x0 + .56, 2.24, z + .042, Z['affiche1'], '#ffffff', 12, (0, 1))
     # interieur : une seule piece, vue des deux rues ; carrelage clair, rayons, allee, plafonniers
     G = G4[0]; sx, zf, zb, ph = w / 2 - .35, -.3, -d + .35, 3.05
-    quad('carreaux', G, [[-sx, .03, zf + .28], [sx, .03, zf + .28], [-sx, .03, zb], [sx, .03, zb]], (0, 1, 0), None, lin('#cfd2cc') * .8, 8); quad('enduit', G, [[-sx, ph, zf], [sx, ph, zf], [-sx, ph, zb], [sx, ph, zb]], (0, -1, 0), None, '#e8eceb', 8)
+    quad('carreaux', G, [[-sx, .03, zf + .28], [sx, .03, zf + .28], [-sx, .03, zb], [sx, .03, zb]], (0, 1, 0), None, lin('#ecc2d6') * .8, 8); quad('enduit', G, [[-sx, ph, zf], [sx, ph, zf], [-sx, ph, zb], [sx, ph, zb]], (0, -1, 0), None, '#f6c4de', 8)
     m = 4; za = [(-sx + 2 * sx * k / m, -sx + 2 * sx * (k + 1) / m) for k in range(m)]
     for xa, xb in za: face('article', G, xa, .12, xb, 2.35, zb + .3, Z['rayon'], '#ffffff', 5)
-    face('plastique', G, -sx, 2.35, sx, ph, zb + .28, None, cad * .7, 4); quad('article', X(G, T(sx - .02, 0, 0), RY(-math.pi / 2)), [[zb, .12, 0], [zf, .12, 0], [zb, 2.35, 0], [zf, 2.35, 0]], (0, 0, 1), Z['rayon'], '#ffffff', 4); face('enduit', X(G, T(-sx + .04, 0, 0), RY(math.pi / 2)), .4, 2.5, -zb - .2, ph, 0, None, '#d8dcdc', 3)
+    face('plastique', G, -sx, 2.35, sx, ph, zb + .28, None, cad * .7, 4); quad('article', X(G, T(sx - .02, 0, 0), RY(-math.pi / 2)), [[zb, .12, 0], [zf, .12, 0], [zb, 2.35, 0], [zf, 2.35, 0]], (0, 0, 1), Z['rayon'], '#ffffff', 4); face('enduit', X(G, T(-sx + .04, 0, 0), RY(math.pi / 2)), .4, 2.5, -zb - .2, ph, 0, None, '#eac4d6', 3)
     for xa, xb in ((-3.4, -1.7), (.2, 3.6)):   # gondole au milieu
-        f.boite('plastique', G, ((xa + xb) / 2, .72, -1.95), (xb - xa, 1.4, .12), '#d4d8da', .01, 'xXYZ', 5, seul=(0, 1))
-        for y_ in (.22, .62, 1.02): f.boite('plastique', G, ((xa + xb) / 2, y_ - .02, -1.76), (xb - xa, .03, .3), '#eef0ee', .005, 'YZ', 5, seul=(0, 1)); rangee(G, xa + .04, xb - .04, y_, -1.74, 1.25, .88)
+        f.boite('plastique', G, ((xa + xb) / 2, .72, -1.95), (xb - xa, 1.4, .12), '#eac6d8', .01, 'xXYZ', 5, seul=(0, 1))
+        for y_ in (.22, .62, 1.02): f.boite('plastique', G, ((xa + xb) / 2, y_ - .02, -1.76), (xb - xa, .038, .3), '#fbdcea', .005, 'YZ', 5, seul=(0, 1)); rangee(G, xa + .04, xb - .04, y_, -1.74, 1.25, .88)
     for x in (-3.7, -1.3, 1.2, 3.7):
-        quad('lampe', G, [[x - .6, ph - .065, -1.15], [x + .6, ph - .065, -1.15], [x - .6, ph - .065, -1.02], [x + .6, ph - .065, -1.02]], (0, -1, 0), [Z['blanc'][0] + .01, Z['blanc'][1] - .01, Z['blanc'][2] - .01, Z['blanc'][3] + .01], lin('#fff2dc') * 1., 4, (0, 1))
+        quad('lampe', G, [[x - .6, ph - .065, -1.15], [x + .6, ph - .065, -1.15], [x - .6, ph - .065, -1.02], [x + .6, ph - .065, -1.02]], (0, -1, 0), [Z['blanc'][0] + .01, Z['blanc'][1] - .01, Z['blanc'][2] - .01, Z['blanc'][3] + .01], lin('#ffb4da') * 1., 4, (0, 1))
         f.boite('plastique', G, (x, ph - .02, -1.085), (1.26, .06, .2), '#eef0f0', .008, 'xXZ', 4, seul=(0,))
     # ------------------------------------------------------------ store raye rose et creme, sur toute la longueur des deux faces
     for i in (0, 3):
@@ -136,19 +136,19 @@ def construit(f, b, Z, enseignes):
     for e in enseignes:
         u, y, l, hh = e['u'], e['y'], e['l'], e['h']; co, fo = lin(e['couleur']), lin(e['fond'])
         if e['type'] != 'drapeau':
-            Q = X(G4[0], T(u, y, .06)); f.boite('tole', Q, (0, 0, .06), (l + .14, hh + .14, .2), fo * .75, .02, 'xXyY', 10); f.poutre('tole', Q, (-l / 2 - .07, hh / 2 + .035, .06), (l / 2 + .07, hh / 2 + .035, .06), .07, 0, .125, cad * .8, .012, dens=8); f.poutre('tole', Q, (-l / 2 - .07, -hh / 2 - .035, .06), (l / 2 + .07, -hh / 2 - .035, .06), .07, 0, .125, cad * .8, .012, dens=8)
-            for s in (-1, 1): f.poutre('tole', Q, (s * (l / 2 + .035), -hh / 2 - .07, .06), (s * (l / 2 + .035), hh / 2 + .07, .06), .07, 0, .125, cad * .8, .012, dens=8)
+            Q = X(G4[0], T(u, y, .06)); f.boite('laque', Q, (0, 0, .06), (l + .14, hh + .14, .2), fo * .75, .02, 'xXyY', 10); f.poutre('laque', Q, (-l / 2 - .07, hh / 2 + .035, .06), (l / 2 + .07, hh / 2 + .035, .06), .07, 0, .125, cad * .8, .012, dens=8); f.poutre('laque', Q, (-l / 2 - .07, -hh / 2 - .035, .06), (l / 2 + .07, -hh / 2 - .035, .06), .07, 0, .125, cad * .8, .012, dens=8)
+            for s in (-1, 1): f.poutre('laque', Q, (s * (l / 2 + .035), -hh / 2 - .07, .06), (s * (l / 2 + .035), hh / 2 + .07, .06), .07, 0, .125, cad * .8, .012, dens=8)
             for k in range(5): z_ = Z['ens_LUNO']; xa, xb = -l / 2 + l * k / 5, -l / 2 + l * (k + 1) / 5; face('caisson', Q, xa, -hh / 2, xb, hh / 2, .165, [z_[0] + (z_[2] - z_[0]) * k / 5, z_[1], z_[0] + (z_[2] - z_[0]) * (k + 1) / 5, z_[3]], '#ffffff', 10)
-            cadre(Q, l, hh, .2, lin('#7ffff0')); tube_lettre(f, Q, Z['lettres_LUNO'], l, hh, .195, np.array([1., .86, .62]), .0135)
+            cadre(Q, l, hh, .176, lin('#7ffff0')); tube_lettre(f, Q, Z['lettres_LUNO'], l, hh, .172, np.array([1., .86, .62]), .0135)
             for s in (-1, 1): cable(X(G4[0], T(0, 0, 0)), pend((u + s * (l / 2 - .3), y + hh / 2 + .05, .12), (u + s * (l / 2 - .3) + .5, y + hh / 2 + .42, .03), .1))
             f.boite('plastique', G4[0], (u - l / 2 + .95, y + hh / 2 + .2, .05), (.3, .16, .1), '#4c4a58', .012, 'xXyYZ', 8, seul=(0, 1)); f.coulure(G4[0], u - l / 2, u + l / 2, y - hh / 2 - .08, .6, .9); continue
         zc = .35 + l / 2; Q = X(G4[0], T(u, y, zc)); ep = .28; z_ = Z['ens_' + e['texte']]
-        f.boite('tole', Q, (0, 0, 0), (ep, hh + .1, l + .1), co * .72, .02, 'yYZz', 10)
+        f.boite('laque', Q, (0, 0, 0), (ep, hh + .1, l + .1), co * .72, .02, 'yYZz', 10)
         for s in (-1, 1):
             S_ = X(Q, RY(s * math.pi / 2), T(0, 0, ep / 2)); m = 3 if hh > 3 else 2
             for k in range(m): ya, yb = -hh / 2 + hh * k / m, -hh / 2 + hh * (k + 1) / m; face('caisson', S_, -l / 2, ya, l / 2, yb, 0, [z_[0], z_[1] + (z_[3] - z_[1]) * k / m, z_[2], z_[1] + (z_[3] - z_[1]) * (k + 1) / m], '#ffffff', 10)
-            for a_, b_ in (((-l / 2 - .02, -hh / 2, 0), (-l / 2 - .02, hh / 2, 0)), ((l / 2 + .02, hh / 2, 0), (l / 2 + .02, -hh / 2, 0)), ((-l / 2 - .05, hh / 2 + .02, 0), (l / 2 + .05, hh / 2 + .02, 0)), ((-l / 2 - .05, -hh / 2 - .02, 0), (l / 2 + .05, -hh / 2 - .02, 0))): f.poutre('tole', S_, a_, b_, .06, -.04, .035, co * .85, .008, dens=6)
-            cadre(S_, l, hh, .035, co, .024); tube_lettre(f, S_, Z['lettres_' + e['texte']], l, hh, .035, co, .015)
+            for a_, b_ in (((-l / 2 - .02, -hh / 2, 0), (-l / 2 - .02, hh / 2, 0)), ((l / 2 + .02, hh / 2, 0), (l / 2 + .02, -hh / 2, 0)), ((-l / 2 - .05, hh / 2 + .02, 0), (l / 2 + .05, hh / 2 + .02, 0)), ((-l / 2 - .05, -hh / 2 - .02, 0), (l / 2 + .05, -hh / 2 - .02, 0))): f.poutre('laque', S_, a_, b_, .06, -.04, .035, co * .85, .008, dens=6)
+            cadre(S_, l, hh, .014, co, .024); tube_lettre(f, S_, Z['lettres_' + e['texte']], l, hh, .008, co, .015)
         for yy in (hh / 2 - .3, -hh / 2 + .3):   # equerres d'acier et tirants
             f.poutre('fer', Q, (0, yy, -zc), (0, yy, -l / 2 - .02), .07, -.035, .035, GRIS, .006, haut=(1, 0, 0), dens=6); f.boite('fer', G4[0], (u, y + yy, .012), (.2, .26, .024), GRIS, .005, 'xXyYZ', 8, seul=(0, 1)); [f.tour_('zinc', X(G4[0], T(u + s * .07, y + yy + t * .09, .024), RX(math.pi / 2)), [(.014, 0), (0, .012)], ZINC, 5, 5, seul=(0,)) for s in (-1, 1) for t in (-1, 1)]
         f.tube('zinc', G4[0], [(u, y + hh / 2 + .65, .01), (u, y + hh / 2 + .03, zc + l * .3)], .009, ZINC, 4, 3, seul=(0, 1)); cable(G4[0], pend((u + .12, y + hh / 2 - .5, .03), (u, y + hh / 2 - .25, .36), .18), .009); f.coulure(G4[0], u - .12, u + .12, y + hh / 2 - .45, .9, 1.2); f.coulure(G4[0], u - .12, u + .12, y - hh / 2 + .15, .9, 1.2)
@@ -160,7 +160,7 @@ def construit(f, b, Z, enseignes):
     descente(G4[0], -.84, 4.6, H + .1, cad * .7, .045); descente(G4[0], 1.28, 4.6, H + .1, cad * .6, .05); descente(G4[0], w / 2 - .12, .05, H + .1, cad * .66, .055); descente(G4[3], d / 2 - .14, .05, H + .1, cad * .6, .05)
     for s, x in ((0, -3.2), (0, .92), (3, .0)):   # colonnes de fils attaches au mur
         G = G4[s]
-        for k in range(3): cable(G, [(x + k * .022 + .012 * math.sin(y * 3 + k * 2), y, .014 + .006 * (k % 2)) for y in np.linspace(4.7, H + .3, 9)], .0075, (NOIR, '#3a3644', '#cfc8b8')[k], (0, 1) if k == 0 else (0,))
+        for k in range(3): cable(G, [(x + k * .022 + .012 * math.sin(y * 3 + k * 2), y, .014 + .006 * (k % 2)) for y in np.linspace(4.7, H + .3, 9)], .0092, (NOIR, '#3a3644', '#cfc8b8')[k], (0, 1) if k < 2 else (0,))
         for y in (5.2, 8.0, 10.8): f.boite('zinc', G, (x + .022, y, .015), (.1, .02, .03), ZINC, .003, 'xXyYZ', 5, seul=(0,))
         f.boite('plastique', G, (x + .02, 6.42 if s == 0 else 6.3, .06), (.26, .34, .12), '#b9b6ae', .015, 'xXyYZ', 8, seul=(0, 1)); face('article', G, x - .05, 6.36, x + .09, 6.5, .122, Z['danger'], '#ffffff', 6, (0, 1))
     G = G4[3]; f.boite('tole', G, (1.92, 1.55, .07), (.24, .5, .14), '#8f939a', .015, 'xXyYZ', 8, seul=(0, 1)); cable(G, [(1.92, 1.8, .08), (1.92, 2.3, .03), (1.92, 3.4, .03)], .014, GRIS, (0, 1))
@@ -170,7 +170,7 @@ def construit(f, b, Z, enseignes):
     quad('beton', F, [[-w / 2, H + .06, d / 2], [w / 2, H + .06, d / 2], [-w / 2, H + .06, -d / 2], [w / 2, H + .06, -d / 2]], (0, 1, 0), None, sombre * 2.2, 5)
     for i in range(4):
         G = G4[i]; l = d if i % 2 else w; f.plan('beton', G, -l / 2, H, l / 2, H + .8, 0, mur * .97, duv=(i * 2.1, .4), dens=16 if i in (0, 3) else 2); f.plan('beton', X(G, T(0, 0, -.2), RY(math.pi)), -l / 2 + .2, H + .06, l / 2 - .2, H + .8, 0, mur * .85, dens=4)
-        f.poutre('zinc', G, (-l / 2 - .03, H + .8, -.1), (l / 2 + .03, H + .8, -.1), .28, -.02, .035, ZINC, .01, 0, 3, haut=(0, 1, 0), bouts=(True, True), dens=6); f.coulure(G, -l / 2, l / 2, H + .77, .55, 1.)
+        f.poutre('zinc', G, (-l / 2 - .03, H + .8, -.1), (l / 2 + .03, H + .8, -.1), .28, -.02, .035, ZINC, .003, 0, 3, haut=(0, 1, 0), bouts=(True, True), dens=6); f.coulure(G, -l / 2, l / 2, H + .77, .55, 1.)
     for x, z, an in ((-.6, -.7, .1), (1.3, .5, -.05), (2.6, -.8, 1.62), (4.2, .3, .0)):
         Q = X(F, T(x, H + .06, z), RY(an)); co = var('#c9c2b4', .1); f.boite('tole', Q, (0, .52, 0), (1.1, .8, .8), co, .025, 'xXYZz', 7); f.pose('grille', X(Q, T(0, .925, 0), RX(-math.pi / 2), ECH(.62, .62, 1)), '#ffffff'); face('article', Q, -.42, .3, .42, .76, .402, Z['fentes'], co * 1.1, 5, (0, 1))
         for s in (-1, 1): f.boite('fer', Q, (s * .42, .06, 0), (.08, .12, .8), GRIS, .006, 'xXZ', 4, seul=(0,))
@@ -189,7 +189,7 @@ def construit(f, b, Z, enseignes):
         for a in (.6, 2.7, 4.8): f.tube('zinc', Q, [(math.sin(a) * .26, 3.6, math.cos(a) * .26), (math.sin(a) * 1.45, .1, math.cos(a) * 1.35)], .008, ZINC, 4, 2, seul=(0, 1))
         A = X(Q, T(0, 5, 0), RY(.5)); ac = lin('#4c5a6a'); f.tour_('tole', X(Q, T(0, 4.4, 0)), [(.3, 0), (.3, .06), (.17, .08), (.17, .26)], ac, 12, 8, seul=None); f.boite('tole', A, (0, 0, 0), (.5, .7, .5), ac, .03, 'xXyYZz', 10); f.boite('fer', A, (0, .02, .27), (.3, .4, .05), GRIS, .01, 'xXyYZ', 8, seul=(0, 1))
         for i in range(-4, 5):   # antenne courbe : neuf panneaux, chacun un peu bombe, nervures derriere
-            Ai = X(A, T(i * .42, .2, .5 - abs(i) * .05 + i * i * .02), RY(-i * .08)); f.boite('tole', Ai, (0, 0, 0), (.405, 1.3, .07), lin('#f4efe2') if i % 2 else lin('#ff8a2e'), .02, 'xXyYZz', 10); f.boite('fer', Ai, (0, 0, -.05), (.05, 1.2, .05), GRIS, .006, 'xXz', 4, seul=(0,))
+            Ai = X(A, T(i * .42, .2, .5 - abs(i) * .05 + i * i * .02), RY(-i * .08)); f.boite('tole', Ai, (0, 0, 0), (.405, 1.3, .07), lin('#f4efe2') if i % 2 else lin('#ff8a2e'), .006, 'xXyYZz', 10, seul=(0, 1, 2)); f.boite('fer', Ai, (0, 0, -.05), (.05, 1.2, .05), GRIS, .006, 'xz', 4, seul=(0, 1))
             for yy in (-.55, .55): f.tour_('zinc', X(Ai, T(-.15, yy, .035), RX(math.pi / 2)), [(.014, 0), (0, .01)], ZINC, 5, 4, seul=(0,))
         for yy in (-.25, .6): f.tube('fer', A, [(i * .42, yy, .42 - abs(i) * .05 + i * i * .02) for i in range(-4, 5)], .025, GRIS, 5, 3, seul=(0, 1))
         f.tube('fer', A, [(0, -.1, .25), (0, -.25, .9), (0, .1, 1.35)], .035, ac, 6, 5); f.tour_('tole', X(A, T(0, .12, 1.42), RX(-math.pi / 2)), [(.05, -.12), (.14, .1), (.13, .12)], ac, 8, 8, seul=None); f.tube('plastique', Q, pend((.1, 4.9, .2), (.9, .25, .5), -.1), .014, NOIR, 5, 3, seul=(0, 1))

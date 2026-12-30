@@ -1,7 +1,7 @@
 """Verifie les seuils de l'etape 2 (V1). python controle.py <dossier> <image finie de la place> <image maquette de la place>"""
 import sys, json, os, struct, colorsys, numpy as np; from PIL import Image; from scipy.ndimage import median_filter
 S, IA, IM = sys.argv[1:4]; D = np.load(f'{S}/scene.npz', allow_pickle=True); ok = lambda b: 'oui' if b else 'NON'; L = f'{S}/livre'
-for lot, mini in (('V1', 12), ('N1', 16), ('sol_sud', 12)):
+for lot, mini in (('V1', 12), ('N1', 16), ('A1', 8), ('sol_sud', 12)):
     P, x, y, k = (D[f'{lot}_{c}'] for c in 'Pxyk'); W, H = D[f'{lot}_t']; g = np.full((H, W, 3), np.nan); g[y, x] = P; b = np.full((H, W), -1); b[y, x] = k; e = np.linalg.norm(g[:, 1:] - g[:, :-1], axis=2)[b[:, 1:] == b[:, :-1]]; e = e[np.isfinite(e) & (e > 0)]; n = np.bincount(k); gr = np.isin(b, np.where(n > 1500)[0]); e2 = np.linalg.norm(g[:, 1:] - g[:, :-1], axis=2)[(b[:, 1:] == b[:, :-1]) & gr[:, 1:]]; print(lot, 'points par metre, grandes surfaces', round(1 / np.median(e2), 1), 'au moins', mini, ok(1 / np.median(e2) >= mini - .3))
     a = np.asarray(Image.open(f'{S}/lum_{lot}_a.png').convert('L'), float); m = median_filter(a, 3); s = np.abs(a - m)[gr]; print(lot, 'grain de la lumiere : ecart moyen', round(s.mean(), 2), 'sur 255 ; points qui sautent de plus de 25 :', round((s > 25).mean() * 100, 2), '%')
 po = lambda f: os.path.getsize(f'{L}/{f}') / 1e6; F = [f for f in os.listdir(L) if os.path.isfile(f'{L}/{f}')]; G = json.load(open(f'{S}/lots.json')); som = lambda *m: round(sum(po(f) for f in F if any(k in f for k in m)), 2)

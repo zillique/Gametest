@@ -1,6 +1,6 @@
 # Budget de la ville entière
 
-Calculé le 29/12/2026, complété le 30/12/2026 avec N1, avec `python budget.py` sur les 70 immeubles du plan : 4 920 vues, tous les 4 m sur les deux trajets, 24 directions. **Mesuré** : V1, N1 et le bout de rue de V1. **Estimé** : tout le reste, en supposant que chaque immeuble tient les mêmes limites que V1.
+Calculé le 29/12/2026, complété le 30/12/2026 avec N1 et A1, avec `python budget.py` sur les 70 immeubles du plan : 4 920 vues, tous les 4 m sur les deux trajets, 24 directions. **Mesuré** : V1, N1, A1 et le bout de rue de V1. Les totaux de la ville n'ont pas été refaits avec les chiffres de A1. **Estimé** : tout le reste, en supposant que chaque immeuble tient les mêmes limites que V1.
 
 ## Deux versions de la même ville
 
@@ -39,16 +39,29 @@ Volets, tuiles, faîtières, géraniums et pains sont des exemplaires communs : 
 
 | | Limite | N1 |
 |---|---|---|
-| Triangles de près / dès 33 m / dès 79 m | 30 000 / 6 000 / 1 500 | 24 004 / 5 720 / 1 244 |
+| Triangles de près / dès 33 m / dès 79 m | 30 000 / 6 000 / 1 500 | 23 202 / 5 984 / 1 262 |
 | Matières de rendu | 3 communes | les 3 mêmes que V1 |
 | Formes téléchargées | | 0,41 Mo |
 | Images ajoutées (tôle peinte, carrelage, planche des enseignes et affiches) | | 0,71 Mo en 512, 2,45 en 1024 |
-| Points de lumière | | 133 442, à 16 par mètre |
+| Points de lumière | | 133 334, à 16 par mètre |
 | Temps du calcul de lumière, 400 passages, 2 processeurs | | 9 min 37 s (577 s), 593 s avec le chargement |
 
-V1, N1 et leur bout de rue ensemble : 24,4 Mo sur le disque, 9,1 au premier affichage, 33,6 Mo de mémoire pour les photos et 6,3 pour la lumière.
-
 **Lumière des néons rangée à part.** Elle prend une troisième image par page. Presque rien à télécharger (0,2 Mo pour une page pleine, 0,0003 pour une page vide), mais 1 Mo de mémoire par page. Pour les 43 pages, ce serait 43 Mo de mémoire en trop : il faudra ne la garder que pour les pages de la rue des néons. **À faire.**
+
+## Ce que coûte A1
+
+| | Limite | A1 |
+|---|---|---|
+| Triangles de près / dès 33 m / dès 79 m | 30 000 / 6 000 / 1 500 | 21 661 / 5 960 / 1 480 |
+| Matières de rendu | 3 communes | les 3 mêmes que V1 |
+| Formes téléchargées | | 0,71 Mo |
+| Images ajoutées (acier brossé) | | 0,18 Mo en 512, 0,59 en 1024 |
+| Points de lumière | | 156 072, à 6 par mètre sur les grandes surfaces (8 visés, **pas tenu**) |
+| Temps du calcul de lumière, 400 passages, 2 processeurs | | 10 min 59 s |
+
+Les bureaux derrière les vitres (plafond, lampes, bureaux, stores) ne coûtent aucun triangle : un petit calcul par point de vitre, comme pour les fenêtres de V1. Une tour se juge à la distance de son pied, pas de son milieu, sinon elle passerait trop tôt en version simple.
+
+V1, N1, A1 et leur bout de rue ensemble : 27,0 Mo sur le disque, 11,0 au premier affichage, 36,4 Mo de mémoire pour les photos, 6,3 pour la lumière et 11,2 pour les reflets.
 
 ## Ville entière, comparée aux seuils
 
@@ -119,7 +132,8 @@ Rien n'est affiché avant d'être prêt : la version légère reste en place, pu
 ## À surveiller
 
 - Changement de niveau, caméra immobile, points modifiés de plus de 16 sur 255 : 0,19 % à 31 m et 0,11 % à 76 m. Le seuil est 0,1 % : **pas tenu à 31 m, manqué de peu à 76 m.** Ce sont des bords d'un point de large sur les tuiles, les poutres, les volets et les fenêtres, étalés par un fondu de 4 m. Une vidéo de 5 s à 45 km/h permet de juger.
-- Même mesure pour N1 : **0,68 % à 31 m, pas tenu** ; 0,10 % à 76 m, juste tenu. Ce sont surtout les cadres turquoise des fenêtres et les tubes, larges d'un point.
+- Même mesure pour N1 : **0,28 % à 31 m, pas tenu** (0,68 % avant) ; 0,11 % à 76 m, manqué de peu.
+- Même mesure pour A1 : **0,52 % à 31 m et 0,13 % à 76 m, pas tenu.** Ce sont surtout les plantes des terrasses et du hall, et les bords des nervures. Vue de haut (30 m), à 76 m : 1,2 %.
 - Image par seconde et chaleur : pas encore essayés sur un vrai téléphone.
 
 ## Calculer la lumière de la ville sur une carte graphique

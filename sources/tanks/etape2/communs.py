@@ -58,7 +58,7 @@ def tube_lettre(f, M, lettres, l, h, z, col, ra):
     for q, cx, dl, y0, y1, ex, ey in lettres:
         tr = LETTRES[q]; xs = [p[0] for t in tr[:3] for p in t]; a, b = min(xs), max(xs); x0 = (cx - .5) * l - (dl - ex / 2) * l; la = 2 * (dl - ex / 2) * l; yb = (y0 + ey / 2 - .5) * h; ha = (y1 - y0 - ey) * h
         for t in tr:
-            p = [(x0 + ((u - a) / (b - a) if b - a > .05 else .5) * la, yb + v * ha, z) for u, v in t]; f.tube('neon', M, p, ra, col, 5, 1, seul=(0, 1))
+            p = [(x0 + ((u - a) / (b - a) if b - a > .05 else .5) * la, yb + v * ha, z) for u, v in t]; f.tube('neon', M, p, ra, col, 5, 1, seul=(0,))
             for e in (p[0], p[-1]): f.tour_('plastique', X(M, T(e[0], e[1], z), RX(math.pi / 2)), [(ra * 1.1, -.03), (ra * 1.1, .003)], '#8a8480', 4, 1, seul=(0,))   # embout au bout de chaque tube
 def disque(f, Z_, M, R_, col, n=14, dens=8, seul=None):   # rond plat qui lit une zone carree de l'image
     a, b, c, d = Z_; t = np.linspace(0, 2 * math.pi, n + 1); P = np.array([[[k * R_ * math.cos(v), k * R_ * math.sin(v), 0] for v in t] for k in (.02, 1)]); U = np.stack([(a + c) / 2 + P[..., 0] / R_ * (c - a) / 2, (b + d) / 2 + P[..., 1] / R_ * (d - b) / 2], 2); f.nappe('article*', M, P, np.full(P.shape, (0, 0, 1.)), U, col, dens, lod=(None, (None, list(range(0, n, 2)) + [n], None), (None, [0, n // 3, 2 * n // 3, n], None)), seul=seul)

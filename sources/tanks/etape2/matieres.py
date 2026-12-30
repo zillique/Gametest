@@ -48,5 +48,8 @@ for n, (d, m, ech, nu, ct, rel) in M.items():
     if n == 'tole': t = np.dstack([t, 1 - ro_]); print('part rouillee', round(float((~pe).mean()), 3))
     Image.fromarray((t * 255 + .5).astype(np.uint8)).save(f'{O}/{n}_c.png'); Image.fromarray((np.dstack([nn[..., 0] * .5 + .5, nn[..., 1] * .5 + .5, r]).clip(0, 1) * 255 + .5).astype(np.uint8)).save(f'{O}/{n}_n.png')
     info[n] = dict(gain=round(g, 3), metres=ech, source=m, licence='CC0 ambientCG'); print(n, info[n], 'rugosite', round(float(r.mean()), 2))
+# acier brosse, calcule ici : stries fines dans la longueur, traces de doigts et de pluie seches. 50 cm de cote
+q = np.random.default_rng(21).random((TA, TA)); st = gaussian_filter(q, (90, .7), mode='wrap'); st = (st - st.mean()) / st.std(); s2 = gaussian_filter(q[::-1], (260, 2.4), mode='wrap'); s2 = (s2 - s2.mean()) / s2.std(); ta = bruit(5, 22) * .6 + bruit(17, 23) * .4 - .5; l_ = 1 + .035 * st + .03 * s2 + .10 * ta; g_ = 1.35; image('acier', np.dstack([np.clip(l_ / g_, 0, 1) ** (1 / 2.2)] * 3)); nx = np.clip(st * .035, -.2, .2)
+Image.fromarray((np.dstack([nx * .5 + .5, np.full_like(nx, .5), np.clip(.42 + .035 * s2 + .22 * ta, .2, .8)]).clip(0, 1) * 255 + .5).astype(np.uint8)).save(f'{O}/acier_n.png'); info['acier'] = dict(gain=g_, metres=.5, source='calcule ici', licence='aucune photo')
 ro = pas(.38, .68, bruit(14, 4) * .4 + bruit(55, 5) * .35 + bruit(170, 6) * .3) * .85; image('fer', np.dstack([(.7 + .6 * bruit(50, 7)) * (1 - ro) / 1.3, (.7 + 1.1 * bruit(120, 8)) * ro / 1.8, ro]) ** (1 / 2.2))   # 1 m de cote
 json.dump(info, open(f'{O}/matieres.json', 'w'), indent=1)
