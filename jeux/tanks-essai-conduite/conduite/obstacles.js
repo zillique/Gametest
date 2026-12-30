@@ -19,8 +19,9 @@ function lisForme(o) {
 const boiteDe = (s, q) => { const dx = q[0] - s.x, dz = q[1] - s.z, u = Math.abs(dx * s.ux + dz * s.uz) - s.a, v = Math.abs(dz * s.ux - dx * s.uz) - s.b; return Math.hypot(Math.max(u, 0), Math.max(v, 0)) + Math.min(Math.max(u, v), 0); };
 export const distanceA = (s, x, z) => s.type === 'disque' ? Math.hypot(x - s.x, z - s.z) - s.r : boiteDe(s, [x, z]);
 
-// saillies : contenu de saillies.json, balcons, auvents et feuillages : [x0, y0, z0, x1, y1, z1, feuillage]
-export function creeMonde(p, saillies) {
+// saillies : contenu de saillies.json, balcons, auvents et feuillages : [x0, y0, z0, x1, y1, z1, genre] ; genre 0 : dur, 1 : feuillage, 2 : relief au ras du sol, qui arrete la caisse et la camera
+// groupes : contenu de groupes.json, ce qui peut s'effacer devant la camera (fondu.js)
+export function creeMonde(p, saillies, groupes = null) {
   if (!saillies) throw new Error('il manque saillies.json');
   const R = t => (p.reperes || []).filter(r => r.type === t), ims = Object.fromEntries(tousLesImmeubles(p).map(b => [b.id, b])), pres = (l, o) => (l || []).find(v => Math.hypot(v.x - o.x, v.z - o.z) < .01);
   // hauteur de chaque objet, d'apres le dessin de la maquette
@@ -47,16 +48,20 @@ export function creeMonde(p, saillies) {
   for (const e of p.enseignes) if (e.type === 'fer' && !e.pose && ims[e.immeuble]) { const b = ims[e.immeuble], o = rad(b.orientation), c = Math.cos(o), s = Math.sin(o), w = b.profondeur / 2, P = (u, d) => [b.x + u * c + d * s, b.z - u * s + d * c], A = P(e.u - .2, w - .1), B = P(e.u + .2, w + e.l + .62); pend('enseigne en fer', A[0], e.y - e.h / 2 - .1, A[1], B[0], e.y + e.h / 2 + .85, B[1]); }   // enseignes en fer de la vieille ville
 
   // le canon et l'arriere de la tourelle sont arretes par ce qui pend assez bas, sauf les feuillages et le tissu leger
-  for (const [x0, y0, z0, x1, y1, z1, f] of saillies) pend(f ? 'feuillage' : 'saillie', x0, y0, z0, x1, y1, z1);
+  for (const [x0, y0, z0, x1, y1, z1, f] of saillies) if (f < 2) pend(f ? 'feuillage' : 'saillie', x0, y0, z0, x1, y1, z1);
   const basses = pendus.filter(o => o.y0 < 4.3 && !/feuillage|linge|fanions|cable/.test(o.nom)).map(o => { const a = (o.x1 - o.x0) / 2, b = (o.z1 - o.z0) / 2; return { nom: o.nom, x: (o.x0 + o.x1) / 2, z: (o.z0 + o.z1) / 2, type: 'boite', a, b, ux: 1, uz: 0, r: Math.hypot(a, b), h: o.y1, bas: o.y0 }; });
 
+  const pieds = saillies.filter(s => s[6] === 2).map(([x0, , z0, x1, y1, z1]) => ({ nom: 'relief de facade', x: (x0 + x1) / 2, z: (z0 + z1) / 2, type: 'boite', a: Math.max(.01, (x1 - x0) / 2), b: Math.max(.01, (z1 - z0) / 2), ux: 1, uz: 0, r: Math.hypot(x1 - x0, z1 - z0) / 2 + .01, h: y1, pied: 1 }));
+
   // recherche rapide : cases de 8 m
-  const C = 8, cases = new Map(), cle = (i, j) => i * 4096 + j; [...solides, ...basses].forEach((s, i) => { s.i = i; for (let x = Math.floor((s.x - s.r) / C); x <= Math.floor((s.x + s.r) / C); x++) for (let z = Math.floor((s.z - s.r) / C); z <= Math.floor((s.z + s.r) / C); z++) { const k = cle(x, z); if (!cases.has(k)) cases.set(k, []); cases.get(k).push(s); } });
+  const C = 8, cases = new Map(), cle = (i, j) => i * 4096 + j; [...solides, ...basses, ...pieds].forEach((s, i) => { s.i = i; for (let x = Math.floor((s.x - s.r) / C); x <= Math.floor((s.x + s.r) / C); x++) for (let z = Math.floor((s.z - s.r) / C); z <= Math.floor((s.z + s.r) / C); z++) { const k = cle(x, z); if (!cases.has(k)) cases.set(k, []); cases.get(k).push(s); } });
   const autour = (x, z, r) => { const v = new Set(); for (let i = Math.floor((x - r) / C); i <= Math.floor((x + r) / C); i++) for (let j = Math.floor((z - r) / C); j <= Math.floor((z + r) / C); j++) for (const s of cases.get(cle(i, j)) || []) if (Math.abs(s.x - x) < s.r + r && Math.abs(s.z - z) < s.r + r) v.add(s); return [...v]; };
 
   // ce qui pend, par cases de 4 m, pour les rayons ; un rayon ne regarde que les cases qu'il longe
   const Q = 4, casesP = new Map(); for (const s of pendus) { s.vu = 0; for (let x = Math.floor(s.x0 / Q); x <= Math.floor(s.x1 / Q); x++) for (let z = Math.floor(s.z0 / Q); z <= Math.floor(s.z1 / Q); z++) { const k = cle(x, z); if (!casesP.has(k)) casesP.set(k, []); casesP.get(k).push(s); } }
-  let tourP = 0; function pendusSur(x0, z0, x1, z1, m) { const l = [], n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 2)), vues = new Set(); tourP++; for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, z = z0 + (z1 - z0) * i / n; for (let a = Math.floor((x - 1.2 - m) / Q); a <= Math.floor((x + 1.2 + m) / Q); a++) for (let b = Math.floor((z - 1.2 - m) / Q); b <= Math.floor((z + 1.2 + m) / Q); b++) { const k = cle(a, b); if (vues.has(k)) continue; vues.add(k); for (const s of casesP.get(k) || []) if (s.vu !== tourP) { s.vu = tourP; l.push(s); } } } return l; }
+  // etages qui debordent (groupes.json, repere 2) : la camera s'y arrete comme devant un mur ; ni le tank, ni le canon, ni les rayons ne les voient
+  for (const [n, B, r] of groupes || []) if (r === 2) for (const [x0, y0, z0, x1, y1, z1] of B) { const s = { nom: 'etage de ' + n, x0, y0, z0, x1, y1, z1, vu: 0, camera: true }; for (let x = Math.floor(x0 / Q); x <= Math.floor(x1 / Q); x++) for (let z = Math.floor(z0 / Q); z <= Math.floor(z1 / Q); z++) { const k = cle(x, z); if (!casesP.has(k)) casesP.set(k, []); casesP.get(k).push(s); } }
+  let tourP = 0; function pendusSur(x0, z0, x1, z1, m) { const l = [], n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 2)), vues = new Set(); tourP++; for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, z = z0 + (z1 - z0) * i / n; for (let a = Math.floor((x - 1.2 - m) / Q); a <= Math.floor((x + 1.2 + m) / Q); a++) for (let b = Math.floor((z - 1.2 - m) / Q); b <= Math.floor((z + 1.2 + m) / Q); b++) { const k = cle(a, b); if (vues.has(k)) continue; vues.add(k); for (const s of casesP.get(k) || []) if (s.vu !== tourP) { s.vu = tourP; if (!s.camera) l.push(s); } } } return l; }
 
   // une seule fonction de hauteur : crateres, paves bombes, trottoirs, pieds de gravats
   const ht = relief(p), pav = paves(p), PENTE = .5;   // une roue de 0,40 m commence a monter 0,29 m avant une marche de 12 cm, et la chenille tendue encore un peu avant
@@ -91,8 +96,8 @@ export function creeMonde(p, saillies) {
         if (dy > 0) { if (h * iy < b) b = h * iy; } else if (h < 0 && h * iy > a) a = h * iy; }
       if (a > b || b < 0) continue; if (a < 0) a = 0; if (a < m) m = a; } return m; }; }
   // un point est-il a moins de m d'un solide ou d'une chose qui pend (m : 1,2 au plus)
-  const colle = ([x, y, z], m) => { for (const s of autour(x, z, m)) if (!s.bas && y < s.h + m && distanceA(s, x, z) < m) return true; for (let i = Math.floor((x - m) / Q); i <= Math.floor((x + m) / Q); i++) for (let j = Math.floor((z - m) / Q); j <= Math.floor((z + m) / Q); j++) for (const s of casesP.get(cle(i, j)) || []) if (x > s.x0 - m && x < s.x1 + m && y > s.y0 - m && y < s.y1 + m && z > s.z0 - m && z < s.z1 + m) return true; return false; };
+  const colle = ([x, y, z], m) => { for (const s of autour(x, z, m)) if (!s.bas && y < s.h + m && distanceA(s, x, z) < m) return true; for (let i = Math.floor((x - m) / Q); i <= Math.floor((x + m) / Q); i++) for (let j = Math.floor((z - m) / Q); j <= Math.floor((z + m) / Q); j++) for (const s of casesP.get(cle(i, j)) || []) if (!s.camera && x > s.x0 - m && x < s.x1 + m && y > s.y0 - m && y < s.y1 + m && z > s.z0 - m && z < s.z1 + m) return true; return false; };
   const fils = (x, z) => (casesP.get(cle(Math.floor(x / Q), Math.floor(z / Q))) || []).filter(s => /cable|fanions/.test(s.nom));
   const liste = () => { const n = {}; for (const s of solides) { const k = ims[s.nom] ? 'immeuble' : s.nom.replace(/^(gravats) .*/, '$1').replace(/^(taxi|berline|petite|camionnette) .*/, 'voiture $1'); (n[k] ||= []).push(s.h); } return Object.entries(n).map(([k, l]) => `${k} : ${l.length}, hauteur ${Math.min(...l).toFixed(1)}${Math.max(...l) - Math.min(...l) > .05 ? ' a ' + Math.max(...l).toFixed(1) : ''} m`); };
-  return { plan: p, solides, pendus, basses, autour, hauteur, rayon, pinceau, fils, colle, liste };
+  return { plan: p, groupes, solides, pendus, basses, pieds, autour, hauteur, rayon, pinceau, fils, colle, liste };
 }
