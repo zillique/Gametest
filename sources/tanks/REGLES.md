@@ -30,7 +30,7 @@
 | Appels de dessin / triangles à l'écran | 150 / 600 000 au plus, ombres et reflets compris |
 | Mémoire des images | 200 Mo au plus (somme calculée), images compressées pour la carte graphique, matières en 1024 par défaut |
 | Fichier le plus lourd / monde entier | 20 Mo / 300 Mo |
-| Décor qui surgit | caméra immobile, avant et après chaque changement de détail : moins de 0,1 % des pixels modifiés |
+| Décor qui surgit | caméra immobile, avant et après chaque changement de détail : moins de 0,1 % des pixels modifiés. Écart accepté par le commanditaire le 30/12/2026 sur images de V1 (1,11 %) et A1 (0,87 %) : « Q21 oui très bien, je ne vois pas la différenc ». Pour les autres immeubles (lecture du chef de projet) : ne pas dépasser 1,11 % au pire côté, et aucun saut visible à l'oeil |
 | Angle parasite une seconde après un virage | à 45 km/h, virage de 0,4 s puis relâcher : moins de 1 degré entre 1 et 2 s après |
 | Reflets sur le tank | même tank photographié dans deux rues : les couleurs reflétées changent nettement ; images en gros plan du canon, de la tourelle et des roues à chaque contrôle |
 | Ombres sur le tank | le canon et la tourelle portent une ombre visible sur la caisse ; l'ombre d'un immeuble traverse le tank peu à peu, jamais d'un coup |
@@ -57,6 +57,8 @@
 - Rails tordus à travers l'arrière du tank (29/12/2026) : objets oubliés dans la liste des obstacles, alors que « 0 contact » était annoncé. Contrôle : tout objet de plus de 20 cm de haut est dans la liste, puis regard sur une image par seconde du film.
 - Tank refusé de près au premier contrôle (29/12/2026) : boue en petits carrés, poulie et jantes à facettes, phares sans verre. Causes : image trop grossière à cet endroit, triangles dépensés ailleurs. Contrôle : gros plan à moins de 2 m de chaque zone, regardé à 100 % avant de livrer.
 - Première maison à 74 826 triangles et 20 matières sur 24 (29/12/2026) : le budget de la ville n'avait pas été ramené à un immeuble. Contrôle : un immeuble au plus 30 000 triangles de près, 6 000 dès 35 m, 1 500 dès 80 m, et matières communes listées pour toute la ville avant d'en faire un autre.
+- Canon retourné au virage de la rue des néons (30/12/2026) : la tourelle qui s'efface devant un obstacle pouvait partir du mauvais côté, sans limite d'écart, et y rester. Contrôle : regard devant, 220 trajets de 20 s, 0 canon à plus de 40 degrés de la vue pendant plus de 2 s, à deux graines, et retour en 3 s au plus après un arrêt.
+- Caméra qui bascule seule, mal de mer possible (30/12/2026) : elle montait et se penchait pour garder le tank petit, et seuls ses sauts étaient mesurés, pas son calme. Contrôle : regard balayé, bascule à plus de 30 degrés/s pendant 3 % du temps au plus, 45 degrés/s au plus, 10 changements de sens par minute au plus.
 
 ## Demande 14 (29/12/2026)
 « oui parfait. ne pas oublier, pour alleger que les précalcul seront fait et télécharger sur le guithub pour ne garder en calcu len corus de jeu que ce qui est mobile, comme nous l'avons vu »
