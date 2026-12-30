@@ -59,6 +59,12 @@
   "source": "Tiles020",
   "licence": "CC0 ambientCG"
  },
+ "boue": {
+  "gain": 2.614,
+  "metres": 2.4,
+  "source": "Ground022",
+  "licence": "CC0 ambientCG"
+ },
  "acier": {
   "gain": 1.35,
   "metres": 0.5,

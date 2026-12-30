@@ -3,18 +3,15 @@ Faces : 0 = avenue (est), 3 = place (sud), 1 = cote de la tour ronde (nord), 2 =
 import math, numpy as np
 from forge import T, RX, RY, RZ, X, lin, hasard, norme
 from communs import ECH, oriente
+from visible import visible
 JOINT = np.array([1., 1., .25])   # joint entre deux dalles de l'ecran : matiere.js le fait palir puis disparaitre a 25 m
 NOIR, ACIER, SOMBRE = '#17191c', '#b9bfc1', '#3b4246'
 def construit(f, b, Z, enseignes):
     c = b['couleurs']; w, d, h, y0, n = b['largeur'], b['profondeur'], b['h_etage'], b['h_rdc'], b['etages']; H = y0 + n * h; F = X(T(b['x'], 0, b['z']), RY(math.radians(b['orientation']))); r = hasard(b['graine'] * 31 + 7); q_ = f.r
     mur, cad, dore = lin(c['mur']), lin(c['menuiserie']), lin(c['accent']); bande = lin('#65a1a5') * [.86, .98, .98]; oran = lin('#d8b05a')
-    # lumiere : 12 points par metre sous 15 m, 4 au-dessus, 2 sur ce qu'on ne voit jamais de la rue (cote de la tour ronde et arriere) ou seulement de loin
-    Fi = np.linalg.inv(F); RETRAITS = [(y0 + q['etage'] * h, q['retrait']) for q in b['decrochements'] if q['retrait']]
-    def regle(P, N, dn, seul):
-        p = (P.reshape(-1, 3).mean(0) @ Fi[:3, :3].T) + Fi[:3, 3]; q = N.reshape(-1, 3).mean(0) @ Fi[:3, :3].T; bas = P[..., 1].min(); s = max([v for y, v in RETRAITS if p[1] > y + .2] or [0])
-        if seul in ((2,), (1, 2)): return min(dn, 2)
-        cache = (p[0] > w / 2 - s - .4 and q[0] > -.5 and p[2] < d / 2 - s - .7) or (p[2] < -d / 2 + s + .4 and q[2] < .5) or (bas < y0 and (p[0] > w / 2 - 1.2 and q[0] > .5 or p[2] < -d / 2 + 1.2 and q[2] < -.5))
-        return min(dn, 2) if cache else max(dn, 12) if bas < 15 else 4
+    # lumiere : 12 points par metre sous 15 m, 4 au-dessus, 2 seulement sur ce qui ne se voit d'aucune chaussee ni de la place (visible.py le verifie par des rayons)
+    NIV = [(y0 + q['etage'] * h, q['retrait']) for q in b['decrochements']] + [(H, 0)]; NIV = [(y0, 0)] * (NIV[0][0] > y0 + .1) + NIV; corps = [[b['x'] - d / 2 + s + .6, ya, b['z'] - w / 2 + s + .6, b['x'] + d / 2 - s - .6, yb - .6, b['z'] + w / 2 - s - .6] for (ya, s), (yb, _) in zip(NIV, NIV[1:])]; vu_ = visible('A1', corps)
+    def regle(P, N, dn, seul): return (12 if P[..., 1].min() < 15 and seul in ((2,), (1, 2)) else max(dn, 12) if P[..., 1].min() < 15 else 4) if vu_(P, N) else min(dn, 2)
     f.regle = regle
     def G4(W, Q): return [X(F, RY(i * math.pi / 2), T(0, 0, (W if i % 2 else Q) / 2)) for i in range(4)]
     var = lambda q, a=.06: q * (1 + (r() - .5) * 2 * a)

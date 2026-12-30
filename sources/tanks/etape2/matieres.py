@@ -9,7 +9,8 @@ M = {'enduit': ('painted-plaster', 'PaintedPlaster015', 2.4, 1.0, 1.0, 1.0), 'bo
      'boispeint': ('painted-wood', 'PaintedWood009C', 1.0, .7, 1.1, 1.0), 'tuiles': ('roofing-tiles', 'RoofingTiles012B', 3.25, 1.0, 1.0, 1.0),
      'pierre': ('bricks', 'Bricks024', 2.0, .8, 1.0, 1.0), 'brique': ('bricks', 'Bricks026', 1.15, 1.0, 1.0, 1.0),
      'paves': ('paving-stones', 'PavingStones018', 1.55, .45, 1.15, 1.7), 'dalles': ('paving-stones', 'PavingStones017', 2.2, 1.0, 1.2, 1.0),
-     'tole': ('painted-metal', 'PaintedMetal010', 1.9, .5, 1.0, .8), 'carreaux': ('tiles', 'Tiles020', 1.6, .22, 1.15, 1.0)}
+     'tole': ('painted-metal', 'PaintedMetal010', 1.9, .5, 1.0, .8), 'carreaux': ('tiles', 'Tiles020', 1.6, .22, 1.15, 1.0),
+     'boue': ('ground', 'Ground022', 2.4, .75, 1.1, 1.3)}
 info = {}
 def bruit(f, g, n=None):   # bruit doux qui se raccorde : f cases par image
     n = n or TA; q = np.random.default_rng(g).random((f, f)); t = np.arange(n) / n * f; i = t.astype(int); u = t - i; u = u * u * (3 - 2 * u); a = q[i][:, i] * (1 - u)[None] + q[i][:, (i + 1) % f] * u[None]; b = q[(i + 1) % f][:, i] * (1 - u)[None] + q[(i + 1) % f][:, (i + 1) % f] * u[None]; return a * (1 - u)[:, None] + b * u[:, None]
@@ -44,7 +45,7 @@ for n, (d, m, ech, nu, ct, rel) in M.items():
         T = np.vstack(lig); T = np.stack([gaussian_filter(T[..., k], .6, mode='wrap') for k in range(3)], 2); lu = T @ [.2126, .7152, .0722]; T = lu[..., None] + (T - lu[..., None]) * SAT_PAVES; image('tons', (np.clip(T, 0, None) / .4) ** (1 / 2.2)); print('tons des paves, moyenne', T.mean((0, 1)).round(3))
     if n == 'enduit': nn[..., :2] *= (1 - .8 * e[..., :1]); r = r * (1 - e[..., 0]) + np.median(r) * e[..., 0]
     if n == 'enduit': t = np.dstack([t, .5 + ((bruit(22, 1) - .5) * .34 + (bruit(74, 2) - .5) * .13 + (bruit(264, 3) - .5) * .07) / .6])   # dessin des bords ecailles : de 3 mm a 10 cm
-    if n == 'paves': hh = lit('Displacement', 'L'); a_, b_ = np.percentile(hh, [4, 90]); t = np.dstack([t, np.clip((hh - a_) / (b_ - a_), 0, 1)])   # transparence : hauteur du pave, 0 au fond du joint, 1 sur la tete ; l'eau s'en sert
+    if n in ('paves', 'boue'): hh = lit('Displacement', 'L'); a_, b_ = np.percentile(hh, [4, 90]); t = np.dstack([t, np.clip((hh - a_) / (b_ - a_), 0, 1)])   # transparence : hauteur du pave, 0 au fond du joint, 1 sur la tete ; l'eau s'en sert
     if n == 'tole': t = np.dstack([t, 1 - ro_]); print('part rouillee', round(float((~pe).mean()), 3))
     Image.fromarray((t * 255 + .5).astype(np.uint8)).save(f'{O}/{n}_c.png'); Image.fromarray((np.dstack([nn[..., 0] * .5 + .5, nn[..., 1] * .5 + .5, r]).clip(0, 1) * 255 + .5).astype(np.uint8)).save(f'{O}/{n}_n.png')
     info[n] = dict(gain=round(g, 3), metres=ech, source=m, licence='CC0 ambientCG'); print(n, info[n], 'rugosite', round(float(r.mean()), 2))

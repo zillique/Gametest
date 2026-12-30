@@ -13,7 +13,7 @@ def bruit(p):   # le bruit doux qui se calculait en jeu, note ici une fois pour 
     return s
 MAXN = 8.   # idem pour les neons (LUMIERE.neons dans matiere.js)
 MAX = 3.2   # plus forte lumiere notee, la meme pour toute la ville : les cartes de plusieurs immeubles tiennent dans une seule image
-from rue import FLAQUES
+from rue import FLAQUES; import ruelle
 pas = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 for lot in sys.argv[2:] or [str(q) for q in D['lots']]:
     L = np.load(f'{S}/lum_{lot}.npz'); ig, so, va, bl = L['ig'].copy(), L['soleil'].copy(), L['valide'], L['bloc']; H, W = va.shape; A = np.dstack([ig, so, L['neon'] if 'neon' in L else np.zeros_like(ig)]); plein = va.copy(); b2 = bl.copy(); VO = ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1))
@@ -40,16 +40,25 @@ for lot in sys.argv[2:] or [str(q) for q in D['lots']]:
         fl = su / nb
         if k_ == 0: li = fl.copy()
     A[..., :3] *= (np.clip(li / fl, .3, 1.15) ** .7)[..., None]
+    if len(D[f'{lot}_u']): l_ = A[..., :3] @ [.2126, .7152, .0722]; A[..., :3] *= np.minimum(np.sqrt(l_ ** 2 + .20 ** 2) / np.maximum(l_, .02), 5)[..., None]   # maison ouverte : l'oeil s'habitue au fond des pieces, leurs papiers doivent se lire depuis la rue
     ig, so = np.maximum(A[..., :3], 0), np.clip(A[..., 3], 0, 1); mx = MAX; Image.fromarray((np.dstack([np.sqrt(np.clip(A[..., 4:] / MAXN, 0, 1)), np.ones((H, W))]) * 255 + .5).astype(np.uint8)).save(f'{S}/lum_{lot}_n.png')
     P, N, x, y = D[f'{lot}_P'], D[f'{lot}_N'], D[f'{lot}_x'], D[f'{lot}_y']; h = P[:, 0] * 1. + P[:, 2] * 1.; mur = np.abs(N[:, 1]) < .4; sale = np.zeros(len(P)); mou = np.zeros(len(P))
     vert = P[:, 1]; n1, n2 = fbm(h, vert), fbm(h * .3 + 3, vert * .3)
     sale += np.where(mur, .13 + .08 * n1 + .1 * n2, .16 + .1 * fbm(P[:, 0], P[:, 2])); sale += mur * (pas(1.25, .15, vert + .28 * n2 + .1 * n1) * .5 + pas(.35, .0, vert + .05 * n1) * .25) * (vert < 3); mou += mur * pas(.55, .0, vert + .1 * n1) * .5 * (N[:, 2] < .3)
     for c in D[f'{lot}_c']:
-        a, b, n, lon, fo = c[:3], c[3:6], c[6:9], c[9], c[10]; d = b - a; l = np.linalg.norm(d); d /= l; q = P - a; t = q @ d; k = (t > -.05) & (t < l + .05) & (np.abs(q @ n) < .25) & (q[:, 1] < .02) & (q[:, 1] > -lon * 2.5) & (N @ n > .3); t, v = t[k], -q[k, 1]; r = br(t * 5.5 + a[2] * 3, np.full(len(t), a[1])) * .5 + br(t * 9, v * .15 + a[1]) * .5; sale[k] += fo * np.clip(.22 + .8 * r, 0, 1.5) * np.exp(-v / lon * (1.2 + .5 * br(t * 7, t * 0 + 3)).clip(.5, 3))
+        a, b, n, lon, fo = c[:3], c[3:6], c[6:9], c[9], c[10]; d = b - a; l = np.linalg.norm(d); d /= l; q = P - a; t = q @ d; q[:, 1] *= 1 if lon > 0 else -1; lon = abs(lon);   # longueur negative : suie qui monte
+        k = (t > -.05) & (t < l + .05) & (np.abs(q @ n) < .25) & (q[:, 1] < .02) & (q[:, 1] > -lon * 2.5) & (N @ n > .3); t, v = t[k], -q[k, 1]; r = br(t * 5.5 + a[2] * 3, np.full(len(t), a[1])) * .5 + br(t * 9, v * .15 + a[1]) * .5; sale[k] += fo * np.clip(.22 + .8 * r, 0, 1.5) * np.exp(-v / lon * (1.2 + .5 * br(t * 7, t * 0 + 3)).clip(.5, 3))
     # ecailles et taches de l'enduit, uniques, de quelques centimetres a un metre
     ec = pas(.75, 1.9, fbm(h * .45 + 7, vert * .45) + .35 * br(h * 1.7, vert * 1.7) + .3 * pas(.5, 1.5, -fbm(h * .16, vert * .16 + 4))); mou = np.where(mur & (vert > 3.25), ec * .9, mou)
     toit = (N[:, 1] > .45) & (vert > 4); mou += toit * (pas(.3, 1.5, fbm(P[:, 0] * .8, P[:, 2] * .8 + vert)) * .5) * np.where(N[:, 2] > .2, .35, 1.); sale += toit * .25 * (n1 + 1)
-    if lot.startswith('sol'):   # traces des chenilles, humidite, et quelques flaques dans les creux
+    if len(D[f'{lot}_u']):   # maison eventree : la ou l'enduit et le papier sont tombes ; taches choisies une a une, plus quelques-unes au hasard
+        mou = np.where(mur, .08 + ec * .6, 0.)
+        for u in D[f'{lot}_u']: d_ = np.linalg.norm(P - u[:3], axis=1) / u[3]; k = d_ < 1.8; mou[k] = np.maximum(mou[k], u[4] * np.clip(1.45 - d_[k] + .4 * fbm(h[k] * 1.3 + u[0], vert[k] * 1.3), 0, 1.15))
+        mou = np.where(mur, mou, 0)
+    if lot == 'sol_ouest':   # terre et goudron : passages de chenilles le long de la rue, trous pleins d'eau
+        pl = json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/../maquette/plan.json')); X_, Z_ = P[:, 0], P[:, 2]; e = fbm(X_ * .5, Z_ * .5); e2 = fbm(X_ * 1.6, Z_ * 1.6); plat = N[:, 1] > .6; route = D[f'{lot}_k'] == 0
+        tr = sum(np.exp(-((Z_ - s * 1.55 - .25 * np.sin(X_ * .22) - .1 * np.sin(X_ * .7)) / .36) ** 2) for s in (-1, 1)); sale = np.where(route, .1 + .14 * np.clip(e2 + .5, 0, 2) + tr * (.34 + .12 * e2), .2 + .16 * np.clip(e + e2 * .5 + .6, 0, 2)); ea = ruelle.eau(pl, X_, Z_) * 100; mou = np.where(route, np.clip((np.maximum(-5.6 + .5 * np.clip(e + e2, 0, 2) + tr * 1.1, np.where(ea > -8, ea * 1.1 - .2 + .5 * e2, -6)) + 6) / 10, 0, 1), np.where(plat, np.clip(.1 + .06 * e, 0, .25), 0))
+    elif lot.startswith('sol'):   # traces des chenilles, humidite, et quelques flaques dans les creux
         import rue; pl = json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/../maquette/plan.json')); X_, Z_ = P[:, 0], P[:, 2]; ax = rue.axe(pl)(Z_); e = fbm(X_ * .5, Z_ * .5); e2 = fbm(X_ * 1.6, Z_ * 1.6); route = D[f'{lot}_k'] == 0
         tr = sum(np.exp(-((X_ - ax - s * 1.55 - .12 * np.sin(Z_ * .35)) / .34) ** 2) for s in (-1, 1)); sale = np.where(route, .1 + .1 * np.clip(e2 + .6, 0, 2) + tr * (.42 + .12 * e2), .18 + .13 * np.clip(e + e2 * .5 + .6, 0, 2)); ni = np.full(len(P), -6.) + .5 * np.clip(e + e2, 0, 2) + tr * .8   # niveau de l'eau en centimetres au-dessus des tetes de paves ; -2,2 : fond des joints
         for fx, fz, rx, rz in FLAQUES:   # creux de la chaussee : contour irregulier donne par les bosses, puis par la hauteur de chaque pave dans matiere.js

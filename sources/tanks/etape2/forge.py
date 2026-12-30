@@ -39,6 +39,34 @@ def modele(nom, fabrique, dens=16):
     for q in niv:
         q.range(W) if q.cartes else setattr(q, 'W', 1) or setattr(q, 'H', 1)
     MODELES[nom] = dict(cartes=[(c, c.x, c.y) for c in g.cartes], w=g.W, h=g.H, niveaux=[q.tableaux() for q in niv]); return MODELES[nom]
+def aire(c): c = np.asarray(c); d = np.roll(c, -1, 0); return (c[:, 0] * d[:, 1] - d[:, 0] * c[:, 1]).sum() / 2
+def lisse(li, tol):   # points utiles d'une ligne brisee
+    g = {0, len(li) - 1}; pile = [(0, len(li) - 1)]
+    while pile:
+        a, b = pile.pop()
+        if b - a < 2: continue
+        d = li[b] - li[a]; q = li[a + 1:b] - li[a]; n = np.linalg.norm(d); e = np.abs(q[:, 0] * d[1] - q[:, 1] * d[0]) / n if n > 1e-6 else np.linalg.norm(q, axis=1); i = int(e.argmax())
+        if e[i] > tol: i += a + 1; g.add(i); pile += [(a, i), (i, b)]
+    return sorted(g)
+def contour(c, tol):   # la meme chose pour un contour ferme : coupe en deux aux points les plus eloignes
+    a = int(((c - c.mean(0)) ** 2).sum(1).argmax()); b = int(((c - c[a]) ** 2).sum(1).argmax()); a, b = sorted((a, b)); r = np.arange(len(c)); u, v = r[a:b + 1], np.r_[r[b:], r[:a + 1]]; return sorted({int(u[i]) for i in lisse(c[u], tol)} | {int(v[i]) for i in lisse(c[v], tol)})
+def taille(c):   # triangles d'un contour simple, dans le sens inverse des aiguilles
+    r = list(range(len(c))); I = []; X_ = lambda o, a, b: (a[..., 0] - o[..., 0]) * (b[..., 1] - o[..., 1]) - (a[..., 1] - o[..., 1]) * (b[..., 0] - o[..., 0])
+    while len(r) > 3:
+        mieux = None
+        for i in range(len(r)):
+            a, b, d = r[i - 1], r[i], r[(i + 1) % len(r)]; A, B, D = c[a], c[b], c[d]; s = X_(A, B, D)
+            if s < 1e-10: 
+                if s > -1e-10: mieux = (9, i); break   # point aligne : inutile
+                continue
+            q = c[[k for k in r if k not in (a, b, d)]]
+            if ((X_(A, B, q) > -1e-9) & (X_(B, D, q) > -1e-9) & (X_(D, A, q) > -1e-9) & (np.abs(q - A).sum(1) > 1e-7) & (np.abs(q - B).sum(1) > 1e-7) & (np.abs(q - D).sum(1) > 1e-7)).any(): continue
+            f = s / (((A - B) ** 2).sum() + ((B - D) ** 2).sum() + ((D - A) ** 2).sum())
+            if mieux is None or f > mieux[0]: mieux = (f, i)
+            if len(r) > 40 and f > .12: break
+        if mieux is None: break
+        i = mieux[1]; I += [[r[i - 1], r[i], r[(i + 1) % len(r)]]] * int(mieux[0] < 9); r.pop(i)
+    return np.array(I + ([r] if len(r) == 3 else []))
 class Forge:
     def __init__(s, densite=12, niveau=0): s.m = {}; s.cartes = []; s.d = densite; s.coul = []; s.r = np.random.default_rng(7); s.niv = niveau; s.poses = []; s.nc = 0; s.regle = None   # regle(places, directions, densite, niveaux) : points de lumiere par metre selon la place, propre a l'immeuble
     def carte(s, P, N): c = Carte(P, N); c.bloc = None; s.cartes.append(c); return len(s.cartes) - 1
@@ -97,6 +125,21 @@ class Forge:
             I = [t for a, b, l_ in ra for u, v in l_ for t in ([a * W + u, a * W + v, b * W + v], [a * W + u, b * W + v, b * W + u])]
         L = np.stack([(q[:, 0] - x0) / (x1 - x0) * (nw - 1) + .5, (q[:, 1] - y0) / (y1 - y0) * (nh - 1) + .5], 1)
         s.pousse(mat, q @ R.T + M[:3, 3], np.broadcast_to(n, q.shape).copy(), q[:, :2] * k + duv, np.array(I), col(q) if callable(col) else col, L, c); return c
+    def facette(s, mat, M, co, z, col, dens=None, k=1., duv=(0, 0), seul=None, tol=(0, .09, .25), dos=False, uv=None):
+        """surface plate au bord quelconque, tournee vers +z (dos : vers -z). co : contour (x, y) ; le bord est simplifie de loin ; la carte de lumiere couvre le rectangle qui l'entoure"""
+        co = np.asarray(co, float); co = co[::-1] if aire(co) < 0 else co; x0, y0 = co.min(0); x1, y1 = co.max(0); R = M[:3, :3]; n = R @ [0, 0, -1. if dos else 1.]; c4 = np.array([[[x, y, z] for x in (x0, x1)] for y in (y0, y1)]) @ R.T + M[:3, 3]; d = s.regle(c4, np.broadcast_to(n, c4.shape), dens or s.d, seul) if s.regle else dens or s.d
+        nw = max(2, math.ceil((x1 - x0) * d) + 1); nh = max(2, math.ceil((y1 - y0) * d) + 1); g = np.stack(np.meshgrid(np.linspace(x0, x1, nw), np.linspace(y0, y1, nh)), 2); G = np.dstack([g, np.full((nh, nw), z)]); ca = s.carte(G @ R.T + M[:3, 3], np.broadcast_to(n, G.shape).copy())
+        if seul is not None and s.niv not in seul: return ca
+        q = co[contour(co, tol[s.niv])] if tol[s.niv] else co
+        if len(q) < 3 or (s.niv and min(x1 - x0, y1 - y0) < MINI[s.niv]): return ca
+        I = taille(q); L = np.stack([(q[:, 0] - x0) / max(x1 - x0, 1e-6) * (nw - 1) + .5, (q[:, 1] - y0) / max(y1 - y0, 1e-6) * (nh - 1) + .5], 1); P = np.c_[q, np.full(len(q), z)]
+        s.pousse(mat, P @ R.T + M[:3, 3], np.broadcast_to(n, P.shape).copy(), (uv(q) if uv else q * k + duv), I, col(q) if callable(col) else col, L, ca); return ca
+    def tranche(s, mat, M, li, z0, z1, col, dens=None, k=1., seul=None, tol=(0, .09, .25), ferme=False, sens=1):
+        """epaisseur d'un bord : bande le long de la ligne li (x, y), de z0 a z1 ; la matiere est a gauche de la ligne quand on avance (sens = -1 : a droite)"""
+        li = np.asarray(li, float); li = np.r_[li, li[:1]] if ferme else li; e = np.diff(li, axis=0); l = np.linalg.norm(e, axis=1); ok = l > 1e-5; li = np.r_[li[:-1][ok], li[-1:]]; e, l = e[ok], l[ok]; n = np.stack([e[:, 1], -e[:, 0]], 1) / l[:, None] * sens; m = len(e); cu = np.r_[0, np.cumsum(l)]
+        p = np.stack([li[:-1], li[1:]], 1).reshape(-1, 2); no = np.repeat(n, 2, 0); u = np.stack([cu[:-1], cu[1:]], 1).ravel(); P = np.array([np.c_[p, np.full(2 * m, z)] for z in (z0, z1)]); N = np.broadcast_to(np.c_[no, np.zeros(2 * m)], P.shape); U = np.array([np.c_[u, np.full(2 * m, z)] for z in (z0, z1)]) * k + s.r.random(2) * 5
+        def cols(t): g = lisse(li, t); return sorted({2 * a for a in g[:-1]} | {2 * b - 1 for b in g[1:]})
+        return s.nappe(mat, M, P, N, U, col, dens, lod=(([0, 1], list(range(2 * m)), None), ([0, 1], cols(tol[1]), None), ([0, 1], cols(tol[2]), None)), seul=seul, mini=(0, .03, .1))
     def creux(s, mat, M, x0, y0, x1, y1, z, prof, col, dens=None):
         """les quatre cotes d'une ouverture"""
         for a, b, n in (((x0, y0), (x0, y1), (1, 0)), ((x0, y1), (x1, y1), (0, -1)), ((x1, y1), (x1, y0), (-1, 0)), ((x1, y0), (x0, y0), (0, 1))):

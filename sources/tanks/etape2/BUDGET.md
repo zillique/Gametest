@@ -1,6 +1,6 @@
 # Budget de la ville entière
 
-Calculé le 29/12/2026, complété le 30/12/2026 avec N1 et A1, avec `python budget.py` sur les 70 immeubles du plan : 4 920 vues, tous les 4 m sur les deux trajets, 24 directions. **Mesuré** : V1, N1, A1 et le bout de rue de V1. Les totaux de la ville n'ont pas été refaits avec les chiffres de A1. **Estimé** : tout le reste, en supposant que chaque immeuble tient les mêmes limites que V1.
+Calculé le 29/12/2026, complété le 30/12/2026 avec N1, A1 et R1, avec `python budget.py` sur les 70 immeubles du plan : 4 920 vues, tous les 4 m sur les deux trajets, 24 directions. **Mesuré** : V1, N1, A1, R1, la rue de V1 et la rue des ruines. Les triangles de la ville n'ont pas été recomptés. Le poids de la lumière, lui, a été revu avec les quatre immeubles : voir « Lumière de la ville, revue avec quatre immeubles ». Il dépasse ce qui est écrit dans le premier tableau. **Estimé** : tout le reste, en supposant que chaque immeuble tient les mêmes limites que V1.
 
 ## Deux versions de la même ville
 
@@ -8,19 +8,19 @@ Mêmes rues, mêmes immeubles, mêmes couleurs, mêmes triangles. Seule la taill
 
 | En Mo téléchargés | Ordinateur | Téléphone | D'où vient le chiffre |
 |---|---|---|---|
-| Photos des matières | 32,3 (512 puis 1024) | 6,7 (512 seulement) | V1 mesuré : 3,3 en 512 et 12,7 en 1024, pour la moitié environ des matières de la ville |
-| Lumière, 43 pages | 42,3 | 12,3 (pages de 512) | page de V1 mesurée : 0,98 entière, 0,29 en demi-taille |
+| Photos des matières | 32 (512 puis 1024) | 7 (512 seulement) | mesuré pour les photos et planches déjà faites : 4,9 en 512 et 18,0 en 1024, plus 4 photos et 2 planches à faire |
+| Lumière, 48 pages | 69 | 21 (pages de 512, estimé) | mesuré sur les pages actuelles : 1,43 Mo par page pleine, sans l'image des néons |
 | Reflets, 75 flaques et 12 pour les vitres | 21,0 (512) | 6,1 (256) | mesuré : 0,24 et 0,07 par flaque |
 | Formes de 70 immeubles, sol, objets | 35 | 35 | V1 mesuré : 0,36, plus les objets de rue |
 | Deux tanks | 8 | 8 | un tank fait : 5,8 |
 | Ciel | 0,11 | 0,11 | mesuré, 3,4 avant |
 | three.js et la page | 0,75 | 0,75 | |
-| **Total** | **environ 140** | **environ 69** | |
-| **Limite** | **150** | **90** | |
+| **Total** | **environ 167** | **environ 78** | |
+| **Limite** | **150, dépassée** | **90, tient** | |
 
-**Ce qui fait tenir les 90 Mo sur téléphone** : les photos restent en 512 (26 Mo de moins), la lumière est en demi-taille (30 Mo de moins) et les reflets sont en 256 (15 Mo de moins). Une image deux fois plus petite de côté pèse environ quatre fois moins. Les formes ne changent pas : elles font la moitié du total, ce sont elles qu'il faut surveiller.
+**Ce qui fait tenir les 90 Mo sur téléphone** : les photos restent en 512, la lumière est en demi-taille et les reflets sont en 256. Une image deux fois plus petite de côté pèse environ quatre fois moins. Il reste environ 12 Mo de marge.
 
-**Sur ordinateur, la marge n'est que de 10 Mo.** Deux conditions : reflets des flaques en 512 (c'est fait), et lumière moins fine sur les néons et les tours.
+**Sur ordinateur, la limite de 150 Mo est dépassée d'environ 17 Mo.** L'ancien total de 140 comptait 0,98 Mo par page de lumière. Les pages de A1 et R1 pèsent plus lourd, car elles sont pleines et leur lumière varie beaucoup. Solution proposée, pas encore faite : garder la pleine finesse de lumière jusqu'à 15 m de haut, et la demi-taille au-dessus et sur les côtés peu vus. Si 40 % des pages passent en demi-taille, on gagne environ 20 Mo : 147 au total, donc juste.
 
 Les reflets en 512 et en 256 ont été regardés sur les 4 flaques, sous 3 angles : pas de défaut, le 256 est seulement plus flou. La lumière en demi-taille est pesée, mais pas encore regardée à l'écran.
 
@@ -46,7 +46,7 @@ Volets, tuiles, faîtières, géraniums et pains sont des exemplaires communs : 
 | Points de lumière | | 133 334, à 16 par mètre |
 | Temps du calcul de lumière, 400 passages, 2 processeurs | | 9 min 37 s (577 s), 593 s avec le chargement |
 
-**Lumière des néons rangée à part.** Elle prend une troisième image par page. Presque rien à télécharger (0,2 Mo pour une page pleine, 0,0003 pour une page vide), mais 1 Mo de mémoire par page. Pour les 43 pages, ce serait 43 Mo de mémoire en trop : il faudra ne la garder que pour les pages de la rue des néons. **À faire.**
+**Lumière des néons rangée à part.** Elle prend une troisième image par page. Presque rien à télécharger (0,2 Mo pour une page pleine, 0,0003 pour une page vide), mais 1 Mo de mémoire par page. Pour les 48 pages, ce serait 48 Mo de mémoire en trop : il faudra ne la garder que pour les pages de la rue des néons. **À faire.**
 
 ## Ce que coûte A1
 
@@ -56,15 +56,52 @@ Volets, tuiles, faîtières, géraniums et pains sont des exemplaires communs : 
 | Matières de rendu | 3 communes | les 3 mêmes que V1 |
 | Formes téléchargées | | 0,71 Mo |
 | Images ajoutées (acier brossé) | | 0,18 Mo en 512, 0,59 en 1024 |
-| Points de lumière | | 299 987 : 12 par mètre sous 15 m et 4 au-dessus pour ce qui se voit de la rue ; 2 sur le côté collé à la tour ronde et sur l'arrière |
-| Mémoire de la lumière | | 504 lignes sur 1 024 d'une page, soit 1,55 Mo (0,92 avant, à 5 ou 6 points par mètre) |
-| Temps du calcul de lumière, 400 passages, 2 processeurs | | 21 min 7 s |
+| Points de lumière | | 498 053 : 12 par mètre sur tout ce qui se voit depuis les rues, à toute hauteur ; 2 à 3 seulement sur ce qui ne se voit jamais |
+| Place dans les pages de lumière | | 792 lignes sur 1 024, soit 2,4 Mo de mémoire avec l'image des néons (504 lignes avant) |
+| Temps du calcul de lumière, 400 passages | | sur carte, avec R1 et la rue des ruines : 145 s pour les trois |
+
+**Ce qui reste à 2 ou 3 points par mètre sur A1, et pourquoi cela ne se voit pas.** Le programme `visible.py` cherche ce que voient des caméras à 2,6 et 7 m de haut, partout sur les chaussées. Restent :
+
+| Pièces | Où | Points par mètre | Pourquoi c'est caché |
+|---|---|---|---|
+| 1 à 10 | dessus des traverses, côté nord, à 9,4 et 12,8 m de haut, 5 travées | 5,3 | dessus de 19 cm de large, plus haut que l'oeil |
+| 11 à 20 | dessus des traverses, côté ouest, aux mêmes hauteurs, 5 travées | 5,3 | pareil |
+| 21 | dessous du plateau doré du comptoir, dans le hall, à 1,1 m | 2,6 | tourné vers le sol, sous l'oeil |
+| 22 | dessous du distributeur, à 0,2 m du sol | 3,8 | tourné vers le sol |
+| 23 | dessous de la casquette dorée du distributeur, à 1,9 m | 3,1 | tourné vers le sol, sous l'oeil |
+
+S'y ajoutent 73 dessus de toits et de terrasses au-delà de 15 m (372 m²), visibles du ciel seulement. Si un jour la caméra vole, il faudra les refaire.
 
 Les bureaux derrière les vitres (plafond, lampes, bureaux, stores) ne coûtent aucun triangle : un petit calcul par point de vitre, comme pour les fenêtres de V1. Une tour se juge à la distance de son pied, pas de son milieu, sinon elle passerait trop tôt en version simple.
 
-**Une rue entière de tours** (A1 à A6), estimation à partir des points de A1 : 2,2 millions de points, 3,6 pages de lumière, soit 11 Mo de mémoire avec l'image des néons et 7,3 sans. Avec l'ancienne finesse : environ 6,5 et 4,4 Mo. Calcul de la lumière : environ 2 h 40 sur 2 processeurs.
+**Une rue entière de tours** (A1 à A6), estimation à partir des points de A1 : 4,4 millions de points, 8,1 pages de lumière, soit 25 Mo de mémoire avec l'image des néons et 17 sans. Calcul de la lumière : environ 11 min sur carte.
 
-V1, N1, A1 et leur bout de rue ensemble : 27,4 Mo sur le disque, 11,4 au premier affichage (la mémoire ne change pas : tout tient encore dans les 2 mêmes pages), 36,4 Mo de mémoire pour les photos, 6,3 pour la lumière et 11,2 pour les reflets.
+## Ce que coûte R1
+
+| | Limite | R1 | Rue des ruines |
+|---|---|---|---|
+| Triangles de près / dès 33 m / dès 79 m | 30 000 / 6 000 / 1 500 | 29 900 / 5 867 / 1 389 | 19 412 / 3 238 / 698 |
+| Matières de rendu | 3 communes | les 3 mêmes que V1 | les mêmes |
+| Formes téléchargées | | 0,48 Mo | 0,19 Mo |
+| Images ajoutées (terre et boue, planche des papiers peints et affiches) | | 0,57 Mo en 512, environ 2,2 en 1024 | |
+| Points de lumière | 12 par mètre | 323 361, à 12 par mètre | 171 723, à 12 par mètre |
+| Place dans les pages de lumière | | 620 lignes sur 1 024 | 392 lignes |
+
+R1 est presque au plafond de triangles : aucun ajout possible sans en retirer ailleurs. Le tas de gravats, les pavés soulevés et les briques sont dans la rue des ruines.
+
+## Les quatre immeubles et leurs rues ensemble
+
+| | Limite | Mesuré |
+|---|---|---|
+| Tout, téléchargé | 35 Mo | 34,1 Mo, avec les reflets rangés en deux tailles (0,8 Mo pour la petite) |
+| Premier affichage, reflets en 256 | 15 Mo | 13,3 Mo |
+| Premier affichage, reflets en 512 | 15 Mo | 15,3 Mo, **dépassé d'un rien** |
+| Mémoire des images | 110 Mo | 68,5 Mo : photos 40,5, lumière 12,6 (4 pages au lieu de 2), reflets 15,4 (7 flaques au lieu de 4) |
+| Matières de rendu | 24 | 3 |
+
+Le premier affichage doit donc se faire avec les reflets en 256, puis les remplacer par ceux de 512. La page d'essai sait charger l'une ou l'autre taille (`?taille=512&reflets=256`). Le remplacement en fondu pendant le jeu n'est **pas encore programmé**.
+
+**Défaut trouvé et réparé.** Les photos en 512 étaient fausses depuis l'étape précédente : sols et affiches trop clairs, rouille noire. L'outil de réduction mélangeait la couleur et la transparence, où une autre donnée est rangée. Les photos en 1024 étaient justes, et toutes les images montrées jusqu'ici étaient en 1024. Après réparation, l'écart moyen entre 512 et 1024 est de 0,5 à 0,7 sur 255 sur quatre vues.
 
 ## Ville entière, comparée aux seuils
 
@@ -72,25 +109,38 @@ V1, N1, A1 et leur bout de rue ensemble : 27,4 Mo sur le disque, 11,4 au premier
 |---|---|---|---|
 | Triangles à l'écran, pire vue | 600 000 | 596 000 (vue courante 313 000) | Juste. Tient seulement avec la **liste des immeubles visibles**, calculée d'avance pour chaque endroit. Sans elle : 680 000. |
 | Appels de dessin | 150 | environ 190 si rien n'est fait | **Dépassé.** Réunir par rue les vitres et les versions lointaines, et mettre les exemplaires dans la version moyenne : environ 145. |
-| Matières | 24 | 3 de rendu, 18 images et 4 planches | Tient. |
-| Mémoire des images, ordinateur | 200 Mo | environ 207 Mo | **Dépassé d'un rien.** Lumière en demi-taille au-delà de 80 m : environ 165 Mo. |
+| Matières | 24 | 3 de rendu, 16 photos et 7 planches | Tient. |
+| Mémoire des images, ordinateur | 200 Mo | environ 217 Mo | **Dépassé.** Lumière en demi-taille au-delà de 80 m : environ 170 Mo. |
 | Mémoire des images, téléphone | 200 Mo | environ 100 Mo | Tient. |
 | Fichier le plus lourd | 20 Mo | 4,8 Mo (un tank) | Tient. |
 | Avant de jouer | 15 Mo | 13,9 Mo | Tient avec le plan plus bas, dans les deux versions. |
 
 Triangles de la pire vue : immeubles 367 500, objets de rue 42 000, sol 40 000, fanions et câbles 25 000, lointain 2 000, tanks 75 000, leur ombre 30 000, leur reflet 15 000.
 
-Mémoire sur ordinateur : photos 54, lumière 86, reflets 7, deux tanks 40, ciel 17, divers 3. Sur téléphone : photos 14, lumière 22, reflets 2, tanks 40, ciel 17, divers 3.
+Mémoire sur ordinateur : photos 54, lumière 96 (48 pages, sans l'image des néons), reflets 7, deux tanks 40, ciel 17, divers 3. Sur téléphone : photos 14, lumière 24, reflets 2, tanks 40, ciel 17, divers 3.
 
-**Lumière.** Les façades de la ville font 148 fois celles de V1, surtout à cause des tours. Même détail en vieille ville et rue détruite, moitié moins de points pour les néons, quatre fois moins pour les tours : 43 pages au lieu de 148.
+### Lumière de la ville, revue avec quatre immeubles
+
+Chaque quartier a maintenant un immeuble mesuré. On prend ses points par mètre carré de façade, multipliés par les façades de tout le quartier dans le plan. Toits, objets et pièces intérieures sont compris.
+
+| Quartier | Modèle | Points par m² de façade | Façades du quartier | Points |
+|---|---|---|---|---|
+| Tours | A1 | 253 | 26 400 m² | 6,7 millions |
+| Néons | N1 | 469 | 11 900 m² | 5,6 millions |
+| Vieille ville | V1 | 1 457 | 5 100 m² | 7,5 millions |
+| Rue détruite | R1 | 781 | 4 300 m² | 3,4 millions |
+| Place, rues, trottoirs, ceinture | rue des ruines | 350 par m² de sol | environ 7 300 m² | 2,6 millions |
+| **Total** | | | | **environ 26 millions** |
+
+Une page de lumière tient en pratique 540 000 points : cela fait **48 pages**, contre 43 prévues avant. L'ancien compte de 40 millions (300 fois N1) reste comme plafond prudent : 75 pages, et là rien ne tiendrait.
 
 ## Matières prévues
 
 Trois matières de rendu pour toute la ville : **ville** (tout ce qui est plein), **feuilles** (feuillages, fleurs, toiles), **verre**. Les images sont rangées dans un seul tableau, chargées par quartier.
 
-- Déjà faites (14) : enduit, bois, bois peint, tuiles, pierre, brique, pavés, dalles, tôle peinte, carrelage, fer et rouille, tons des pavés, planche des petites choses, planche des néons.
-- Tours (2 de plus) : béton, bitume.
-- Rue détruite (4 de plus) : gravats, tôle ondulée, terre et boue, toile et sacs.
+- Déjà faites (12 photos et 5 planches) : terre et boue, planche des papiers peints, enduit, bois, bois peint, tuiles, pierre, brique, pavés, dalles, tôle peinte, carrelage, fer et rouille, tons des pavés, planche des petites choses, planche des néons.
+- Tours (2 de plus) : béton, bitume. L'acier brossé est fait.
+- Rue détruite (2 de plus) : tôle ondulée, toile et sacs. Les gravats sont faits avec la brique, l'enduit et la terre.
 - Une planche de petites choses par autre quartier (2).
 
 ## Calculé d'avance et téléchargé depuis Gametest
@@ -134,27 +184,43 @@ Rien n'est affiché avant d'être prêt : la version légère reste en place, pu
 
 ## À surveiller
 
-- **Changement de niveau, pas tenu.** Mesure refaite de trois côtés à 31 m et de deux à 76 m, caméra immobile, seul l'immeuble testé change. On garde le pire. Seuil : 0,1 % des points modifiés. Le chiffre de 0,19 % donné ici pour V1 venait d'un seul côté, le plus favorable, et ne comptait que les écarts de plus de 16 : il était trompeur.
+- **Changement de niveau.** L'objectif de départ, 0,1 % des points modifiés, n'est pas tenu à 31 m. L'écart de V1 et A1 a été accepté sur les images. Pour R1 la règle est : 1,11 % au plus au pire côté. Mesure par un tour complet, tous les 15 degrés, caméra immobile à 2,6 m, seul l'immeuble testé change. Les anciennes valeurs, prises de deux ou trois côtés, rataient souvent le pire : A1 à 76 m était donné à 0,18 %, c'est 0,46 %.
 
-| Immeuble | Distance | Pire côté | Plus de 8 sur 255 | Plus de 16 sur 255 |
-|---|---|---|---|---|
-| V1 | 31 m | ouest | 0,94 % | 0,64 % |
-| V1 | 76 m | nord | 0,21 % | 0,13 % |
-| N1 | 31 m | sud-ouest | 0,52 % | 0,31 % |
-| N1 | 76 m | ouest | 0,13 % | 0,10 % |
-| A1 | 31 m | sud-est | 0,87 % | 0,50 % |
-| A1 | 76 m | nord | 0,18 % | 0,13 % |
+| Immeuble | Distance | Côtés mesurés (les autres tombent dans un immeuble) | Pire côté | Plus de 8 sur 255 | Plus de 16 sur 255 | Pire depuis une chaussée |
+|---|---|---|---|---|---|---|
+| V1 | 31 m | 14 sur 24 | 210° | 0,98 % | 0,68 % | 0,98 % |
+| V1 | 76 m | 22 | 255° | 0,18 % | 0,11 % | 0,18 % |
+| N1 | 31 m | 11 | 135° | 0,58 % | 0,35 % | 0,42 % |
+| N1 | 76 m | 20 | 180° | 0,03 % | 0,02 % | 0 |
+| A1 | 31 m | 14 | 30° | 0,76 % | 0,45 % | 0,76 % |
+| A1 | 76 m | 21 | 120° | 0,46 % | 0,37 % | 0,46 % |
+| R1 | 31 m | 17 | 150° | 0,85 % | 0,63 % | 0,79 % |
+| R1 | 76 m | 19 | 180° | 0,01 % | 0,01 % | 0 |
 
-  Ce sont des bords d'un point de large, les fleurs et les plantes. Le niveau moyen est presque plein (5 958 à 5 982 triangles sur 6 000) : aller plus bas demande une autre méthode, pas plus de réglages.
-- **Le fondu dure 0,3 s, dans le temps** : il ne reste jamais figé si le tank s'arrête. On passe au niveau plus léger au-delà de 33 m et on revient en dessous de 29 m (79 et 72 m pour le niveau lointain). Pendant ces 0,3 s, les deux niveaux sont dessinés ensemble.
+  Angle : 0° à l'est, 90° au sud, 180° à l'ouest, 270° au nord. Ce sont des bords d'un point de large, les fleurs et les plantes. Le niveau moyen est presque plein (5 867 à 5 982 triangles sur 6 000) : aller plus bas demande une autre méthode, pas plus de réglages.
+- **Le fondu dure 0,3 s, dans le temps** : il ne reste jamais figé si le tank s'arrête. On passe au niveau plus léger au-delà de 33 m et on revient en dessous de 29 m (79 et 72 m pour le niveau lointain). Pendant ces 0,3 s, les deux niveaux sont envoyés à la carte, mais chaque point de l'écran n'appartient qu'à un seul : vérifié sur 368 images de A1 et R1, aucun point dessiné par les deux.
 - three.js 0.188.0, la même version que le tank et la conduite. Les formules de lumière de la ville sont écrites dans `matiere.js` pour garder l'aspect accepté.
 - Image par seconde et chaleur : pas encore essayés sur un vrai téléphone.
 
 ## Calculer la lumière de la ville sur une carte graphique
 
-- **Fichiers à envoyer** : `lumiere.py`, `scene.npz` (110 Mo aujourd'hui) et `ciel_lumiere.hdr` (0,7 Mo). Rien d'autre.
+- **Essayé pour de vrai** sur une carte T4 : A1, R1 et la rue des ruines, 400 passages.
+- **Fichiers à envoyer** : `lumiere.py`, `scene.npz` (192 Mo aujourd'hui) et `ciel_lumiere.hdr` (0,7 Mo). Rien d'autre.
 - **Versions** : Python 3.13, `pip install bpy==5.3.1 numpy==2.6.0`. Carte NVIDIA avec OptiX.
-- **Commande** : `python lumiere.py <dossier> 400 GPU`. Avec `lots=N1` pour un seul immeuble. Résultat : un fichier `lum_<immeuble>.npz` par immeuble, 1 à 4 Mo, écrit dès qu'il est fini.
-- **Mémoire** : 1,3 Go mesurés sur le processeur avant le calcul des rayons. Pour la ville finie, estimation : 8 Go de mémoire vive et 4 Go sur la carte.
-- **Temps, estimé** : la ville fait environ 300 fois les points de N1, donc environ 48 h sur 2 processeurs. Sur carte graphique, le temps n'est pas connu : calculer N1 d'abord, puis multiplier par 300. La recherche des points cachés reste sur le processeur, environ 1 h 15.
-- **Pas encore possible pour la ville entière** : seuls V1, N1 et un bout de rue sont modelés. L'option carte graphique est écrite, **jamais essayée**.
+- **Commande** : `python lumiere.py <dossier> 400 GPU lots=A1,R1,sol_ouest proc=8`. `proc` partage la part du soleil entre les processeurs : le résultat est identique, au dernier chiffre, à celui d'un seul processeur. Un fichier `lum_<nom>.npz` par lot, écrit dès qu'il est fini.
+
+| Temps mesurés, 400 passages | Points | Temps |
+|---|---|---|
+| Carte T4 et 8 processeurs, les trois lots | 993 137 | 145 s, dont 30 s pour le soleil |
+| 2 processeurs sans carte, R1 seul | 323 361 | environ 30 min |
+
+Soit 146 s par million de points avec la carte (30 pour le soleil sur les processeurs, 116 pour le reste), contre environ 93 min par million sur 2 processeurs : **environ 38 fois plus vite**.
+
+| Ville entière, **estimé** | Points | Carte T4 et 8 processeurs | 2 processeurs |
+|---|---|---|---|
+| Compte par quartier | 26 millions | **environ 1 h 05** | environ 40 h |
+| Plafond prudent | 40 millions | environ 1 h 40 | environ 62 h |
+
+- **À ajouter** : la recherche des points cachés, environ 1 h 15 sur 2 processeurs, à faire avant.
+- **Ce que l'estimation ne sait pas** : elle suppose que le temps par point reste le même. Une ville finie a beaucoup plus de triangles, donc des rayons un peu plus lents. La mémoire n'a pas été mesurée sur la carte. Il faudra envoyer la ville par quartier, avec les voisins, et garder chaque lot dès qu'il est fini.
+- **Pas encore possible pour la ville entière** : seuls V1, N1, A1, R1 et deux rues sont modelés.
