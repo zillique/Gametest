@@ -1,5 +1,17 @@
 [
  {
+  "titre": "Tanks",
+  "texte": "Essai en cours : la ville est encore simplifiée, pour juger la conduite et la caméra. Flèches et souris sur ordinateur, deux pouces sur téléphone.",
+  "credits": "jeux/tanks-essai-conduite/tank/CREDITS.md",
+  "pages": [
+   {
+    "dossier": "jeux/tanks-essai-conduite",
+    "nom": "Essai de conduite",
+    "moteur": "Three.js"
+   }
+  ]
+ },
+ {
   "titre": "Jeux de voiture",
   "texte": "Même jeu, quatre façons de le demander à Three.js, puis le numéro 3 refait dans le vrai Unity. Glissez le doigt pour diriger.",
   "credits": "jeux/voiture-credits.txt",
