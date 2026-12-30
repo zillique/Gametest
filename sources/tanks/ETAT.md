@@ -63,3 +63,6 @@
 - R1 : 1,123 % vu de la rue sud pour 1,11 : marge de 2 m à appliquer (0,843 %), au prochain calcul de R1.
 - Lumière réduite vérifiée à l'image sur V1, N1 et les sols : 5,1 %, 5,2 % et 5,5 % au pire, sous les 7,8 % de R1.
 - Lot 1, rue pilote V2 à V8 : agent neuf, notice `etape2/NOTICE-FABRICANT.md`.
+- 30/12/2026 : conduite acceptée par lui (« oui cela a l'air d'aller ») puis au 6e contrôle indépendant ; page d'essai publiée, essayée sur T4 : 60 images/s, 73 appels, 363 843 triangles, 0 erreur (téléphone simulé : 60 appels). À remesurer sur la vraie ville : caméra, effacements, bout du canon dans le portique des néons.
+- 30/12/2026 : sons demandés (« tu peux déjà regarder pour les effets sonores de roulement de tank, de tir, explosions etc »). 21 bruits CC0 prêts dans `jeux/tanks-sons`, et 8 voix pour le chef de char ; choix à l'oreille attendu avant de les mettre dans le jeu.
+- Rue pilote : immeubles V2 à V8 en fabrication.

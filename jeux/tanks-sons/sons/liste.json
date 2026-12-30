@@ -1,0 +1,328 @@
+{
+ "sons": {
+  "moteur": [
+   {
+    "cle": "moteur_1",
+    "nom": "Diesel régulier",
+    "duree": 8.4,
+    "boucle": true,
+    "sources": [
+     "748274"
+    ]
+   },
+   {
+    "cle": "moteur_2",
+    "nom": "Gros camion",
+    "duree": 7.4,
+    "boucle": true,
+    "sources": [
+     "187564"
+    ]
+   },
+   {
+    "cle": "moteur_3",
+    "nom": "Bulldozer",
+    "duree": 8.4,
+    "boucle": true,
+    "sources": [
+     "118974"
+    ]
+   }
+  ],
+  "chenilles": [
+   {
+    "cle": "chenilles_1",
+    "nom": "Engin à chenilles",
+    "duree": 8.4,
+    "boucle": true,
+    "sources": [
+     "121531"
+    ]
+   },
+   {
+    "cle": "chenilles_2",
+    "nom": "Cliquetis court",
+    "duree": 2.8,
+    "boucle": true,
+    "sources": [
+     "849062"
+    ]
+   },
+   {
+    "cle": "chenilles_3",
+    "nom": "Chantier",
+    "duree": 8.4,
+    "boucle": true,
+    "sources": [
+     "88422"
+    ]
+   }
+  ],
+  "tourelle": [
+   {
+    "cle": "tourelle_1",
+    "nom": "Tourelle mécanique",
+    "duree": 3.3,
+    "boucle": true,
+    "sources": [
+     "171657"
+    ]
+   },
+   {
+    "cle": "tourelle_2",
+    "nom": "Moteur électrique",
+    "duree": 7.4,
+    "boucle": true,
+    "sources": [
+     "607310"
+    ]
+   }
+  ],
+  "tir": [
+   {
+    "cle": "tir_1",
+    "nom": "Canon sec",
+    "duree": 5.251,
+    "boucle": false,
+    "sources": [
+     "187767"
+    ]
+   },
+   {
+    "cle": "tir_2",
+    "nom": "Canon profond",
+    "duree": 5.251,
+    "boucle": false,
+    "sources": [
+     "187767",
+     "209769"
+    ]
+   },
+   {
+    "cle": "tir_3",
+    "nom": "Canon énorme",
+    "duree": 4.812,
+    "boucle": false,
+    "sources": [
+     "187767",
+     "235968"
+    ]
+   }
+  ],
+  "explosion": [
+   {
+    "cle": "explosion_1",
+    "nom": "Explosion",
+    "duree": 7.433,
+    "boucle": false,
+    "sources": [
+     "235968"
+    ]
+   },
+   {
+    "cle": "explosion_2",
+    "nom": "Explosion et débris",
+    "duree": 7.433,
+    "boucle": false,
+    "sources": [
+     "235968",
+     "703247",
+     "703248"
+    ]
+   }
+  ],
+  "mur": [
+   {
+    "cle": "mur_1",
+    "nom": "Débris lourds",
+    "duree": 4.652,
+    "boucle": false,
+    "sources": [
+     "703247"
+    ]
+   },
+   {
+    "cle": "mur_2",
+    "nom": "Mur qui tombe",
+    "duree": 7.885,
+    "boucle": false,
+    "sources": [
+     "845932",
+     "703248"
+    ]
+   }
+  ],
+  "blindage": [
+   {
+    "cle": "blindage_1",
+    "nom": "Choc sur métal",
+    "duree": 2.579,
+    "boucle": false,
+    "sources": [
+     "569555"
+    ]
+   },
+   {
+    "cle": "blindage_2",
+    "nom": "Choc lourd",
+    "duree": 2.7,
+    "boucle": false,
+    "sources": [
+     "569555",
+     "640204"
+    ]
+   }
+  ],
+  "recharge": [
+   {
+    "cle": "recharge_1",
+    "nom": "Culasse",
+    "duree": 0.521,
+    "boucle": false,
+    "sources": [
+     "418882"
+    ]
+   },
+   {
+    "cle": "recharge_2",
+    "nom": "Obus et culasse",
+    "duree": 1.316,
+    "boucle": false,
+    "sources": [
+     "418882",
+     "640204"
+    ]
+   }
+  ],
+  "lointain": [
+   {
+    "cle": "lointain_1",
+    "nom": "Tir au loin",
+    "duree": 2.366,
+    "boucle": false,
+    "sources": [
+     "209769"
+    ]
+   },
+   {
+    "cle": "lointain_2",
+    "nom": "Bataille au loin",
+    "duree": 58.0,
+    "boucle": true,
+    "sources": [
+     "320788"
+    ]
+   }
+  ]
+ },
+ "credits": {
+  "118974": {
+   "titre": "Freesound - Small Bulldozer Engine.wav by esperri",
+   "cc0": true,
+   "octets": 269376,
+   "url": "https://freesound.org/s/118974/"
+  },
+  "121531": {
+   "titre": "Freesound - tracked vehicle.wav by cognito perceptu",
+   "cc0": true,
+   "octets": 216019,
+   "url": "https://freesound.org/s/121531/"
+  },
+  "171657": {
+   "titre": "Freesound - Tank or Tower Turret Moving and Turning by qubodup",
+   "cc0": true,
+   "octets": 84447,
+   "url": "https://freesound.org/s/171657/"
+  },
+  "187564": {
+   "titre": "Freesound - Truck Engine Idle Loops.flac by qubodup",
+   "cc0": true,
+   "octets": 811752,
+   "url": "https://freesound.org/s/187564/"
+  },
+  "187767": {
+   "titre": "Freesound - Cannon Shot by qubodup",
+   "cc0": true,
+   "octets": 260352,
+   "url": "https://freesound.org/s/187767/"
+  },
+  "209769": {
+   "titre": "Freesound - Explosion Distant  by Johnnyfarmer",
+   "cc0": true,
+   "octets": 154488,
+   "url": "https://freesound.org/s/209769/"
+  },
+  "235968": {
+   "titre": "Freesound - Explosion_01.wav by tommccann",
+   "cc0": true,
+   "octets": 181018,
+   "url": "https://freesound.org/s/235968/"
+  },
+  "320788": {
+   "titre": "Freesound - distant explosions by Kostrava",
+   "cc0": true,
+   "octets": 1445092,
+   "url": "https://freesound.org/s/320788/"
+  },
+  "418882": {
+   "titre": "Freesound - Tank Reload by KieranKeegan",
+   "cc0": true,
+   "octets": 15968,
+   "url": "https://freesound.org/s/418882/"
+  },
+  "569555": {
+   "titre": "Freesound - Foley_Impact_Metal_Long_Mono.wav by Nox_Sound",
+   "cc0": true,
+   "octets": 772896,
+   "url": "https://freesound.org/s/569555/"
+  },
+  "607310": {
+   "titre": "Freesound - Rotating tank turret planetary electric motor by lorefold",
+   "cc0": true,
+   "octets": 1199112,
+   "url": "https://freesound.org/s/607310/"
+  },
+  "640204": {
+   "titre": "Freesound - Heavy Metal Thud on Ground by 7of9Designs",
+   "cc0": true,
+   "octets": 20458,
+   "url": "https://freesound.org/s/640204/"
+  },
+  "703247": {
+   "titre": "Freesound - Big falling debris (crash) by xkeril",
+   "cc0": true,
+   "octets": 106224,
+   "url": "https://freesound.org/s/703247/"
+  },
+  "703248": {
+   "titre": "Freesound - Fall debris (crash) by xkeril",
+   "cc0": true,
+   "octets": 90624,
+   "url": "https://freesound.org/s/703248/"
+  },
+  "748274": {
+   "titre": "Freesound - MOTRComb_Diesel Generator 03_KVV AUDIO_FREE by KVV_Audio",
+   "cc0": true,
+   "octets": 228960,
+   "url": "https://freesound.org/s/748274/"
+  },
+  "845932": {
+   "titre": "Freesound - Building Collapse by craigsmith",
+   "cc0": true,
+   "octets": 173184,
+   "url": "https://freesound.org/s/845932/"
+  },
+  "849062": {
+   "titre": "Freesound - tracks moving by christerljung",
+   "cc0": true,
+   "octets": 83485,
+   "url": "https://freesound.org/s/849062/"
+  },
+  "88422": {
+   "titre": "Freesound - construction equipment tracked.wav by cognito perceptu",
+   "cc0": true,
+   "octets": 824604,
+   "url": "https://freesound.org/s/88422/"
+  }
+ }
+}

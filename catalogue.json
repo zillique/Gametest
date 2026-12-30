@@ -8,6 +8,11 @@
     "dossier": "jeux/tanks-essai-conduite",
     "nom": "Essai de conduite",
     "moteur": "Three.js"
+   },
+   {
+    "dossier": "jeux/tanks-sons",
+    "nom": "Écouter les sons",
+    "moteur": "Page web"
    }
   ]
  },
@@ -63,6 +68,18 @@
    {
     "dossier": "scenes/voyage-intersideral",
     "nom": "Voyage intersidéral",
+    "moteur": "Three.js"
+   }
+  ]
+ },
+ {
+  "titre": "Personnage qui parle",
+  "texte": "Une soldate marche, salue et parle, ses lèvres suivent la voix. Touchez un bouton pour la faire parler, glissez pour tourner autour.",
+  "credits": "scenes/personnage-voix/credits.txt",
+  "pages": [
+   {
+    "dossier": "scenes/personnage-voix",
+    "nom": "Soldate",
     "moteur": "Three.js"
    }
   ]
