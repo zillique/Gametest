@@ -3,7 +3,7 @@ import math
 SEUILS = ((29, 33), (72, 79))   # metres, les memes que dans ville.js
 MARGE = {'vieille-ville': 5, 'detruite': 0, 'neons': -4, 'tours': -5}   # metres ajoutes au bord, par quartier : ce qui redonne la distance acceptee sur le modele du quartier (V1 a 5 m ; N1 et A1 juges a leur milieu, a 4 et 5 m derriere leur mur)
 AU_CENTRE = ('N1', 'A1')   # modeles acceptes avec la distance a leur milieu ; tous les autres immeubles se jugent a la distance de leur bord
-ELOIGNE = {}   # exceptions, immeuble par immeuble : 'X9': 2. A ajouter quand tour.cjs ou axe.cjs trouve plus de 1,11 %
+ELOIGNE = {'R1': 2}   # exceptions, immeuble par immeuble : 'X9': 2. A ajouter quand tour.cjs ou axe.cjs trouve plus de 1,11 %
 TRIANGLES = {'vieille-ville': (24000, 6000, 1500), 'detruite': (24000, 6000, 1500), 'neons': (20000, 6000, 1500), 'tours': (16000, 6000, 1500)}   # par immeuble. De pres : ce qui se voit d'une chaussee a moins de 33 m, plus une marge ; les modeles en montrent 20 889 (V1), 22 226 (R1), 16 970 (N1) et 8 288 (A1). Le reste ne se voit jamais : ne pas le fabriquer de pres (faces.py)
 DEJA = {'V1': (29272, 5982, 1500), 'N1': (23226, 5978, 1262), 'A1': (21659, 5990, 1474), 'R1': (23783, 4513, 902)}   # modeles acceptes : cout reel, inchange
 MINI = {'neons': 16}   # points de lumiere par metre sous 15 m ; 12 partout ailleurs, 4 au-dessus
