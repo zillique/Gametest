@@ -1,11 +1,11 @@
 // Clavier, souris et doigts. Tout finit dans lis() : { avance, tourne, tir }, et dans les gestes de camera (tourne, recule, vise).
 const TOUCHES = { ArrowUp: 'av', KeyW: 'av', ArrowDown: 'ar', KeyS: 'ar', ArrowLeft: 'g', KeyA: 'g', ArrowRight: 'd', KeyD: 'd', Space: 'tir' };   // codes de position : ZQSD sur un clavier francais, WASD ailleurs
-export function creeCommandes({ zone, manette, bouton, boutonTir, boutonVisee, camera, surLibere = () => {} }) {
+export function creeCommandes({ zone, manette, bouton, boutonTir, boutonVisee, camera, surLibere = () => {}, recommence = () => {} }) {
   const tenues = new Set(), doigts = new Map(), RAYON = 62; let stick = null, clic = false, tirs = 0, ecart = 0; const sens = () => .0022 * (camera.vise ? .35 : 1);
   const cache = () => { manette.style.display = 'none'; };
   const zero = () => { tenues.clear(); for (const d of doigts.values()) d.sur?.classList.remove('appuye'); doigts.clear(); stick = null; clic = false; tirs = 0; ecart = 0; camera.vise = false; boutonVisee.classList.remove('appuye'); cache(); };
   const on = (c, n, f, o) => c.addEventListener(n, f, o);
-  on(window, 'keydown', e => { const t = TOUCHES[e.code]; if (!t || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); if (t === 'tir' && !e.repeat) tirs = 1; tenues.add(e.code); });
+  on(window, 'keydown', e => { if (e.code === 'KeyR' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); if (!e.repeat) recommence(); return; } const t = TOUCHES[e.code]; if (!t || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); if (t === 'tir' && !e.repeat) tirs = 1; tenues.add(e.code); });
   on(window, 'keyup', e => { tenues.delete(e.code); });
   on(window, 'blur', zero); on(window, 'pagehide', zero); on(document, 'visibilitychange', () => { if (document.hidden) zero(); }); on(window, 'contextmenu', e => e.preventDefault());
   // souris : le premier clic la capture, Echap la libere

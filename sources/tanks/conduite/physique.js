@@ -1,5 +1,6 @@
 // Mouvement du tank, sans aucune image : utilisable dans la page, en ligne de commande, et pour plusieurs tanks a la fois.
 // Avant = +z, cap = atan2(dx, dz), gauche = cap qui augmente. Tout avance par pas fixes de 1/60 s.
+import { creeEffacement } from './effacement.js';
 export const PAS = 1 / 60;
 const DEG = Math.PI / 180, borne = (v, a, b) => v < a ? a : v > b ? b : v, vers = (v, but, d) => v < but ? Math.min(but, v + d) : Math.max(but, v - d), tour = a => Math.atan2(Math.sin(a), Math.cos(a));
 export const REGLAGES = {
@@ -76,6 +77,18 @@ export function creePhysique(monde, { x = 0, z = 0, cap = 0, elevMin = () => -8,
   const copie = () => ({ ...s, avance: [...s.avance], dz: s.dz.map(l => [...l]) }); let avant = copie(); const POSE = ['x', 'z', 'cap', 'tourelle', 'elev', 'y', 'tang', 'roul', 'ctang', 'croul'], trace = [], murs = {};
   const ACC = v => G.accel * (1 - G.essouffle * borne(v / G.vmax, 0, 1));
 
+  const prevoir = creeEffacement(monde, G); let vue = null, haute = false, man = null, essaiMan = 0, degage = 0, dernier = -99, fx = { x: 1e9 }, inverse = null, der = 0, tours = 0, deg = false, L = { k: '', x: 0, z: 0, c: 0, t: 0, n: 0, d: 0 }, fait = 0, cle = '';
+
+  // coince, touche tenue : cherche de combien tourner la tourelle (et, s'il le faut, un petit biais de la caisse) pour que le tank reparte de 50 cm dans le sens demande.
+  // Rend la suite de poses, toutes libres, ou null. Appele rarement.
+  function cherche(c, V, biais) {
+    const pose = (r, t, k) => { const a = s.cap + r * k, m = s.cap + r * k / 2, l = .5 * k * c, e = t * Math.min(1, 2 * k); return { ...s, x: s.x + Math.sin(m) * l + Math.cos(m) * e, z: s.z + Math.cos(m) * l - Math.sin(m) * e, cap: a }; }, K = 10, voies = [];
+    for (const r of biais ? [0, .06, -.06, .14, -.14, .26, -.26, .45, -.45] : [0]) for (const t of biais ? [0, .06, -.06, .16, -.16, .3, -.3] : [0]) { let ok = true; for (let k = 1; k <= K && ok; k++) ok = libre(pose(r, t, k / K), V, 1); if (ok) voies.push([Math.abs(r) * 2 + Math.abs(t) * 3, r, t]); } voies.sort((a, b) => a[0] - b[0]);
+    for (const [, r, t] of voies.slice(0, 8)) for (const elev of [s.elev, G.elevMax]) { const bon = q => { for (let k = 1; k <= K; k++) { const a = pose(r, t, k / K); a.tourelle = q.tourelle; a.elev = q.elev; if (!libre(a, V, 2)) return false; } return true; }; const vif = [1, 1];
+      { let ok = true; for (let e = s.elev; e < elev && ok; e += .03) ok = libre({ ...s, elev: e }, V, 2); if (!ok) continue; }
+      for (let j = 0; j <= 90; j++) for (const g of j ? [1, -1] : [1]) { if (!vif[g > 0 ? 0 : 1]) continue; const q = { ...s, tourelle: s.tourelle + g * j * 2 * DEG, elev }; q.elev = Math.max(q.elev, eMin(q)); if (!libre(q, V, 2)) { vif[g > 0 ? 0 : 1] = 0; continue; } if (bon(q)) return { c, r, t, elev: q.elev, tourelle: q.tourelle, k: 0, x: s.x, z: s.z, cap: s.cap }; } }
+    return null; }
+
   // cmd : { avance -1..1, tourne -1..1 (gauche +), point: [x, y, z] vise ou null, tir }
   function pas(cmd = {}) {
     avant = copie(); s.n++; const d = PAS, gaz = s.coupe ? 0 : borne(cmd.avance || 0, -1, 1), dir = s.coupe ? 0 : borne(cmd.tourne || 0, -1, 1);
@@ -89,12 +102,20 @@ export function creePhysique(monde, { x = 0, z = 0, cap = 0, elevMin = () => -8,
     const wm = Math.min(G.rotation, G.lateral / Math.max(.01, Math.abs(s.v))), wb = dir * wm, plusVite = wb * s.w >= 0 && Math.abs(wb) > Math.abs(s.w); s.w = vers(s.w, wb, (plusVite ? wm / G.etablie : Math.max(wm, Math.abs(s.w)) / G.arretee) * d); if (Math.abs(s.w) > wm) s.w = Math.sign(s.w) * wm;
     const V = monde.autour(s.x, s.z, 7.2), q0 = { x: s.x, z: s.z, cap: s.cap };
     s.touche = false;
+    // la tourelle regarde ou va le tank et s'efface devant ce que le canon toucherait ; le tank ne ralentit que si elle n'a pas le temps, et ne s'arrete que si aucune direction ne passe
+    { const n = Math.sign(gaz) + '/' + Math.sign(dir); if (!s.coupe && s.butT !== undefined && (Math.abs(s.v) > .05 || gaz) && !(s.sort > 0)) { if (!vue || n !== cle || s.n % 4 === 0) { cle = n; fait = 0; const o = { but, freine: but === 0 && gaz !== 0, dir, visT: s.butT, visE: s.butE || 0 }, coque = (x, z, cap) => libre({ ...s, x, z, cap }, monde.autour(x, z, 4.2), 1); vue = prevoir(s, { ...o, seul: haute }, coque);
+          if (haute && vue.lam >= .7) haute = false; else if (haute || !vue.passe) { const h = prevoir(s, { ...o, visE: G.elevMax, seul: true }, coque); haute = h.passe; if (haute) { if (s.elev < G.elevMax - .02) h.arret = Math.min(h.arret, vue.arret); h.gene = true; h.but ??= s.butT; h.elev = G.elevMax; vue = h; } } } } else { vue = null; haute = false; }
+      s.efface = !!vue?.gene; if (vue?.gene && !(s.fixe > .3)) { let l = Infinity; if (vue.lam < 1) l = Math.max(.6, Math.abs(v0) - (vue.lam > .6 ? 0 : vue.lam > .4 ? 3 : G.frein) * d); if (vue.arret < 1e9) l = Math.min(l, Math.max(0, (vue.arret - fait - .1) / .15)); l = Math.max(l, Math.abs(v0) - Math.max(10, Math.abs(v0) / .12) * d); if (Math.abs(s.v) > l) { s.v = Math.sign(s.v) * l; s.a = 0; } } }
     // 3. relief et balancement : s'ils poussaient le canon dans un mur, ils attendent
     { const g = [s.y, s.tang, s.roul], o = G.assise, av = 2 / o * s.v, p = plan({ x: s.x + Math.sin(s.cap) * av, z: s.z + Math.cos(s.cap) * av, cap: s.cap + s.w * 2 / o });   // le relief est lu un peu en avance, pour que l'adoucissement ne fasse pas retard
       const suit = (v, b, r) => { const e = v - b, t = (r + o * e) * d, k = Math.exp(-o * d); return [b + (e + t) * k, (r - o * t) * k]; }; [s.y, s.vy] = suit(s.y, p.y, s.vy); [s.tang, s.vt] = suit(s.tang, p.t, s.vt); [s.roul, s.vr] = suit(s.roul, p.r, s.vr);
       if (!libre(s, V, 2)) { const q = { ...s }; if (repousse(q, V, 1, .3, 0, .01)) { s.x = q.x; s.z = q.z; s.tourelle = q.tourelle; s.touche = true; } else { [s.y, s.tang, s.roul] = g; s.vy = s.vt = s.vr = 0; } }
       const am = s.acc || 0, bt = (am * s.v < 0 ? G.tangage[1] : G.tangage[0]) * am, br = G.roulis * s.v * s.w, h = [s.ctang, s.croul]; for (const [k, r, b] of [['ctang', 'vct', bt], ['croul', 'vcr', br]]) { s[r] += (G.ressort ** 2 * (b - s[k]) - 2 * G.amorti * G.ressort * s[r]) * d; s[k] += s[r] * d; }
       if (!libre(s, V, 2)) { [s.ctang, s.croul] = h; s.vct = s.vcr = 0; } }
+    if (gaz && Math.sign(gaz) !== der) { if (der) inverse = { x: s.x, z: s.z }; der = Math.sign(gaz); tours = 0; deg = false; }   // la ou le joueur a change de sens
+    // coince : la tourelle se redresse, puis le tank se degage
+    if (man && (Math.sign(gaz) !== man.c)) man = null; if (gaz && Math.sign(gaz) !== degage && degage) degage = 0; if (!man && gaz && s.fixe > (s.sort > 0 ? .9 : .4) && s.n >= essaiMan) { essaiMan = s.n + 45; const c = Math.sign(gaz); const o = inverse; if (c * (s.entree || c) < 0 || o && Math.hypot(o.x - s.x, o.z - s.z) < .6) degage = c; man = cherche(c, V, degage === c); if (man) s.sort = 0; }
+    if (man) { s.v = Math.sign(gaz) * 1e-3; s.w = s.a = 0; }
     // 4. deplacement, en petits morceaux de 7 cm au plus
     if (s.sort > 0) { s.v = Math.sign(gaz) * 1e-3; s.w = 0; s.a = 0; }   // en train de ressortir : la marche normale attend
     let bute = false; const n = Math.max(1, Math.ceil(Math.abs(s.v) * d / .07)); let faitV = 0, faitW = 0;
@@ -107,11 +128,20 @@ export function creePhysique(monde, { x = 0, z = 0, cap = 0, elevMin = () => -8,
     }
     if (bute) { // choc de front : arret net ; en biais, le tank perd peu a peu sa vitesse en raclant
       const f = faitV / d; if (Math.abs(f) < Math.abs(s.v) - 1e-6) { const k = f / s.v; if (k < .4) { s.a = 0; s.v = Math.abs(f) < .01 ? 0 : f; } else s.v -= (s.v - f) * .35; } if (Math.abs(faitW) < Math.abs(s.w * d) - 1e-9) s.w = faitW / d; }
+    // touches tenues contre un mur : un aller-retour est refuse, le tank attend un peu puis repart en douceur dans l'autre sens ; s'il hesite sur place, il attend de plus en plus
+    { const k = Math.sign(gaz) + '/' + Math.sign(dir), dx = s.x - q0.x, dz = s.z - q0.z, dc = s.cap - q0.cap, l = Math.hypot(dx, dz); if (s.touche) dernier = s.n; if (k !== L.k || s.n - dernier > 20 || s.sort > 0) { L.k = k; L.x = L.z = L.c = L.t = L.n = L.d = 0; }
+      const rev = dx * L.x + dz * L.z < 0 && l > 1e-5 || dc * L.c < 0 && Math.abs(dc) > 2e-6; if (rev && L.t < .3 * 2 ** L.n && libre({ ...s, ...q0, tourelle: avant.tourelle }, V)) { L.t += d; s.x = q0.x; s.z = q0.z; s.cap = q0.cap; s.tourelle = avant.tourelle; s.v = s.a = s.w = 0; faitV = faitW = 0; }
+      else { if (rev) { L.n = L.d < .05 ? Math.min(6, L.n + 1) : 0; L.x = L.z = L.c = L.t = L.d = 0; } L.d += l + Math.abs(dc) * 2; if (l > 1e-6) { L.x = dx / l; L.z = dz / l; } if (Math.abs(dc) > 1e-6) L.c = Math.sign(dc); }
+      if (gaz && Math.hypot(s.x - fx.x, s.z - fx.z) < .03 && Math.abs(tour(s.cap - fx.c)) < .03 && Math.sign(gaz) === fx.g) s.fixe = (s.fixe || 0) + d; else { s.fixe = 0; fx = { x: s.x, z: s.z, c: s.cap, g: Math.sign(gaz) }; } }
+    fait += Math.abs(faitV);
+    if (man) { s.touche = true; const q = { ...s, elev: vers(s.elev, man.elev, G.canon * d), tourelle: s.tourelle + borne(tour(man.tourelle - s.tourelle), -G.tourelle * d, G.tourelle * d) }; q.elev = Math.max(q.elev, eMin(q));
+      if (Math.abs(q.elev - man.elev) < .002 && Math.abs(tour(q.tourelle - man.tourelle)) < .002) { man.k = Math.min(1, man.k + (man.va = Math.min(1.2, (man.va || 0) + 3 * d)) * d / .5 / (1 + Math.abs(man.r) * 3 + Math.abs(man.t) * 3)); const a = man.cap + man.r * man.k, m = man.cap + man.r * man.k / 2, l = .5 * man.k * man.c, e = man.t * Math.min(1, 2 * man.k); q.x = man.x + Math.sin(m) * l + Math.cos(m) * e; q.z = man.z + Math.cos(m) * l - Math.sin(m) * e; q.cap = a; }
+      if (libre(q, V)) { faitV = Math.hypot(q.x - s.x, q.z - s.z) * man.c; for (const n of ['x', 'z', 'cap', 'tourelle', 'elev']) s[n] = q[n]; if (man.k >= 1) { deg = true; s.v = man.va * .5 / (1 + Math.abs(man.r) * 3 + Math.abs(man.t) * 3) * man.c; man = null; } } else man = null; }
     s.acc = borne((s.v - v0) / d, -9, 9);
     // coince (canon pris entre deux objets) : en marche inverse, le tank ressort par la ou il est entre, au pas
     { const t = trace[trace.length - 1], loin = t ? Math.hypot(s.x - t.x, s.z - t.z) + Math.abs(tour(s.cap - t.cap)) * 2 + Math.abs(tour(s.tourelle - t.tourelle)) : 9; if (!bute || !gaz || Math.abs(faitV) > 1e-4 || Math.abs(s.cap - q0.cap) > 1e-4) s.pris = 0; else s.pris = (s.pris || 0) + d;
       const c = Math.sign(gaz), la = o => o && Math.hypot(o.x - s.x, o.z - s.z) < .15 && Math.abs(tour(o.cap - s.cap)) < .1; if (s.pris > .1) murs[c] = { x: s.x, z: s.z, cap: s.cap };   // ou il a ete arrete, dans chaque sens
-      if (s.pris > .4 && !s.sort && (c * s.entree < 0 || la(murs[-c]))) { s.sort = 1; s.sens2 = c; delete murs[1]; delete murs[-1]; } if (s.sort && c !== s.sens2) s.sort = 0; if (s.sort < 0 || (s.sort > 0 && !t)) { s.sort = 0; s.entree = c; }
+      if (s.pris > .4 && !s.sort && !man && s.fixe > .9 && tours < 2 && (inverse && Math.hypot(inverse.x - s.x, inverse.z - s.z) < .3) && (c * s.entree < 0 || degage === c || la(murs[-c]))) { s.sort = 1; if (deg) tours++; /* deja degage deux fois : il reste ou il est, sans va-et-vient */ s.sens2 = c; delete murs[1]; delete murs[-1]; } if (s.sort && c !== s.sens2) s.sort = 0; if (s.sort < 0 || (s.sort > 0 && !t)) { s.sort = 0; s.entree = c; }
       if (s.sort > 0 && t) { // la pose entiere d'alors etait libre : on y revient par petits pas, ou d'un cran de quelques cm quand le chemin droit entre les deux accroche
         const duree = Math.max(Math.hypot(s.x - t.x, s.z - t.z), Math.abs(tour(s.cap - t.cap)) / (25 * DEG), Math.abs(tour(s.tourelle - t.tourelle)) / G.tourelle, Math.abs(s.elev - t.elev) / G.canon, 1e-6), va = k => { const q = { ...s }; for (const n of POSE) q[n] = s[n] + (/cap|tourelle/.test(n) ? tour(t[n] - s[n]) : t[n] - s[n]) * k; return q; };
         s.cran = (s.cran || 0) + d; let q = va(Math.min(1, d / duree)), fini = d >= duree; if (!libre(q, V)) { q = null; if (s.cran >= duree) { q = va(1); fini = true; } } if (q && libre(q, V)) { s.touche = true; s.sort -= Math.hypot(q.x - s.x, q.z - s.z) + 1e-4; for (const n of POSE) s[n] = q[n]; s.vy = s.vt = s.vr = s.vct = s.vcr = 0; s.butT = undefined; s.cran = 0; } if (fini) trace.pop(); }
@@ -123,7 +153,7 @@ export function creePhysique(monde, { x = 0, z = 0, cap = 0, elevMin = () => -8,
     // 6. tourelle et canon : vers le point vise, a leur vitesse, sans entrer dans un mur
     s.canonBloque = false; if (cmd.point && !s.coupe) {
       const B = base(s, true), P = [cmd.point[0] - s.x, cmd.point[1] - s.y, cmd.point[2] - s.z], l = B[0][0] * P[0] + B[0][1] * P[1] + B[0][2] * P[2], y = B[1][0] * P[0] + B[1][1] * P[1] + B[1][2] * P[2], f = B[2][0] * P[0] + B[2][1] * P[1] + B[2][2] * P[2], r = Math.hypot(l, f); if (r > .5) { s.butT = s.cap + Math.atan2(l, f); s.butE = Math.atan2(y - 1.9, Math.max(1.5, r - 1.02)); } }
-    if (s.butT !== undefined && !s.coupe) { const e = tour(s.butT - s.tourelle), dt = borne(e, -G.tourelle * d, G.tourelle * d), a = s.tourelle - s.cap, sg = Math.sign(e); let bas = -90; for (const k of [0, 4, 8]) bas = Math.max(bas, elevMin((a + dt) / DEG + k * sg)); const de = borne(borne(s.butE, bas * DEG, G.elevMax) - s.elev, -G.canon * d, G.canon * d);
+    if (s.butT !== undefined && !s.coupe && !man && !(s.sort > 0)) { const e = tour((s.efface ? vue.but : s.butT) - s.tourelle), dt = borne(e, -G.tourelle * d, G.tourelle * d), a = s.tourelle - s.cap, sg = Math.sign(e); let bas = -90; for (const k of [0, 4, 8]) bas = Math.max(bas, elevMin((a + dt) / DEG + k * sg)); const de = borne(borne(s.efface && vue.elev || s.butE, bas * DEG, G.elevMax) - s.elev, -G.canon * d, G.canon * d);
       const essai = (kt, ke) => { const q = { ...s, tourelle: s.tourelle + dt * kt, elev: s.elev + de * ke }; q.elev = borne(Math.max(q.elev, eMin(q)), -Math.PI, G.elevMax); return q.elev - s.elev <= G.canon * d + 1e-9 && libre(q, V, 2) ? q : null; };
       let q = essai(1, 1); if (!q) { if (Math.abs(e) > .003) s.canonBloque = true; let k = 0; for (const m of [.5, .25, .125]) if (essai(k + m, 1)) k += m; q = (k && essai(k, 1)) || essai(1, 0) || essai(0, 1); } if (q) { s.tourelle = q.tourelle; s.elev = q.elev; } }
     { const m = eMin(s); if (s.elev < m) s.elev = Math.min(m, G.elevMax); }
@@ -135,7 +165,7 @@ export function creePhysique(monde, { x = 0, z = 0, cap = 0, elevMin = () => -8,
   // position dessinee, entre l'avant-dernier et le dernier pas ; k de 0 a 1
   const NOMS = ['x', 'z', 'cap', 'y', 'tang', 'roul', 'ctang', 'croul', 'tourelle', 'elev', 'recul', 'v', 'w'];
   function entre(k) { const o = { ...s, avance: [0, 1].map(i => avant.avance[i] + (s.avance[i] - avant.avance[i]) * k), dz: s.dz.map((l, c) => l.map((v, i) => avant.dz[c][i] + (v - avant.dz[c][i]) * k)) }; for (const n of NOMS) o[n] = avant[n] + (s[n] - avant[n]) * k; return o; }
-  const place = (x, z, cap) => { Object.assign(s, { x, z, cap, v: 0, w: 0, a: 0, acc: 0, vy: 0, vt: 0, vr: 0, ctang: 0, croul: 0, vct: 0, vcr: 0, tourelle: cap, elev: 0, sens: 0, arret: 1, recul: 0, tir: -99, butT: undefined, sort: 0, pris: 0, entree: 0 }); trace.length = 0; delete murs[1]; delete murs[-1]; const p = plan(s); s.y = p.y; s.tang = p.t; s.roul = p.r; avant = copie(); };
+  const place = (x, z, cap) => { Object.assign(s, { x, z, cap, v: 0, w: 0, a: 0, acc: 0, vy: 0, vt: 0, vr: 0, ctang: 0, croul: 0, vct: 0, vcr: 0, tourelle: cap, elev: 0, sens: 0, arret: 1, recul: 0, tir: -99, butT: undefined, sort: 0, pris: 0, entree: 0 }); trace.length = 0; vue = man = null; haute = false; degage = essaiMan = 0; inverse = null; der = tours = 0; deg = false; delete murs[1]; delete murs[-1]; const p = plan(s); s.y = p.y; s.tang = p.t; s.roul = p.r; avant = copie(); };
   return { etat: s, voir: q => contacts(q, monde.autour(q.x, q.z, 7.2)), pas, entre, place, contacts: () => contacts(s, monde.autour(s.x, s.z, 7.2)), libre: q => libre({ ...s, ...q }, monde.autour(q.x ?? s.x, q.z ?? s.z, 7.2)), plan, sols, reglages: G };
 }
 

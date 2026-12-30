@@ -4,6 +4,7 @@ import { obstacles } from '../maquette/boucle.js';
 import { tousLesImmeubles, hauteurTotale, rad, relief, paves } from '../maquette/commun.js';
 
 const lisse = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+const EBOULIS = [0, 0, 4.95, 5];   // eboulis du viaduc : decalage x, z, demi-tailles
 const TALUS = .35;   // gravats : au-dela de cette hauteur ils sont solides, en dessous le tank roule dessus
 
 // retrouve disque ou boite a partir de { x, z, r, f } ; r = rayon du disque ou demi-diagonale de la boite
@@ -30,6 +31,9 @@ export function creeMonde(p, saillies) {
   const solides = obstacles(p).map(o => { const s = { nom: o.nom, x: o.x, z: o.z, ...lisForme(o), h: 0 }; s.h = haut(o); for (let i = 0; i < 40; i++) { const a = i * 2.4, d = o.r * (.2 + i / 25), q = [o.x + Math.cos(a) * d, o.z + Math.sin(a) * d]; if (Math.abs(distanceA(s, ...q) - o.f(q)) > 1e-6) throw new Error('forme mal relue : ' + o.nom); } return s; });
   // gravats : le tas s'affine vers le bord. Solide tant qu'il depasse TALUS, relief en dessous ; les petits tas absents de obstacles() sont ajoutes
   const tas = p.gravats.map(g => { const k = Math.max(0, 1 - (TALUS / g.h) ** 1.25); let s = solides.find(s => s.nom.startsWith('gravats') && Math.hypot(s.x - g.x, s.z - g.z) < .01); const rs = g.r * k; if (!s && rs > .15) { s = { nom: `gravats ${g.immeuble}`, x: g.x, z: g.z, type: 'disque', r: 0, h: g.h * 1.1, ajoute: true }; solides.push(s); } if (s) s.r = Math.max(s.r, rs); return { ...g, plafond: TALUS }; });
+
+  // ajout de la conduite : eboulis au pied de la breche du viaduc
+  { for (const v of R('viaduc')) solides.push({ nom: 'eboulis du viaduc', x: v.x + EBOULIS[0], z: (v.breche[0] + v.breche[1]) / 2 + EBOULIS[1], type: 'boite', a: EBOULIS[2], b: EBOULIS[3], ux: 1, uz: 0, r: Math.hypot(EBOULIS[2], EBOULIS[3]), h: 1.7, ajoute: true }); }
 
   // ce qui pend au-dessus de la rue : boites alignees sur les axes, pour la camera et le canon
   const pendus = [], pend = (nom, x0, y0, z0, x1, y1, z1) => pendus.push({ nom, x0: Math.min(x0, x1), x1: Math.max(x0, x1), y0: Math.min(y0, y1), y1: Math.max(y0, y1), z0: Math.min(z0, z1), z1: Math.max(z0, z1) });
@@ -72,6 +76,22 @@ export function creeMonde(p, saillies) {
     if (sol && d[1] < 0) { let t = o[1] / -d[1]; for (let i = 0; i < 6; i++) t = (o[1] - hauteur(o[0] + d[0] * t, o[2] + d[2] * t)) / -d[1]; if (t > 0 && t < m) { m = t; qui = { nom: 'sol' }; } }
     return { t: m, qui, point: [o[0] + d[0] * m, o[1] + d[1] * m, o[2] + d[2] * m] };
   }
+  // meme chose pour beaucoup de rayons partant du meme point o, jusqu'a R metres : les objets proches ne sont tries qu'une fois. Rend coup(dx, dy, dz, max) = distance libre
+  const tampons = [0, 1].map(() => new Float64Array(4096 * 11));
+  function pinceau(o, R, marge, garde, vx = 0, vz = 0, serie = 0) { let n = 0; const T = tampons[serie]; // vx, vz : ne garder que ce qui est a moins de 50 degres environ de cette direction
+    const hors = (cx, cz, r) => { if (!vx && !vz) return false; const f = cx * vx + cz * vz, l = Math.abs(cx * vz - cz * vx); return l * .62 - f * .78 > r * 1.01; };
+    for (const s of autour(o[0], o[2], R + marge)) { if (s.bas || !garde(s)) continue; const cx = s.x - o[0], cz = s.z - o[2], disque = s.type === 'disque'; if (Math.hypot(cx, cz) - s.r > R + marge || hors(cx, cz, s.r + marge)) continue; const k = n++ * 11; T[k] = disque ? 0 : 1; T[k + 1] = cx; T[k + 2] = cz; T[k + 3] = s.h + marge - o[1]; if (disque) { T[k + 4] = cx * cx + cz * cz - (s.r + marge) ** 2; } else { T[k + 4] = s.ux; T[k + 5] = s.uz; T[k + 6] = -(cx * s.ux + cz * s.uz); T[k + 7] = -(cz * s.ux - cx * s.uz); T[k + 8] = s.a + marge; T[k + 9] = s.b + marge; } T[k + 10] = s.r + marge; if (n > 4000) break; }
+    const I = Math.floor((o[0] - R) / Q), I1 = Math.floor((o[0] + R) / Q), J0 = Math.floor((o[2] - R) / Q), J1 = Math.floor((o[2] + R) / Q); tourP++; for (let i = I; i <= I1; i++) for (let j = J0; j <= J1; j++) for (const s of casesP.get(cle(i, j)) || []) { if (s.vu === tourP) continue; s.vu = tourP; if (!garde(s) || s.y0 - marge > o[1] + R || s.y1 + marge < o[1] - 3 || n > 4000 || hors((s.x0 + s.x1) / 2 - o[0], (s.z0 + s.z1) / 2 - o[2], Math.hypot(s.x1 - s.x0, s.z1 - s.z0) / 2 + marge * 1.5)) continue; const k = n++ * 11; T[k] = 2; T[k + 1] = s.x0 - marge - o[0]; T[k + 2] = s.x1 + marge - o[0]; T[k + 3] = s.y0 - marge - o[1]; T[k + 4] = s.y1 + marge - o[1]; T[k + 5] = s.z0 - marge - o[2]; T[k + 6] = s.z1 + marge - o[2]; }
+    return (dx, dy, dz, max) => { let m = max; const ix = 1 / (dx || 1e-12), iy = 1 / (dy || 1e-12), iz = 1 / (dz || 1e-12); for (let k = 0, f = n * 11; k < f; k += 11) { let a, b, u, v;
+      if (T[k] === 2) { u = T[k + 1] * ix; v = T[k + 2] * ix; if (u < v) { a = u; b = v; } else { a = v; b = u; } u = T[k + 3] * iy; v = T[k + 4] * iy; if (u > v) { const w = u; u = v; v = w; } if (u > a) a = u; if (v < b) b = v; if (a > b || a > m) continue; u = T[k + 5] * iz; v = T[k + 6] * iz; if (u > v) { const w = u; u = v; v = w; } if (u > a) a = u; if (v < b) b = v; }
+      else { const cx = T[k + 1], cz = T[k + 2], e = cx * dx + cz * dz, l2 = dx * dx + dz * dz, h = T[k + 3]; const r = T[k + 10], w = cx * dz - cz * dx; if (w * w > r * r * l2) continue;
+        if (T[k] === 0) { const D = e * e - l2 * T[k + 4]; if (D < 0 || !l2) continue; const q = Math.sqrt(D); a = (e - q) / l2; b = (e + q) / l2; }
+        else { const p = 1 / (dx * T[k + 4] + dz * T[k + 5] || 1e-12), q = 1 / (dz * T[k + 4] - dx * T[k + 5] || 1e-12); u = (T[k + 6] * -1 - T[k + 8]) * p; v = (-T[k + 6] + T[k + 8]) * p; if (u < v) { a = u; b = v; } else { a = v; b = u; } u = (-T[k + 7] - T[k + 9]) * q; v = (-T[k + 7] + T[k + 9]) * q; if (u > v) { const w2 = u; u = v; v = w2; } if (u > a) a = u; if (v < b) b = v; }
+        if (dy > 0) { if (h * iy < b) b = h * iy; } else if (h < 0 && h * iy > a) a = h * iy; }
+      if (a > b || b < 0) continue; if (a < 0) a = 0; if (a < m) m = a; } return m; }; }
+  // un point est-il a moins de m d'un solide ou d'une chose qui pend (m : 1,2 au plus)
+  const colle = ([x, y, z], m) => { for (const s of autour(x, z, m)) if (!s.bas && y < s.h + m && distanceA(s, x, z) < m) return true; for (let i = Math.floor((x - m) / Q); i <= Math.floor((x + m) / Q); i++) for (let j = Math.floor((z - m) / Q); j <= Math.floor((z + m) / Q); j++) for (const s of casesP.get(cle(i, j)) || []) if (x > s.x0 - m && x < s.x1 + m && y > s.y0 - m && y < s.y1 + m && z > s.z0 - m && z < s.z1 + m) return true; return false; };
+  const fils = (x, z) => (casesP.get(cle(Math.floor(x / Q), Math.floor(z / Q))) || []).filter(s => /cable|fanions/.test(s.nom));
   const liste = () => { const n = {}; for (const s of solides) { const k = ims[s.nom] ? 'immeuble' : s.nom.replace(/^(gravats) .*/, '$1').replace(/^(taxi|berline|petite|camionnette) .*/, 'voiture $1'); (n[k] ||= []).push(s.h); } return Object.entries(n).map(([k, l]) => `${k} : ${l.length}, hauteur ${Math.min(...l).toFixed(1)}${Math.max(...l) - Math.min(...l) > .05 ? ' a ' + Math.max(...l).toFixed(1) : ''} m`); };
-  return { plan: p, solides, pendus, basses, autour, hauteur, rayon, liste };
+  return { plan: p, solides, pendus, basses, autour, hauteur, rayon, pinceau, fils, colle, liste };
 }

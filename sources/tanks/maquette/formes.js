@@ -29,6 +29,8 @@ export class Lot {
     const P = COINS.map(c => v.set(o[0] + c[0] * sx / 2, o[1] + c[1] * sy / 2, o[2] + c[2] * sz / 2).applyMatrix4(M).toArray());
     for (const [i, n] of FACES) { const w = v.set(...n).transformDirection(M).toArray(); this.tri(k, P[i[0]], P[i[1]], P[i[2]], w, col); this.tri(k, P[i[0]], P[i[2]], P[i[3]], w, col); }
   }
+  // morceau : brique ou debris libre. Dessine comme une boite, sauf si on a prepare une liste (la page de conduite les dessine a part pour pouvoir les ecraser)
+  morceau(...a) { if (this.morceaux) this.morceaux.push(a); else this.boite(...a); }
   cyl(k, F, x, y, z, r0, r1, h, n, col, R, bouts = true) { // axe y, pose sur y
     col = lin(col); const M = R ? X(F, T(x, y, z), R) : X(F, T(x, y, z)), s = (r0 - r1) / h, A = [], B = [], N = [];
     for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, c = Math.sin(a), d = Math.cos(a); A.push(new Vector3(c * r0, 0, d * r0).applyMatrix4(M).toArray()); B.push(new Vector3(c * r1, h, d * r1).applyMatrix4(M).toArray()); N.push(new Vector3(c, s, d).normalize().transformDirection(M).toArray()); }
