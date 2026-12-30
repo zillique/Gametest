@@ -39,6 +39,7 @@ def modele(nom, fabrique, dens=16):
     for q in niv:
         q.range(W) if q.cartes else setattr(q, 'W', 1) or setattr(q, 'H', 1)
     MODELES[nom] = dict(cartes=[(c, c.x, c.y) for c in g.cartes], w=g.W, h=g.H, niveaux=[q.tableaux() for q in niv]); return MODELES[nom]
+saute = lambda y, h, page: y if y // page == (y + h - 1) // page else (y // page + 1) * page   # rangee qui deborderait de la page : elle commence la suivante
 def aire(c): c = np.asarray(c); d = np.roll(c, -1, 0); return (c[:, 0] * d[:, 1] - d[:, 0] * c[:, 1]).sum() / 2
 def lisse(li, tol):   # points utiles d'une ligne brisee
     g = {0, len(li) - 1}; pile = [(0, len(li) - 1)]
@@ -193,12 +194,13 @@ class Forge:
         """la pluie a coule sous cette ligne : trainee sombre sur ce qui est dessous"""
         s.coul.append(np.r_[(M @ [x0, y, 0, 1])[:3], (M @ [x1, y, 0, 1])[:3], M[:3, 2], lon, force])
     # rangement des petites cartes dans une seule image, 1 point de marge
-    def range(s, W):
+    def range(s, W, page=None):   # page : hauteur d'une page de lumiere. Une rangee ne passe jamais d'une page a l'autre : un gros immeuble tient sur plusieurs pages
         blocs = {id(c.bloc[0]): c.bloc[0] for c in s.cartes if c.bloc}; o = sorted([c for c in s.cartes if not c.bloc] + list(blocs.values()), key=lambda c: (-(c['h'] if isinstance(c, dict) else c.h + 2), -(c['w'] if isinstance(c, dict) else c.w + 2))); x = y = rang = 0
         for c in o:
             di = isinstance(c, dict); w, h = (c['w'], c['h']) if di else (c.w + 2, c.h + 2)
             if w > W: raise SystemExit(f'carte trop large {w}')
             if x + w > W: x = 0; y += rang; rang = 0
+            if page and x == 0: assert h <= page, 'carte plus haute qu une page'; y = saute(y, h, page)
             if di: c['x'], c['y'] = x, y
             else: c.x, c.y = x + 1, y + 1
             x += w; rang = max(rang, h)
@@ -213,20 +215,21 @@ class Forge:
             elif id(c.bloc[0]) in vus: vus[id(c.bloc[0])]['cartes'].append(c)
             else: q = c.bloc[0]; out.append(dict(x=q['x'], y=q['y'], w=q['w'], h=q['h'], bloc=1, cartes=[c])); vus[id(q)] = q['un'] = out[-1]
         return out
-    def reduit(s, W, choix):   # choix : (largeur, hauteur) de chaque morceau, dans l'ordre de unites()
+    def reduit(s, W, choix, page=None):   # choix : (largeur, hauteur) de chaque morceau, dans l'ordre de unites()
         U = s.unites(); x = y = rang = 0
         for u, (w, h) in zip(U, choix): u['w2'], u['h2'] = int(w), int(h)
         for u in sorted(U, key=lambda u: (-(u['h2'] + 2 * (not u['bloc'])), -(u['w2'] + 2 * (not u['bloc'])))):
             m = 0 if u['bloc'] else 1; w, h = u['w2'] + 2 * m, u['h2'] + 2 * m
             if x + w > W: x = 0; y += rang; rang = 0
+            if page and x == 0: y = saute(y, h, page)
             u['x2'], u['y2'] = x + m, y + m; x += w; rang = max(rang, h)
         s.H2 = (y + rang + 3) // 4 * 4
         for u in U:   # ancienne place -> nouvelle : a * x + b, bords exacts
             for k, n in (('x', 'w'), ('y', 'h')): a = u[n + '2'] / u[n] if u['bloc'] else (u[n + '2'] - 1) / (u[n] - 1); u['a' + k] = a; u['b' + k] = u[k + '2'] if u['bloc'] else u[k + '2'] + .5 - .5 * a
         s.red = U; return s.H2
-    def releve(s, dy, page, num=0):
+    def releve(s, dy, page, num=0):   # dy et num : une valeur, ou une par tranche de page quand l'immeuble en prend plusieurs
         """les exemplaires : 24 nombres chacun : matrice 3x4 par colonnes, place de lumiere (x, y, l, h), decalage de matiere (x, y, etirement), pli, teinte, 0. num : page de lumiere, ajoutee par 2 a x"""
-        out = {}
+        out = {}; dys, nums = ([v] if np.isscalar(v) else v for v in (dy, num))
         for b in s.poses:
             m = MODELES[b['nom']]
             if hasattr(s, 'red'):
@@ -234,7 +237,7 @@ class Forge:
                 else: u = s.cartes[b['carte']].un; x, y, w, h = b['lm']; x, y, w, h = u['ax'] * x + u['bx'], u['ay'] * y + u['by'], u['ax'] * w, u['ay'] * h
             elif b['bloc']: x, y, w, h = b['bloc']['x'], b['bloc']['y'], m['w'], m['h']
             else: c = s.cartes[b['carte']]; x, y, w, h = b['lm']; x += c.x; y += c.y
-            out.setdefault(b['nom'], []).append(np.r_[b['M'][:3, :4].T.ravel(), x / page + 2 * num, (y + dy) / page, w / page, h / page, b['uv'], b['pli'], b['teinte'], 0.])
+            t = min(int(y // page), len(dys) - 1); y -= t * page; out.setdefault(b['nom'], []).append(np.r_[b['M'][:3, :4].T.ravel(), x / page + 2 * nums[t], (y + dys[t]) / page, w / page, h / page, b['uv'], b['pli'], b['teinte'], 0.])
         return {k: np.array(v, '<f4') for k, v in out.items()}
     def deplie(s):
         """les memes exemplaires en triangles dans le monde, pour le calcul de la lumiere"""

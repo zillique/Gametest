@@ -63,6 +63,13 @@
 - Rails tordus de nouveau sur le passage du tank, à 1,83 m de haut (30/12/2026) : la rue refaite redessinait des rails que la conduite avait retirés, sans liste commune. Contrôle : sur toute la chaussée, le rail dépasse le sol de 5 cm au plus ; tout objet de plus de 20 cm absent de plan.json est écrit dans `etape2/obstacles_rue.json`, à 1 m au moins du passage du tank.
 - Débris qui surgissent dans la rue, 2,04 % de l'image d'un coup (30/12/2026) : la distance était mesurée depuis le milieu d'une rue de 35 m, donc des débris proches changeaient de détail. Contrôle : `etape2/axe.cjs`, tous les mètres dans les deux sens, 1,11 % au plus par changement et aucun débris qui apparaît à moins de 25 m du joueur.
 - Rails en pointillés pour la deuxième fois (30/12/2026) : le rail avait une hauteur fixe et le sol creusé passait par-dessus, surtout dans les niveaux de détail simplifiés. Contrôle : rail comparé tous les centimètres au sol dessiné, aux 3 niveaux, 1 cm au moins au-dessus partout hors des deux bouts enfouis.
+- Budget qui ne compte pas comme le jeu (30/12/2026) : distance prise au milieu des immeubles, ennemi à 15 000 triangles au lieu de 60 000, murs trop bas d'un étage, image trop étroite ; 596 000 annoncés, environ 653 000 réels. Cause : règles recopiées au lieu d'être partagées. Contrôle : `etape2/budget.py` et `scene.py` lisent `limites.py`, 600 000 au plus, sortie en erreur sinon.
+- Chiffre écrit sans calcul derrière (30/12/2026) : 145 appels de dessin annoncés, 264 calculés sans rien changer ; reflets à 7 Mo pour 30 réels. Contrôle : `appels.cjs` mesure la page, `budget.py` calcule la ville ; chaque nombre de la fiche sort d'un programme.
+- Chiffres pas mis à jour partout (30/12/2026) : 48 pages dans un tableau, 50 dans un autre, temps de carte et enseigne de N5 faux. Contrôle : après chaque correction, chercher l'ancien nombre dans FICHE-VILLE.md et BUDGET.md, 0 reste.
+- Contrôle écrit pour quatre immeubles nommés (30/12/2026) : les suivants seraient passés sans être mesurés. Contrôle : `controle.py` prend ses noms dans `lots.json`, une mesure absente est une faute, et `essais_fautifs.py` montre que chaque faute est refusée.
+- Formes comparées à une copie arrondie à 25 cm pour des tolérances de 2 à 20 cm (30/12/2026). Contrôle : `formes.py` compare à la vraie géométrie de la maquette, 0 faute.
+- Ressemblance cherchée seulement entre voisins (30/12/2026) : V3 et V7, face à face, trop proches. Contrôle : trois différences avec chaque voisin et avec celui d'en face, couleur non comptée, et vis-à-vis côte à côte dans l'essai à l'aveugle.
+- Lot lancé sans critères ni essai sur téléphone écrits (30/12/2026). Contrôle : tableau « Critères d'un lot » rempli avant la carte ; 3 minutes sur téléphone après le lot 1, 95 % des images sous 33 ms.
 
 ## Demande 14 (29/12/2026)
 « oui parfait. ne pas oublier, pour alleger que les précalcul seront fait et télécharger sur le guithub pour ne garder en calcu len corus de jeu que ce qui est mobile, comme nous l'avons vu »
@@ -98,3 +105,9 @@
 - Seuil de lumière de A1 remplacé par 8 au lieu des 12 de la fiche (30/12/2026). Contrôle : recopier le seuil de la fiche, jamais de mémoire.
 - Pire côté du changement de détail mal choisi (30/12/2026) : A1 annoncé à 0,18 % à 76 m, trouvé à 0,67 % depuis la rue des ruines, car les points de mesure étaient choisis à la main et l'un d'eux cachait l'immeuble. Contrôle : tour complet tous les 15 degrés, immeuble non caché, pire valeur gardée.
 - Version téléphone (images en 512) fausse depuis le début, sols trop clairs et rouille noire (30/12/2026) : toutes les images montrées et contrôlées étaient en 1024. Contrôle : à chaque livraison, quatre vues en 512 contre 1024, écart moyen de 1 sur 255 au plus.
+
+## Demande 17 (30/12/2026)
+« Q23 OUI »
+- Répond à : « acceptes-tu la lumière allégée, montrée sur les trois images, pour toute la ville ? »
+- L'accord porte sur le réglage montré : écart sous 3 sur 255, 46 % des points gardés sur A1 et 64 % sur R1. Il ne porte pas sur la réduction plus forte (32 % et 51 %) : pour celle-là, il faut lui redemander avec des images.
+- Contrôle, à chaque lot : part des points gardés notée ; à 6 m, points de l'image changés de plus de 8 sur 255 : 7,8 % au plus, la valeur de R1. Un lot qui dépasse reçoit un réglage plus serré, jamais un seuil plus large.

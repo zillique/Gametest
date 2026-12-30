@@ -1,6 +1,6 @@
 # Budget de la ville entière
 
-Calculé le 29/12/2026, complété le 30/12/2026 avec N1, A1 et R1, avec `python budget.py` sur les 70 immeubles du plan : 4 920 vues, tous les 4 m sur les deux trajets, 24 directions. **Mesuré** : V1, N1, A1, R1, la rue de V1 et la rue des ruines. Les triangles de la ville n'ont pas été recomptés. Le poids de la lumière, lui, a été revu avec les quatre immeubles : voir « Lumière de la ville, revue avec quatre immeubles ». Il dépasse ce qui est écrit dans le premier tableau. **Estimé** : tout le reste, en supposant que chaque immeuble tient les mêmes limites que V1.
+Calculé le 29/12/2026, complété le 30/12/2026 avec N1, A1 et R1, avec `python budget.py` sur les 70 immeubles du plan : 4 920 vues, tous les 4 m sur les deux trajets, 24 directions. **Mesuré** : V1, N1, A1, R1, la rue de V1 et la rue des ruines. Triangles, appels de dessin et mémoire ont été recomptés le 30/12/2026 après relecture. **Estimé** : tout le reste, en supposant que chaque immeuble tient la limite de son quartier (`limites.py`).
 
 ## Deux versions de la même ville
 
@@ -9,18 +9,18 @@ Mêmes rues, mêmes immeubles, mêmes couleurs, mêmes triangles. Seule la taill
 | En Mo téléchargés | Ordinateur | Téléphone | D'où vient le chiffre |
 |---|---|---|---|
 | Photos des matières | 32 (512 puis 1024) | 7 (512 seulement) | mesuré pour les photos et planches déjà faites : 4,9 en 512 et 18,0 en 1024, plus 4 photos et 2 planches à faire |
-| Lumière, 48 pages | 69 | 21 (pages de 512, estimé) | mesuré sur les pages actuelles : 1,43 Mo par page pleine, sans l'image des néons |
+| Lumière, 50 pages | 72 | 21 (pages de 512, estimé) | mesuré sur les pages actuelles : 1,43 Mo par page pleine, sans l'image des néons |
 | Reflets, 75 flaques et 12 pour les vitres | 21,0 (512) | 6,1 (256) | mesuré : 0,24 et 0,07 par flaque |
 | Formes de 70 immeubles, sol, objets | 35 | 35 | V1 mesuré : 0,36, plus les objets de rue |
 | Deux tanks | 8 | 8 | un tank fait : 5,8 |
 | Ciel | 0,11 | 0,11 | mesuré, 3,4 avant |
 | three.js et la page | 0,75 | 0,75 | |
-| **Total** | **environ 167** | **environ 78** | |
+| **Total** | **environ 170** | **environ 78** | |
 | **Limite** | **150, dépassée** | **90, tient** | |
 
 **Ce qui fait tenir les 90 Mo sur téléphone** : les photos restent en 512, la lumière est en demi-taille et les reflets sont en 256. Une image deux fois plus petite de côté pèse environ quatre fois moins. Il reste environ 12 Mo de marge.
 
-**Sur ordinateur, la limite de 150 Mo est dépassée d'environ 17 Mo.** L'ancien total de 140 comptait 0,98 Mo par page de lumière. Les pages de A1 et R1 pèsent plus lourd, car elles sont pleines et leur lumière varie beaucoup. Solution proposée, pas encore faite : garder la pleine finesse de lumière jusqu'à 15 m de haut, et la demi-taille au-dessus et sur les côtés peu vus. Si 40 % des pages passent en demi-taille, on gagne environ 20 Mo : 147 au total, donc juste.
+**Sur ordinateur, la limite de 150 Mo est dépassée d'environ 17 Mo.** L'ancien total de 140 comptait 0,98 Mo par page de lumière. Les pages de A1 et R1 pèsent plus lourd, car elles sont pleines et leur lumière varie beaucoup. Solution proposée, pas encore faite : garder la pleine finesse de lumière jusqu'à 15 m de haut, et la demi-taille au-dessus et sur les côtés peu vus. Si 40 % des pages passent en demi-taille, on gagne environ 20 Mo : 150 au total, donc à la limite.
 
 Les reflets en 512 et en 256 ont été regardés sur les 4 flaques, sous 3 angles : pas de défaut, le 256 est seulement plus flou. La lumière en demi-taille est pesée, mais pas encore regardée à l'écran.
 
@@ -46,7 +46,7 @@ Volets, tuiles, faîtières, géraniums et pains sont des exemplaires communs : 
 | Points de lumière | | 133 334, à 16 par mètre |
 | Temps du calcul de lumière, 400 passages, 2 processeurs | | 9 min 37 s (577 s), 593 s avec le chargement |
 
-**Lumière des néons rangée à part.** Elle prend une troisième image par page. Presque rien à télécharger (0,2 Mo pour une page pleine, 0,0003 pour une page vide), mais 1 Mo de mémoire par page. Pour les 48 pages, ce serait 48 Mo de mémoire en trop : il faudra ne la garder que pour les pages de la rue des néons. **À faire.**
+**Lumière des néons rangée à part.** Elle prend une troisième image par page. Presque rien à télécharger (0,2 Mo pour une page pleine, 0,0003 pour une page vide), mais 1 Mo de mémoire par page. Pour les 50 pages, ce serait 50 Mo de mémoire en trop : il faudra ne la garder que pour les pages de la rue des néons. **À faire.**
 
 ## Ce que coûte A1
 
@@ -112,17 +112,61 @@ Ces poids viennent d'une lumière d'essai à 4 passages. Ils sont à repeser ave
 
 | | Seuil | Prévu | Avis et solution |
 |---|---|---|---|
-| Triangles à l'écran, pire vue | 600 000 | 596 000 (vue courante 313 000) | Juste. Tient seulement avec la **liste des immeubles visibles**, calculée d'avance pour chaque endroit. Sans elle : 680 000. |
-| Appels de dessin | 150 | environ 190 si rien n'est fait | **Dépassé.** Réunir par rue les vitres et les versions lointaines, et mettre les exemplaires dans la version moyenne : environ 145. |
+| Triangles à l'écran, pire vue | 600 000 | 580 000 (vue courante 344 000) | Tient avec la **liste des immeubles visibles** et les limites de près par quartier. Avec 30 000 triangles partout : 668 000. |
+| Appels de dessin | 150 | 264 si rien n'est fait | **Dépassé.** Vitres et lointains réunis, exemplaires dans la version moyenne : 156, encore trop. Tout le décor fixe réuni par matière et par niveau : 73. |
 | Matières | 24 | 3 de rendu, 16 photos et 7 planches | Tient. |
-| Mémoire des images, ordinateur | 200 Mo | environ 217 Mo | **Dépassé.** Lumière en demi-taille au-delà de 80 m : environ 170 Mo. |
+| Mémoire des images, ordinateur | 200 Mo | 256 Mo | **Dépassé.** Lumière réduite : 216 Mo. Et flaques lointaines en 256 : 197 Mo. |
 | Mémoire des images, téléphone | 200 Mo | environ 100 Mo | Tient. |
 | Fichier le plus lourd | 20 Mo | 4,8 Mo (un tank) | Tient. |
 | Avant de jouer | 15 Mo | 13,9 Mo | Tient avec le plan plus bas, dans les deux versions. |
 
-Triangles de la pire vue : immeubles 367 500, objets de rue 42 000, sol 40 000, fanions et câbles 25 000, lointain 2 000, tanks 75 000, leur ombre 30 000, leur reflet 15 000.
+Triangles de la pire vue (x 52, z 52, sur la ceinture) : immeubles et ouvrages 297 000, objets de rue 49 600, sol 40 000, fanions et câbles 25 000, lointain 3 800, deux tanks 120 000, leur ombre 30 000, leur reflet 15 000.
 
-Mémoire sur ordinateur : photos 54, lumière 96 (48 pages, sans l'image des néons), reflets 7, deux tanks 40, ciel 17, divers 3. Sur téléphone : photos 14, lumière 24, reflets 2, tanks 40, ciel 17, divers 3.
+Mémoire sur ordinateur, lumière réduite : photos 54,5, lumière 65 (31 pages), image des néons 10,5, tanks 36,1, ciel 16,8, divers 3, reflets 11,4. Total 197,3 Mo.
+
+### Triangles : ce qui a été corrigé, et comment cela tient
+
+- **Distance** : le compte prenait le milieu de chaque immeuble ; il prend maintenant celle du jeu, au bord, marge comprise.
+- **Ennemi** : compté 15 000, il en coûte 60 000 de près. `LOIN = 62` dans `tank.js` vaut pour un champ de 40° et 1080 lignes. La distance suit le champ et la taille de l'image : environ 36 m avec le champ de 64° du jeu en 1080 lignes, 72 m en 2160, bien plus en visée. On compte donc 60 000 partout.
+- **Image** : 108° de large au lieu de 100, et hauteurs des murs comptées avec un étage de plus, comme dans la maquette. Clocher, anneau, viaduc, rempart, pont, portique et chantier sont ajoutés, avec des limites proposées.
+- **Solution retenue** : la part des triangles qui se voient d'une chaussée à moins de 33 m est de 72 % pour V1 (20 889), 97 % pour R1 (22 226), 73 % pour N1 (16 970) et 38 % pour A1 (8 288). Les nouveaux immeubles ne fabriquent pas le reste de près, d'où 24 000, 24 000, 20 000 et 16 000. Total 580 400, 0 vue au-dessus de 600 000. Aucun seuil allégé, aucun modèle accepté modifié.
+- **Essayé, trop peu utile** : ne pas envoyer les triangles tournés de l'autre côté. Gain de 4 à 25 % au pire côté, contre plus de mémoire.
+- **Réserve** : une version de l'ennemi à 30 000 triangles, employée de près, ramènerait le total à 550 400. Ce serait un fichier de plus, avec un nouveau changement de détail à faire accepter.
+- **Supposé, à programmer** : l'ombre et le reflet des tanks se dessinent avec la version de 15 000 triangles.
+
+### Appels de dessin : le calcul
+
+**Mesuré** (`appels.cjs`, 101 vues sur le circuit) : 62 appels au plus pour les quatre immeubles et leurs rues, dont 44 pour les exemplaires communs. Le ciel et les passes de fin d'image en prennent 16. Un immeuble coûte 3 appels, plus un par modèle d'exemplaire et par niveau.
+
+| Pire vue de la ville | Appels | Vue du milieu | Vues au-dessus de 150 |
+|---|---|---|---|
+| Comme aujourd'hui | 264 | 145 | 44 % |
+| Vitres et lointains réunis, exemplaires dans la version moyenne, ombre et reflet du tank en un morceau | 156 | 97 | 0,16 % |
+| Tout le décor fixe réuni par matière et par niveau (`BatchedMesh`, « multi-dessin ») | 73 | 66 | 0 |
+
+Supposé : deux modèles d'exemplaires nouveaux par immeuble, et 10 appels par tank. Le multi-dessin compte pour un appel dans three.js, mais certains téléphones ne le connaissent pas : à mesurer pendant l'essai du lot 1.
+
+### Lumière réduite : regardée sur chaque modèle
+
+Réglage accepté par le commanditaire (« Q23 OUI »), mesuré sur les lumières définitives acceptées. Pire vue à 6 m, 1920 x 1080 ; limite 7,8 %, la valeur de R1.
+
+| Lot | Points gardés | Points de l'image changés de plus de 8 sur 255 | De plus de 16 |
+|---|---|---|---|
+| V1 | 58 % | 5,1 % | 0,7 % |
+| N1 | 75 % | 5,2 % | 0,7 % |
+| A1 | 46 % | 3,6 % | 0,5 % |
+| R1 | 64 % | 7,8 % | 2,0 % |
+| Sol de la rue sud | 58 % | 5,5 % | 1,2 % |
+| Sol de la rue des ruines | 97 % | 1,9 % | 0,3 % |
+| Débris, quatre groupes | 54 à 64 % | 1,5 % au pire | 0,4 % |
+
+A l'oeil, côte à côte : bords d'ombre un peu plus doux, ni tache ni couture nouvelle. Une vue contient aussi les lots voisins, réduits eux aussi : le chiffre est donc un maximum.
+
+### Reflets : le calcul
+
+75 flaques et 12 vitres. Une image de 512 prend 0,35 Mo, une de 256 en prend 0,09. Aujourd'hui la page les met toutes en 512 : 30,4 Mo, et non 7. Solution qui ne touche pas aux vitres acceptées : vitres et 2 flaques proches en 512, toutes les flaques en 256, soit 11,4 Mo. Le passage de 256 à 512 d'une flaque est à regarder en roulant. Réserve : ciel sur 4 octets par point au lieu de 8, 8,4 Mo de moins, à comparer avant et après.
+
+Sur téléphone : photos 14, lumière 24, reflets 2, tanks 40, ciel 17, divers 3.
 
 ### Lumière de la ville, revue avec quatre immeubles
 
@@ -138,7 +182,7 @@ Chaque quartier a maintenant un immeuble mesuré. On prend ses points par mètre
 | Débris de la rue des ruines | mesuré | | | 0,5 million |
 | **Total** | | | | **environ 27 millions** |
 
-Une page de lumière tient en pratique 540 000 points : cela fait **50 pages**, contre 43 prévues avant. Les tableaux de cette page comptent encore 48 pages. L'ancien compte de 40 millions (300 fois N1) reste comme plafond prudent : 75 pages, et là rien ne tiendrait.
+Une page de lumière tient en pratique 540 000 points : cela fait **50 pages**, contre 43 puis 48 prévues avant. L'ancien compte de 40 millions (300 fois N1) reste comme plafond prudent : 75 pages, et là rien ne tiendrait.
 
 ## Matières prévues
 

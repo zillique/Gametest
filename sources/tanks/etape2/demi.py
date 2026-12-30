@@ -1,6 +1,7 @@
-"""Lumiere reduite APRES le calcul : le calcul reste fin, on range moins de points. python demi.py <dossier> <lots> <regle>
+"""Lumiere reduite APRES le calcul : le calcul reste fin, on range moins de points. python demi.py <dossier> [lots, tous par defaut] [regle] [seuil]
+Sans regle : le reglage accepte, REDUCTION et SERRE dans limites.py. Une regle differente sert aux essais seulement, controle.py la refuse.
 Chaque morceau (carte seule, ou exemplaire entier) est refait plus petit par moindres carres : l'image relue par la carte graphique, melange de 4 points voisins, colle au mieux a la lumiere fine.
-regle 'simple' : moitie au-dessus de 15 m et sur les faces peu vues. 'mesure' : la plus petite taille dont l'ecart reste sous un seuil (racine de la moyenne des carres, sur 255). 'mixte' : les deux, la plus petite gagne. Ecrit choix_<lot>.npz ; puis scene.py ... demi, habille.py (sans refaire les lots), compresse.mjs"""
+regle 'simple' : moitie au-dessus de 15 m et sur les faces peu vues. 'mesure' : la plus petite taille dont l'ecart reste sous un seuil (racine de la moyenne des carres, sur 255). 'mixte' : les deux, la plus petite gagne. Ecrit choix_<lot>.npz ; puis scene.py (option 'fin' : lumiere entiere), habille.py <dossier> pages, compresse.mjs"""
 import sys, os, json, math, numpy as np; from PIL import Image
 C_ = {}
 def lit(n, m, bloc):   # matrice : m points gardes -> n points fins, avec le melange de la carte graphique
@@ -37,8 +38,10 @@ def points_vus(n, P, N):   # points d'ecran par metre, au plus, depuis les chaus
         k = np.round((p + no * .4) / .4) * .4; d = v.yeux - k; ok = np.ones(len(d), bool); d = np.where(abs(d) < 1e-6, 1e-6, d); t0 = (v.B[None, :, :3] - k) / d[:, None]; t1 = (v.B[None, :, 3:] - k) / d[:, None]; ok = ~((np.minimum(t0, t1).max(2) < np.maximum(t0, t1).min(2)) & (np.maximum(t0, t1).min(2) > .004) & (np.minimum(t0, t1).max(2) < 1)).any(1); l = np.linalg.norm(d, axis=1); c = d @ no / l; ok &= c > .02; out.append((864 / np.maximum(l[ok], 6) * np.sqrt(c[ok])).max() if ok.any() else 0.)
     return np.array(out)
 if __name__ == '__main__':
-    S, LOTS, REGLE = sys.argv[1], sys.argv[2].split(','), sys.argv[3]; SEUIL = float(sys.argv[4]) if len(sys.argv) > 4 else 3.
+    from limites import REDUCTION, SERRE; import zlib
+    S = sys.argv[1]; LOTS = sys.argv[2].split(',') if len(sys.argv) > 2 else [n for n in json.load(open(f'{S}/lots.json'))['lots'] if os.path.exists(f'{S}/lum_{n}_a.png')]; REGLE = sys.argv[3] if len(sys.argv) > 3 else REDUCTION[0]
     for n in LOTS:
+        SEUIL = float(sys.argv[4]) if len(sys.argv) > 4 else SERRE.get(n, REDUCTION[1])
         u = np.load(f'{S}/unites_{n}.npz'); r = u['r'].astype(int); A = ouvre(S, n); V = np.load(f'{S}/lum_{n}.npz')['bloc'] >= 0; f = f'{S}/vus_{n}.npy'
         if not os.path.exists(f): np.save(f, points_vus(n, u['P'], u['N']))
         px = np.load(f); wh = []; er = []; al = []
@@ -63,5 +66,5 @@ if __name__ == '__main__':
                 if REGLE == 'mixte' and (bas >= 15 or pv < 35):
                     t = (min(c[0], T(w, .5)), min(c[1], T(h, .5))); c = t if t == c or ecart(t) <= 2.5 * se else c   # moitie, sauf si l'ecart devient vraiment fort
             wh.append(c)
-        wh = np.array(wh); m = 2 * (1 - r[:, 4]); av = ((r[:, 2] + m) * (r[:, 3] + m)); ap = ((wh[:, 0] + m) * (wh[:, 1] + m)); np.savez(f'{S}/choix_{n}.npz', wh=wh)
+        wh = np.array(wh); m = 2 * (1 - r[:, 4]); av = ((r[:, 2] + m) * (r[:, 3] + m)); ap = ((wh[:, 0] + m) * (wh[:, 1] + m)); np.savez(f'{S}/choix_{n}.npz', wh=wh, r=r, regle=REGLE, seuil=SEUIL, points=[av.sum(), ap.sum()], lumiere=zlib.crc32(open(f'{S}/lum_{n}_a.png', 'rb').read()))
         print(n, REGLE, 'points avant', av.sum(), 'apres', ap.sum(), f'{ap.sum() / av.sum() * 100:.0f} %', {k: (int(av[q].sum()), int(ap[q].sum())) for k, q in dict(exemplaires=r[:, 4] == 1, haut=(r[:, 4] == 0) & (u['bas'] >= 15), bas=(r[:, 4] == 0) & (u['bas'] < 15), peu_vues=px < 35).items()})

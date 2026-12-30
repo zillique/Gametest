@@ -85,5 +85,6 @@ for g in range(pl.get('pages', 1)):
     for k in 'abn':
         im = Image.new('RGBA', (T_, T_), dict(a=(128, 128, 128, 128), b=(0, 40, 0, 128), n=(0, 0, 0, 255))[k])
         for n, o in pl['lots'].items():
-            if o['page'] == g: im.paste(demi.range_(S, n, k) if os.path.exists(f'{S}/reduit_{n}.npz') else Image.open(f'{S}/lum_{n}_{k}.png'), (0, o['y']))
+            for j, (pg, y, h) in enumerate(zip(o.get('pages', [o['page']]), o.get('ys', [o['y']]), o.get('hs', [o['h']]))):   # une tranche par page
+                if pg == g: l_ = demi.range_(S, n, k) if os.path.exists(f'{S}/reduit_{n}.npz') else Image.open(f'{S}/lum_{n}_{k}.png'); im.paste(l_.crop((0, j * T_, l_.width, j * T_ + h)), (0, y))
         im.save(f'{S}/page_{g}_{k}.png')

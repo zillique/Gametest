@@ -1,7 +1,7 @@
 """Assemble tout : immeubles finis, sol, maquette autour. python scene.py <dossier> <immeubles finis, ex. V1>   Ecrit scene.npz (pour lumiere.py), morceaux et contexte en .glb"""
-import sys, os, json, math, struct, numpy as np; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from forge import *; import rue, ruelle, gravats, importlib, communs
+import sys, os, json, math, struct, numpy as np; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from forge import *; import rue, ruelle, gravats, importlib, communs, limites
 from PIL import Image
-S, FINIS = sys.argv[1], sys.argv[2].split(','); DEMI = 'demi' in sys.argv[3:]   # demi : lumiere reduite selon choix_<lot>.npz (demi.py)
+S, FINIS = sys.argv[1], sys.argv[2].split(','); DEMI = 'fin' not in sys.argv[3:]   # lumiere reduite des que demi.py a ecrit choix_<lot>.npz ; option 'fin' : lumiere entiere
 ici = os.path.dirname(os.path.abspath(__file__)); p = json.load(open(ici + '/../maquette/plan.json')); Z = {**json.load(open(f'{S}/mat/divers.json')), **json.load(open(f'{S}/mat/affiches.json')), **json.load(open(f'{S}/mat/ruines.json'))}; D = {}; formes = []; lots = []
 FEUILLES = ('divers',); ECLAT = {'rideau_allume': 1.2, 'lampe': 20., 'caisson': 8., 'neon': 30.}; NEONS = ('caisson', 'neon')
 # familles : numero range dans la couleur (0 a 63, + 64 si la teinte vient de l'exemplaire) ; trois matieres de rendu pour toute la ville
@@ -12,29 +12,42 @@ def teinte_vue(a, AFF=AFF):   # couleur moyenne de l'image sous chaque triangle,
 def groupes(t):
     g = {}; out = {}
     for m, a in t.items(): n = m.rstrip('*'); g.setdefault(GROUPE.get(n, 'ville'), []).append(dict(a, f=np.full(len(a['p']), (FAM.index(MEME.get(n, n)) + 64 * m.endswith('*')) / 255.)))
-    for n, l in g.items(): nb = np.cumsum([0] + [len(a['p']) for a in l]); out[n] = {k: np.concatenate([a[k] for a in l]) for k in 'pnculf'}; out[n]['i'] = np.concatenate([a['i'] + b for a, b in zip(l, nb)])
+    for n, l in g.items(): nb = np.cumsum([0] + [len(a['p']) for a in l]); out[n] = {k: np.concatenate([a[k] for a in l]) for k in ('p', 'n', 'c', 'u', 'l', 'f', 'tr') if k in l[0]}; out[n]['i'] = np.concatenate([a['i'] + b for a, b in zip(l, nb)])
+    return out
+def tranches(g, n):   # un maillage par page de lumiere : 'ville', puis 'ville@1' pour la deuxieme tranche (ville.js lit ce nom)
+    if n == 1: return g
+    out = {}
+    for m, a in g.items():
+        for j in range(n):
+            I = a['i'][a['tr'][a['i'][:, 0]] == j]
+            if len(I): u, i = np.unique(I, return_inverse=True); out[f'{m}@{j}' if j else m] = {**{k: a[k][u] for k in a if k != 'i'}, 'i': i.reshape(-1, 3)}
     return out
 nt = lambda t: sum(len(a['i']) for a in t.values())
 def lot(nom, fab, niveaux=(0, 1, 2)):
-    F3 = [fab(k) for k in niveaux]; f = F3[0]; vit = None; f.range(PAGE); U = f.unites(); np.savez(f'{S}/unites_{nom}.npz', r=np.array([[u[k] for k in ('x', 'y', 'w', 'h', 'bloc')] for u in U]), P=np.array([u['cartes'][0].P.reshape(-1, 3).mean(0) for u in U]), N=np.array([norme(u['cartes'][0].N.reshape(-1, 3).mean(0)) for u in U]), bas=np.array([min(c.P[..., 1].min() for c in u['cartes']) for u in U]), nc=np.array([len(u['cartes']) for u in U]))
-    ch = np.load(f'{S}/choix_{nom}.npz')['wh'] if DEMI and os.path.exists(f'{S}/choix_{nom}.npz') else None; HT = f.H if ch is None else f.reduit(PAGE, ch)
+    F3 = [fab(k) for k in niveaux]; f = F3[0]; vit = None; f.range(PAGE, PAGE); U = f.unites(); np.savez(f'{S}/unites_{nom}.npz', r=np.array([[u[k] for k in ('x', 'y', 'w', 'h', 'bloc')] for u in U]), P=np.array([u['cartes'][0].P.reshape(-1, 3).mean(0) for u in U]), N=np.array([norme(u['cartes'][0].N.reshape(-1, 3).mean(0)) for u in U]), bas=np.array([min(c.P[..., 1].min() for c in u['cartes']) for u in U]), nc=np.array([len(u['cartes']) for u in U]))
+    ch = np.load(f'{S}/choix_{nom}.npz') if DEMI and os.path.exists(f'{S}/choix_{nom}.npz') else None; r_ = np.load(f'{S}/unites_{nom}.npz')['r']
+    if ch is not None and not ('r' in ch and np.array_equal(ch['r'], r_)): print(nom, 'choix de lumiere reduite perime (forme changee) : lumiere entiere, refaire demi.py'); ch = None
+    if ch is not None: ch = ch['wh']
+    HT = f.H if ch is None else f.reduit(PAGE, ch, PAGE)
     if ch is not None: np.savez(f'{S}/reduit_{nom}.npz', r=np.array([[u[k] for k in ('x', 'y', 'w', 'h', 'bloc', 'x2', 'y2', 'w2', 'h2')] for u in f.red]), H=HT)
     elif os.path.exists(f'{S}/reduit_{nom}.npz'): os.remove(f'{S}/reduit_{nom}.npz')
-    pg = next((i for i, h in enumerate(pages) if h + HT <= PAGE), len(pages)); pages.extend([0] * (pg == len(pages))); dy = pages[pg]; assert f.H <= PAGE, 'page pleine'
+    pgs, dys, hs = [], [], [min(PAGE, HT - j * PAGE) for j in range(-(-HT // PAGE))]   # un gros immeuble est coupe en tranches d'une page ; la derniere partage sa page avec d'autres
+    for h_ in hs: pg = next((i for i, h in enumerate(pages) if h + h_ <= PAGE), len(pages)); pages.extend([0] * (pg == len(pages))); pgs.append(pg); dys.append(pages[pg]); pages[pg] += h_
+    pg, dy = pgs[0], dys[0]
     for k, q in zip(niveaux, F3):
         assert len(q.cartes) == len(f.cartes) and all(a.P.shape == b.P.shape for a, b in zip(q.cartes, f.cartes)), 'niveaux differents'
-        q.range(PAGE); ch is None or q is f or q.reduit(PAGE, ch); t = q.tableaux(); t0 = dict(t) if k == 0 else t0
-        for a in t.values(): a['l'] = (a['l'] * [q.W, q.H if ch is None else q.H2] + [0, dy]) / PAGE
-        v = t.pop('verre', None); g = groupes(t)
-        if v and k == 0: vit = groupes({'verre': v})['verre']
-        if vit and k == niveaux[-1]: g['verre'] = vit   # les vitres ne changent pas de niveau
+        q.range(PAGE, PAGE); ch is None or q is f or q.reduit(PAGE, ch, PAGE); t = q.tableaux(); t0 = dict(t) if k == 0 else t0
+        for a in t.values(): l_ = a['l'] * [q.W, q.H if ch is None else q.H2]; a['tr'] = np.minimum(l_[:, 1] // PAGE, len(pgs) - 1).astype(int); l_[:, 1] -= a['tr'] * PAGE; a['l'] = (l_ + np.stack([0 * a['tr'], np.array(dys)[a['tr']]], 1)) / PAGE
+        v = t.pop('verre', None); g = tranches(groupes(t), len(pgs))
+        if v and k == 0: vit = tranches(groupes({'verre': v}), len(pgs))
+        if vit and k == niveaux[-1]: g.update(vit)   # les vitres ne changent pas de niveau
         ecrit_glb(f'{S}/{nom}_{k}.glb', g, nom); no = {}
         for b in q.poses: no[b['nom']] = no.get(b['nom'], 0) + 1
-        det = {n: c * nt(MODELES[n]['niveaux'][k]) for n, c in no.items()}; to_ = nt(g) + sum(det.values()) + (len(vit['i']) if vit and k != niveaux[-1] else 0); PLACES.setdefault(nom, dict(triangles=[], page=pg))['triangles'].append(to_); print(nom, 'niveau', k, ':', to_, 'triangles ; propres', {m: len(a['i']) for m, a in t.items()}, '; exemplaires', det)
-    rel = f.releve(dy, PAGE, pg); off = 0; mo = {}; open(f'{S}/{nom}.bin', 'wb').write(b''.join(a.tobytes() for a in rel.values()))
+        det = {n: c * nt(MODELES[n]['niveaux'][k]) for n, c in no.items()}; to_ = nt(g) + sum(det.values()) + (nt(vit) if vit and k != niveaux[-1] else 0); PLACES.setdefault(nom, dict(triangles=[], page=pg))['triangles'].append(to_); print(nom, 'niveau', k, ':', to_, 'triangles ; propres', {m: len(a['i']) for m, a in t.items()}, '; exemplaires', det)
+    rel = f.releve(dys, PAGE, pgs); off = 0; mo = {}; open(f'{S}/{nom}.bin', 'wb').write(b''.join(a.tobytes() for a in rel.values()))
     for n, a in rel.items(): mo[n] = [off, len(a)]; off += len(a)
     P = np.concatenate([c.P.reshape(-1, 3) for c in f.cartes]); N = np.concatenate([c.N.reshape(-1, 3) for c in f.cartes]); xy = np.concatenate([np.stack(np.meshgrid(np.arange(c.w) + c.x, np.arange(c.h) + c.y), 2).reshape(-1, 2) for c in f.cartes]); k = np.concatenate([np.full(c.w * c.h, i) for i, c in enumerate(f.cartes)])
-    PLACES[nom].update(modeles=mo, y=dy, h=HT, centre=((P.min(0) + P.max(0)) / 2).round(2).tolist(), rayon=round(float(np.linalg.norm(P.max(0) - P.min(0)) / 2), 2), **({'bord': BORDS[nom]} if nom in BORDS else {'bord': [round(float(v), 2) for v in (P[:, 0].min() - ELOIGNE.get(nom, 0), P[:, 2].min() - ELOIGNE.get(nom, 0), P[:, 0].max() + ELOIGNE.get(nom, 0), P[:, 2].max() + ELOIGNE.get(nom, 0))]} if nom in ('R1', 'V1') else {}), **({'haut': [round(float(P[:, 1].min()), 2), round(float(P[:, 1].max()), 2)]} if np.ptp(P[:, 1]) > 25 else {})); pages[pg] += HT   # une tour se juge a la distance de son pied, pas de son milieu
+    PLACES[nom].update(modeles=mo, y=dy, h=hs[0], **(dict(pages=pgs, ys=dys, hs=hs) if len(pgs) > 1 else {}), centre=((P.min(0) + P.max(0)) / 2).round(2).tolist(), rayon=round(float(np.linalg.norm(P.max(0) - P.min(0)) / 2), 2), **({'bord': BORDS[nom]} if nom in BORDS else {'bord': bord_de(nom, P)} if nom[0] != 's' and nom not in limites.AU_CENTRE else {}), **({'haut': [round(float(P[:, 1].min()), 2), round(float(P[:, 1].max()), 2)]} if np.ptp(P[:, 1]) > 25 else {}))   # une tour se juge a la distance de son pied, pas de son milieu
     r = np.concatenate([np.full(c.w * c.h, min(.08, .5 * (np.linalg.norm(c.P[0, 1] - c.P[0, 0]) + np.linalg.norm(c.P[1, 0] - c.P[0, 0])))) for c in f.cartes])
     D.update({f'{nom}_P': P, f'{nom}_N': norme(N), f'{nom}_x': xy[:, 0], f'{nom}_y': xy[:, 1], f'{nom}_k': k, f'{nom}_r': r, f'{nom}_t': np.array([f.W, f.H]), f'{nom}_c': np.array(f.coul).reshape(-1, 11), f'{nom}_u': np.array(getattr(f, 'usure', [])).reshape(-1, 5)}); lots.append(nom)
     for m, p_, i, c in [(m, a['p'], a['i'], a['c']) for m, a in ((m, dict(a, **dict(zip('pic', teinte_vue(a)))) if m in ('affiche', 'article', 'caisson') else dict(a, **dict(zip('pic', teinte_vue(a, RUI)))) if m == 'image' else dict(a, c=np.array(PAP)[(a['c'][:, 0] * 15 + .5).astype(int)] * a['c'][:, 2:]) if m == 'papier' else a) for m, a in t0.items())] + list(f.deplie()):
@@ -44,12 +57,12 @@ def lot(nom, fab, niveaux=(0, 1, 2)):
     print(nom, 'lumiere', f.W, 'x', f.H, len(P), 'points')
 def immeuble(n):
     b = next(q for q in p['immeubles'] if q['id'] == n)
-    def fab(k): f = Forge(16, k); importlib.import_module(n.lower()).construit(f, b, Z, [q for q in p['enseignes'] if q['immeuble'] == n], **({'debris': [g for g in DEB['gravats'] if g['immeuble'] == n]} if n == 'R1' else {})); return f
+    def fab(k): f = Forge(16, k); importlib.import_module(n.lower()).construit(f, b, Z, [q for q in p['enseignes'] if q['immeuble'] == n], **({'debris': [g for g in DEB['gravats'] if g['immeuble'] == n]} if b['quartier'] == 'detruite' else {})); return f
     return fab
 def sol(k): f = Forge(12, k); rue.construit(f, p); return f
 def sol2(k): f = Forge(12, k); ruelle.construit(f, p); return f
 def deb(i): return lambda k: (lambda f: (ruelle.debris(f, p, DEB['epars'], i), f)[1])(Forge(12, k))
-ELOIGNE = {'V1': 5}   # V1 change de niveau 5 m plus loin : de biais, depuis la rue des ruines, le changement touchait 1,36 % de l'image
+def bord_de(n, P): return limites.bord(n, next(q for q in p['immeubles'] if q['id'] == n)['quartier'], P[:, 0].min(), P[:, 2].min(), P[:, 0].max(), P[:, 2].max())   # tous les immeubles, avec la marge de leur quartier (limites.py)
 BORDS = {'sol_ouest': [ruelle.X0, ruelle.Z0, ruelle.X1, ruelle.Z1], **{f'debris_{i}': [a, ruelle.Z0, b, ruelle.Z1] for i, (a, b) in enumerate(zip(ruelle.COUPES, ruelle.COUPES[1:]))}}   # la rue se juge a la distance de son bord le plus proche, pas de son milieu : rien n'apparait a moins de 29 m
 for n in FINIS: lot(n, immeuble(n))
 lot('sol_sud', sol, (0,)); 'R1' in FINIS and (lot('sol_ouest', sol2), [lot(f'debris_{i}', deb(i)) for i in range(4)], json.dump(dict(note='Obstacles solides de la rue des ruines que plan.json ne connait pas : centre au sol, tailles en metres (x, y, z), cap en degres', obstacles=ruelle.OBSTACLES), open(f'{ici}/obstacles_rue.json', 'w'), indent=1)); json.dump(dict(page=PAGE, pages=len(pages), familles=FAM, lots=PLACES, sondes=[dict(nom='rue', x=0, y=3.2, z=18), dict(nom='place', x=4.5, y=3, z=9), dict(nom='est', x=19., y=3., z=-.8, boite=[-10.5, 60., -5.5, 5.5]), dict(nom='nord', x=0, y=9., z=-16., boite=[-10.9, 11., -52., 12.])] + [dict(nom=f'flaque{i}', x=x, y=round(rue.hauteur(p)(x, z) + .06, 3), z=z, **dict(zip(('boite', 'haut'), rue.boite(p, x, z)))) for i, (x, z, _, _) in enumerate(rue.FLAQUES)] + [dict(nom=f'flaque{i + len(rue.FLAQUES)}', x=x, y=round(n + .06, 3), z=z, **dict(zip(('boite', 'haut'), ruelle.boite(p, x, z)))) for i, (x, z, _, n) in enumerate(ruelle.niveaux(p) if 'R1' in FINIS else [])]), open(f'{S}/lots.json', 'w'))

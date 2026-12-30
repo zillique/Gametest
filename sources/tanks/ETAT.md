@@ -53,6 +53,13 @@
 
 ## 30/12, soir : finitions, lumière réduite, fiche de la ville
 - Finitions de la rue (traverses, tas de R1, bloc suspendu, pieds des blocs, bordure, icône) : faites dans les programmes de `etape2/`. Lumière définitive PAS encore recalculée pour `R1,sol_ouest,debris_0,debris_1,debris_2,debris_3` (1,12 million de points, environ 3 min de carte ; ajouter `morceaux_rue.json` au paquet). `etape2/livre/` reste la version acceptée, avec l'ancienne forme.
-- Lumière réduite (`etape2/demi.py`, option éteinte) : essai sur A1 et R1 envoyé au commanditaire (Q23). Ne rien étendre avant sa réponse.
+- Lumière réduite (`etape2/demi.py`) : Q23, « acceptes-tu la lumière allégée, montrée sur les trois images, pour toute la ville ? » Réponse du commanditaire le 30/12/2026 : « Q23 OUI ». Accord pour le réglage montré seulement (écart sous 3 sur 255 ; 46 % des points gardés sur A1, 64 % sur R1), pas pour une réduction plus forte. Actif par défaut dans les programmes ; `scene.py ... fin` l'éteint. `livre/` n'est pas encore refait avec.
 - `FICHE-VILLE.md` écrite, en relecture par un agent neuf. Ne rien fabriquer avant son accord.
 - Pour la ville : un agent neuf par quartier, calculs longs sur la carte sans agent qui attend.
+
+## 30/12, 18 h 20 UTC : lot 0 prêt, rue pilote lancée
+- Lot 0 : contrôles étendus à tous les immeubles, plusieurs pages de lumière, contrôle des formes, budget corrigé. Fiche corrigée après relecture neuve (13 points). Prévu : 580 400 triangles (600 000), 197 Mo d'images (200), 145 Mo à télécharger (150).
+- Restent à programmer, sans quoi les seuils ne tiennent pas : dessins réunis (264 appels aujourd'hui, 150 au plus), liste des immeubles visibles, tri des flaques.
+- R1 : 1,123 % vu de la rue sud pour 1,11 : marge de 2 m à appliquer (0,843 %), au prochain calcul de R1.
+- Lumière réduite vérifiée à l'image sur V1, N1 et les sols : 5,1 %, 5,2 % et 5,5 % au pire, sous les 7,8 % de R1.
+- Lot 1, rue pilote V2 à V8 : agent neuf, notice `etape2/NOTICE-FABRICANT.md`.

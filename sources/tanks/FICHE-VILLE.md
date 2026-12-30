@@ -8,25 +8,30 @@
 
 - **Formes** : places, tailles, étages et couleurs viennent de `maquette/plan.json`, déjà accepté. Les tableaux plus bas les recopient : en cas de doute, le plan gagne.
 - **Modèle** veut dire : mêmes outils, mêmes photos de matières, même façon de fabriquer que V1, N1, A1 ou R1. Jamais une copie de la façade.
-- **Trois différences au moins** par immeuble, visibles depuis la rue sans lire l'enseigne, dont une de **forme** (toit, saillies ou percements).
-- **Essai à l'aveugle avant chaque calcul sur la carte** : une image de chaque côté de la rue, textes effacés, puis la même en gris. Un agent neuf doit dire quels immeubles se ressemblent. Un seul couple trouvé : on corrige avant la carte.
-- **Limites par immeuble** : 30 000, 6 000 et 1 500 triangles pour les trois versions ; points de lumière en moyenne, après réduction : tour 280 000, néons 220 000, vieille ville 180 000, zone détruite 200 000 ; aucune erreur dans la page.
+- **Trois différences au moins** avec chaque voisin **et avec l'immeuble d'en face**, visibles depuis la rue sans lire l'enseigne, dont une de **forme** (toit, saillies ou percements). La couleur ne compte pas.
+- **Essai à l'aveugle avant chaque calcul sur la carte** : une image de chaque côté de la rue, textes effacés, puis la même en gris, et chaque immeuble montré à côté de celui d'en face. Un agent neuf doit dire quels immeubles se ressemblent. Un seul couple trouvé : on corrige avant la carte. L'essai est refait sur le rendu fini, lumière comprise.
+- **Limites par immeuble**, triangles : de près 24 000 (vieille ville et zone détruite), 20 000 (néons), 16 000 (tours) ; puis 6 000 et 1 500. Ce n'est pas une baisse de détail : les faces qu'aucune chaussée ne voit à moins de 33 m ne sont pas fabriquées de près (`etape2/faces.py` les trouve). Les quatre modèles gardent leurs chiffres ; points de lumière en moyenne, après réduction : tour 280 000, néons 220 000, vieille ville 180 000, zone détruite 200 000 ; aucune erreur dans la page.
+- **Distance** : le changement de détail se juge au bord de l'immeuble, jamais au milieu, avec une marge par quartier (`etape2/limites.py`) : vieille ville +5 m, zone détruite 0, néons -4 m, tours -5 m. Un immeuble qui dépasse 1,11 % reçoit sa propre marge. Trouvé ainsi : R1, vu depuis la rue sud, saute à 1,123 %. Avec 2 m de marge en plus, la rue sud passe à 0,843 % au pire. Pas encore appliqué, car R1 est un modèle accepté.
 - **Lumière** : tout ce qui est fixe est calculé d'avance et téléchargé. En jeu, on ne calcule que ce qui bouge.
 
 ## Formes solides : ce que la conduite connaît
 
-La conduite et la caméra utilisent les rectangles du plan et la liste `conduite/saillies.json`, tirée de la maquette.
+La conduite et la caméra utilisent les rectangles du plan et la liste `conduite/saillies.json`, tirée de la maquette. Cette liste est arrondie à 25 cm : elle ne sert pas de référence. On compare à la vraie géométrie de la maquette, celle qu'écrit `maquette/exporte.cjs`.
+
+Le plan donne places et tailles ; `immeubles.js` (fonction `vieille`) donne avancées, tourelle et lucarnes. Les 8 et 20 cm se comptent depuis le mur de la maquette, avancée comprise.
 
 | Partie | Écart permis avec la maquette |
 |---|---|
 | Murs, piliers et coins, au sol | 2 cm |
 | Relief ajouté sur un mur, entre 0,40 et 1,60 m du sol (la caisse du tank s'y arrête) | 8 cm au plus devant le mur |
 | Relief ajouté sur un mur, du reste jusqu'à 15 m | 20 cm au plus devant le mur |
-| Balcons, capsules, auvents, escaliers, enseignes, tourelles | à leur place dans `saillies.json`, 10 cm au plus |
+| Balcons, capsules, auvents, escaliers, enseignes, tourelles | à leur place dans la maquette, 10 cm au plus |
 | Toits, et tout ce qui est au-dessus de 15 m | 30 cm |
 | Objet de plus de 20 cm absent du plan | dans `obstacles_rue.json`, à 1 m au moins du passage du tank |
 
-Contrôle par programme avant chaque calcul : le modèle fini comparé à la liste. Si une forme doit vraiment sortir (poulie de V6 et de M4), on refait la liste avec `saillies.mjs`, on le note, et l'agent de la conduite est prévenu.
+Contrôle par programme avant chaque calcul : `etape2/formes.mjs` puis `etape2/formes.py`, 0 faute ; puis `conduite/controles.mjs` relancé, sans faute. Si une forme doit vraiment sortir (poulie de V6 et de M4), on l'écrit dans `EXCEPTIONS` de `formes.py`, on refait la liste avec `conduite/saillies.mjs`, on relance encore `conduite/controles.mjs`, et l'agent de la conduite est prévenu.
+
+Les quatre modèles ont été acceptés avant ce contrôle et ne le passent pas : V1 22 fautes (12 sous 4 m de haut), N1 50 (7), A1 4 (0), R1 30 (13). Ce sont surtout des climatiseurs placés autrement, des appuis de fenêtre, des tuyaux et des bords de toit. Ils restent tels quels ; les nouveaux immeubles doivent être à 0.
 
 ## Même famille dans la maquette : ce qui les sépare
 
@@ -44,6 +49,16 @@ Contrôle par programme avant chaque calcul : le modèle fini comparé à la lis
 | Lattes | N7 verticales, X9 horizontales |
 | Tours | A1 et X3 : acier et verre, terre cuite. A3 et X6 : quatre boîtes, deux boîtes de bois. A4 et X7 : lames verticales, horizontales. A5 et X4 : losanges, tubes en X |
 | Ruines | R1, M10 et W2 : tailleur, cage d'escalier, cuisines. R3, W4 et M9 : cinéma, pharmacie, école. R5 et M11 : étais, colonnes. R6, W1 et M12 : papiers, garage, publicité |
+
+**Même famille face à face** : vérifié sur toute la ville avec le plan, quatre couples seulement. Aucun voisin direct n'a le même modèle, sauf X1 et X2.
+
+| Couple | Ce qui les sépare, couleur non comptée |
+|---|---|
+| V3 et V7 | losanges contre croix sous les fenêtres et poteaux droits ; lucarnes simples contre fronton arrondi et œil-de-bœuf ; grand cadran ; devanture large contre étroite |
+| Z3 et M5 | tourelle à pans de bois contre pierre et lierre ; galerie ouverte au premier étage de M5 ; porte en ogive |
+| M3 et Y8 | arcs bas contre arcs de bois ; un étage contre deux ; écailles contre grenier à claire-voie |
+| M6 et Z4 | courtes croix et vigne contre pignon bardé ; consoles sculptées ; soupiraux contre porte de grange |
+| X1 et X2 (voisins) | nu contre échafaudage complet ; 5 étages contre 7 ; monte-charge et filets contre parpaings et bâches |
 
 ## 1. Avenue des tours
 
@@ -76,7 +91,7 @@ Modèle N1. Matières en plus : aucune photo, une planche de petites choses. Seu
 | **N2** Orbito, Capsule 24h | N1 | 24,4 ; -10,5 | 5,4 × 10, 6 | turquoise, turquoise clair, rose | **capsules** en saillie à hublots ronds, 2 par étage ; citerne rose sur le toit ; rez-de-chaussée de casiers automatiques ; murs de plaques turquoise boulonnées | capsule (coque, hublot, joint), citerne, casiers |
 | **N3** Karaoké, Bar Ouki | N1 | 30,3 ; -10,5 | 6,2 × 10, 5 | rose, rose clair, turquoise | **balcons** encombrés, tous garnis autrement (linge, plantes, cageots, vélo) ; garde-corps à barreaux roses ou pleins ; cabane sur le toit ; porte de karaoké capitonnée ; tuyaux en façade | balcon en 3 garde-corps, linge, cabane de toit, porte capitonnée |
 | **N4** Le Dragon d’Or, Théâtre | N1 | 36,1 ; -10,5 | 5,2 × 10, 4 | rouge, orange, orange | Toit de **pagode** vert à coins relevés, un auvent par étage ; colonnes rouges ; fenêtres à claustra ; dragon doré en relief ; lanternes | toit courbe à tuiles rondes, claustra, colonne, lanterne, dragon |
-| **N5** Hôtel Zélo, Pixou Jeux, Disques | N1 | 41,9 ; -10,5 | 6,2 × 10, 7 | bleu violet, rose clair, jaune | **escalier de secours** en zigzag sur toute la façade ; citerne jaune ; vitrine de jeux vidéo ; brique peinte en bleu ; enseigne d'hôtel verticale de 5 étages | volée et palier de fer, vitrine de jeux, enseigne verticale |
+| **N5** Hôtel Zélo, Pixou Jeux, Disques | N1 | 41,9 ; -10,5 | 6,2 × 10, 7 | bleu violet, rose clair, jaune | **escalier de secours** en zigzag sur toute la façade ; citerne jaune ; vitrine de jeux vidéo ; brique peinte en bleu ; enseigne d'hôtel verticale haute d'un peu plus de 3 étages (10 m) | volée et palier de fer, vitrine de jeux, enseigne verticale |
 | **N6** Ramo, Club Violine | N1 | 13,1 ; 10,5 | 6,2 × 10, 6 | turquoise foncé, orange, rose | Balcons **fermés de vitrages** dépareillés et de rideaux (pas de barreaux) ; comptoir de rue ouvert avec tabourets et vapeur ; façade d'angle sur la place ; climatiseurs alignés ; conduit de cuisine en inox | loggia vitrée, comptoir ouvert, tabouret, conduit |
 | **N7** Takumo, Arcade | N1 | 19 ; 10,5 | 5,4 × 10, 8 | violet foncé, violet clair, violet clair | **lattes lumineuses** verticales du sol au toit, aucun balcon ; façade lisse noire et violette ; entrée d'arcade en tunnel de lumière ; la plus haute de la rue ; toit plat à antennes | latte lumineuse, entrée en tunnel, borne de jeu |
 | **N8** Soupe Soupe, Nuit 7 | N1 | 25,1 ; 10,5 | 6,6 × 10, 5 | rose, jaune clair, turquoise | Escalier de secours **crème enfermé dans une cage de grillage** (celui de N5 est nu et rose) ; carreaux roses ; deux petites échoppes de soupe à rideaux de toile ; fenêtres rondes ; cabane en bois sur le toit | cage de grillage, rideau de toile, fenêtre ronde |
@@ -99,7 +114,7 @@ Ceinture nord et est, même quartier :
 
 ## 3. Vieille ville
 
-Modèle V1. Matières en plus : aucune photo, une planche de petites choses. Toutes les maisons ont une cheminée ; toutes celles dont le toit est parallèle à la rue ont 2 lucarnes.
+Modèle V1. Matières en plus : aucune photo, une planche de petites choses. V1, V3, V4, V6 et V7 : chaque étage avance de 16 cm de plus que celui du dessous, côté rue. V2, V5 et V8 : murs droits. Toutes les maisons ont une cheminée ; toutes celles dont le toit est parallèle à la rue ont 2 lucarnes.
 
 | | Modèle | x ; z | Taille, étages | Mur, menuiserie, accent | Ce qui le rend différent, vu de la rue | Pièces nouvelles |
 |---|---|---|---|---|---|---|
@@ -108,7 +123,7 @@ Modèle V1. Matières en plus : aucune photo, une planche de petites choses. Tou
 | **V4** Livres | V1 | 12,25 ; 41,3 | 7,4 × 8,5, 3 | ocre clair, rouge, bleu | **tourelle** d'angle à toit pointu bleu ; enduit crème à pierres d'angle ; fenêtres hautes à meneaux ; librairie à vitrine à petits carreaux ; bas de mur en pierre | tourelle, pierre d'angle, meneau, vitrine à petits carreaux |
 | **V5** Café du Puits | V1 | -9,25 ; 21,4 | 6,8 × 8,5, 2 | orange, turquoise, crème | **arcades** de pierre au rez-de-chaussée ; toit à croupe ; volets verts à lames ; tables de café derrière les arcs ; fer forgé plat aux fenêtres ; aucun colombage | arcade et pilier, volet à lames, garde-corps plat |
 | **V6** Potier | V1 | -8,45 ; 28,05 | 6,3 × 8,5, 3 | crème, rouge, rouge | Colombages **droits et serrés**, rouge foncé sur blanc, deux travées seulement ; pignon très pointu à bardeaux de bois ; poulie de grenier ; pots en terre et four de potier | poutraison serrée, bardeau, poulie, pots |
-| **V7** Horloger | V1 | -7,45 ; 34,8 | 7 × 8,5, 2 | corail, brun foncé, jaune | Toit parallèle à la rue, **grand cadran d'horloge** à la place de la fenêtre du milieu ; croix de Saint-André noires sur corail ; devanture étroite à montres (V3, en face, est vert à losanges) | cadran, croix de Saint-André, devanture étroite |
+| **V7** Horloger | V1 | -7,45 ; 34,8 | 7 × 8,5, 2 | corail, brun foncé, jaune | Toit parallèle à la rue, **grand cadran d'horloge** à la place de la fenêtre du milieu ; lucarnes à fronton arrondi et œil-de-bœuf ; croix de Saint-André noires seulement sous les fenêtres, poteaux droits ailleurs ; devanture étroite à montres (V3, en face, est à losanges) | cadran, croix de Saint-André, lucarne à fronton arrondi, œil-de-bœuf, devanture étroite |
 | **V8** Luthier | V1 | -6,05 ; 41,7 | 6,6 × 8,5, 3 | jaune, crème, vert | Pignon à gradins **enduit de jaune** à bandeaux blancs, sans brique visible (V2 est en brique) ; grande fenêtre cintrée d'atelier ; violon en fer ; glycine | bandeau, fenêtre cintrée, glycine |
 
 Ceinture est, sud et intérieur :
@@ -127,7 +142,7 @@ Ceinture est, sud et intérieur :
 | **M2** Fromages | V1 | 40,3 ; 25,4 | 6,8 × 9, 2 | jaune, rouge foncé, turquoise | Colombages **en éventail** sur jaune paille ; fromagerie à meules ; frise sculptée sous le pignon | éventail, frise, meule |
 | **M3** Thés | V1 | 40,3 ; 32,5 | 7 × 9, 1 | rouge, crème, jaune clair | Arcades **basses, plus larges que hautes**, un étage ; tuiles plates en écailles au-dessus des arcs, enduit rouge ; boîtes à thé derrière les arcs | arc bas, écaille |
 | **M4** | V1 | 40,3 ; 40,5 | 8,6 × 9, 2 | crème, rouge, bleu | **lucarnes à foin** avec poulie ; colombages rouges seulement aux angles ; volets bleus à cœur ; mur blanc presque nu | lucarne à foin, volet à cœur |
-| **M5** | V1 | 30,8 ; 40,3 | 9,6 × 9, 2 | jaune, rouge foncé, vert | Tourelle habillée de **pierre et de lierre** ; murs jaunes à fresque ; porte en ogive | tourelle de pierre, fresque (planche), ogive |
+| **M5** | V1 | 30,8 ; 40,3 | 9,6 × 9, 2 | jaune, rouge foncé, vert | Tourelle habillée de **pierre et de lierre** ; **galerie ouverte** au premier étage (Z3, en face, a un mur plein) ; murs jaunes à fresque ; porte en ogive | tourelle de pierre, galerie, fresque (planche), ogive |
 | **M6** | V1 | 21,25 ; 40,3 | 9,1 × 9, 2 | ocre, brun foncé, bleu | Poutres **courtes en croix**, consoles sculptées sous chaque étage ; abricot ; cave à soupiraux ; vigne sur toute la façade | console sculptée, soupirail, vigne |
 | **M7** Pain | V1 | -15,85 ; 40,3 | 7,9 × 9, 2 | vert olive, brun foncé, rouge | Boulanger : **grosse cheminée** et four rouge visible par la porte ; toit parallèle à la rue ; enduit olive fissuré ; poutres larges et rares | cheminée large, four |
 | **M8** | V1 | -24,2 ; 40,3 | 8,4 × 9, 1 | ocre, brun, jaune clair | Arcades **à moitié murées** ; impacts et enduit tombé ; toit troué ; plus de volets : c'est la première maison de la zone détruite | arc muré, toit troué (pièces de R1) |
@@ -191,28 +206,28 @@ Ceinture nord, ouest et intérieur, avec les trois immeubles en chantier. Le cha
 
 ## Chiffres de la ville
 
-Façades du plan multipliées par les coûts mesurés sur les quatre immeubles finis. Détail dans `etape2/BUDGET.md`, qui donne 167 et 217 Mo sans l'image des néons ; elle est comptée ici (3 Mo à télécharger, 10 Mo de mémoire). Ce sont des **prévisions**, à refaire après chaque lot.
+Façades du plan multipliées par les coûts mesurés sur les quatre immeubles finis. Détail dans `etape2/BUDGET.md`, qui donne 170 Mo à télécharger sans l'image des néons ; elle est comptée ici (3 Mo à télécharger, 10 Mo de mémoire). Ce sont des **prévisions**, à refaire après chaque lot.
 
 | | Seuil | Sans rien changer | Avec la solution | Solution |
 |---|---|---|---|---|
-| Triangles, pire vue | 600 000 | 680 000 | **596 000** (vue courante 313 000) | Liste des immeubles visibles, calculée d'avance pour chaque endroit : 23 au plus, dont 11 de près |
-| Appels de dessin | 150 | 190 | **145** | Vitres réunies par rue, versions lointaines réunies |
+| Triangles, pire vue | 600 000 | 668 000 avec la liste des visibles | **580 000** (vue courante 344 000), ennemi compté à 60 000 | Liste des immeubles visibles (26 au plus, dont 13 de près) et faces jamais vues non fabriquées de près. Le tank accepté n'est pas touché |
+| Appels de dessin | 150 | 264 | **73** | Tout ce qui est fixe réuni par matière et par niveau (« multi-dessin »), ombre et reflet des tanks avec la version légère en un seul morceau. À programmer et à essayer. Vitres et lointains réunis seulement : 156 |
 | Matières | 24 | 23 | **23** | 16 photos et 7 planches, dont 4 photos et 2 planches encore à faire. En plus, 3 matières de rendu communes. Il reste une seule place libre |
-| Points de lumière | aucun | 27 millions | **16,4 millions** | Lumière réduite après le calcul (essai sur A1 et R1, à accepter) |
+| Points de lumière | aucun | 27 millions | **16,4 millions** | Lumière réduite après le calcul, acceptée le 30/12/2026 (« Q23 OUI ») |
 | Pages de lumière | aucun | 50 | **31** | Idem |
-| Téléchargement, ordinateur | 150 Mo | 170 Mo | **145 Mo** | Lumière réduite ; image des néons seulement rue des néons et place |
+| Téléchargement, ordinateur | 150 Mo | 173 Mo | **145 Mo** | Lumière réduite ; image des néons seulement rue des néons et place |
 | Téléchargement, téléphone | 90 Mo | 78 Mo | **environ 72 Mo** | Idem |
-| Mémoire des images, ordinateur | 200 Mo | 227 Mo | **193 Mo** | Idem |
+| Mémoire des images, ordinateur | 200 Mo | 256 Mo (231 dans l'ancien compte, qui oubliait des reflets) | **197 Mo** | Lumière réduite ; vitres et 2 flaques proches en 512, autres flaques en 256. Sans ce tri des flaques : 216 Mo |
 | Plus gros fichier | 20 Mo | 4,8 Mo | 4,8 Mo | Aucune |
 | Avant de jouer | 15 Mo | 13,9 Mo | 13,9 Mo | Aucune, mais la version légère du tank reste à faire |
 
-**Marges faibles** : triangles (1 %), appels de dessin (3 %), téléchargement (3 %), mémoire (4 %). Elles sont recomptées après chaque lot, et un lot qui dépasse sa part n'est pas livré.
+**Marges faibles** : triangles (3 %), téléchargement (3 %), mémoire (1 %). Réserves chiffrées : un ennemi de 30 000 triangles de près rendrait encore 30 000 ; un ciel rangé sur 4 octets au lieu de 8 rendrait 8 Mo de mémoire (189 Mo). Elles sont recomptées après chaque lot, et un lot qui dépasse sa part n'est pas livré.
 
-**Si la réduction de lumière est refusée** : 170 Mo et 227 Mo, donc les deux seuils sont dépassés. La règle simple seule (moitié au-dessus de 15 m et sur les faces peu vues) donne environ 163 Mo et 219 Mo : elle ne suffit pas.
+**Sans la réduction de lumière**, on serait à 173 Mo à télécharger et 237 Mo de mémoire (flaques triées), donc au-dessus des deux seuils. La règle simple seule (moitié au-dessus de 15 m et sur les faces peu vues) ne gagne que 7 Mo à télécharger : elle ne suffit pas.
 
-**S'il faut encore gagner** : réduction plus forte, déjà essayée sur A1 et R1 (32 % et 51 % des points gardés, contre 46 % et 64 %), au prix d'un écart un peu plus visible à 6 m.
+**S'il faut encore gagner** : réduction plus forte, **pas couverte par l'accord**, à redemander avec des images. Déjà essayée sur A1 et R1 (32 % et 51 % des points gardés, contre 46 % et 64 %), au prix d'un écart un peu plus visible à 6 m.
 
-**Ce que ces chiffres ne savent pas** : l'effet de la réduction sur l'image n'a été regardé que sur A1 et R1. Pour V1, N1 et les sols, seul le nombre de points a été calculé.
+**Réduction regardée à l'image** à 6 m et depuis la rue sur les quatre immeubles, les deux sols et les débris : aucun ne change plus que R1, donc aucun réglage resserré (`etape2/BUDGET.md`).
 
 ## Ordre des lots
 
@@ -220,13 +235,29 @@ Un quartier à la fois. Chaque lot suit le même chemin : modèles, contrôle de
 
 | Lot | Contenu | Pourquoi à cette place | Carte T4, calcul seul |
 |---|---|---|---|
-| 0 | Liste des immeubles visibles, vitres réunies par rue, lumière réduite, programme de contrôle des formes | Sans eux les seuils ne tiennent pas | Aucune |
+| 0 | Fait : contrôles et distance au bord pour tous les immeubles, plusieurs pages de lumière, contrôle des formes, budget, mesure des appels. Reste : liste des immeubles visibles, dessins réunis par matière, tri des flaques | Sans eux les seuils ne tiennent pas | Aucune |
 | 1, **rue pilote** | V2 à V8 | Sol déjà fait, et le plus grand risque de « même maison repeinte » | 6 min |
-| 2 | R2 à R6 | Sol et débris déjà faits | 4 min |
+| 2 | R2 à R6 | Sol et débris déjà faits | 5 min |
 | 3 | N2 à N11, sol de la rue | Le plus de pièces nouvelles et l'image des néons | 8 min |
-| 4 | A2 à A6, sol de l'avenue | Peu de pièces, grandes surfaces | 8 min |
-| 5 | Place, véhicules, arbres, objets de rue | Leur ombre touche les façades finies : les façades des quatre rues sont recalculées ici | 30 min, dont 25 de reprise |
+| 4 | A2 à A6, sol de l'avenue | Peu de pièces, grandes surfaces | 9 min au moins |
+| 5 | Place, véhicules, arbres, objets de rue | Leur ombre touche les façades finies : les façades des quatre rues sont recalculées ici | 36 min, dont 31 de reprise |
 | 6 | Ceinture nord, puis est, sud, ouest, avec les cas à part, les cœurs d'îlot et les lointains | Quatre envois séparés | 40 min en tout |
+
+### Critères d'un lot
+
+| Point | Seuil | Programme |
+|---|---|---|
+| Changement de détail | 1,11 % au plus, tour complet tous les 15° à 31 et 76 m, et dans l'axe de la rue tous les mètres | `tour.cjs`, `axe.cjs` |
+| Images de 512 contre 1024 | quatre vues, écart moyen de 1 sur 255 au plus | `prises.cjs` avec et sans `taille=512` |
+| Lumière réduite | points gardés notés ; à 6 m, 7,8 % au plus des points de l'image changés de plus de 8 sur 255 (valeur de R1) | `demi.py`, `ecart.py`, `controle.py` |
+| Lumière | aucune fuite : regarder chaque joint mur et sol, mur et toit, à 2 m | `prises.cjs` |
+| Formes solides | 0 faute, aucun objet traversé | `formes.py`, `conduite/controles.mjs` |
+| Triangles, points de lumière, appels, bandes de lumière | limites plus haut | `controle.py` |
+| Erreurs dans la page | 0 | tous |
+
+**Part du lot 1** : formes 2,5 Mo ; lumière 3 pages, 4,3 Mo à télécharger, 6 Mo de mémoire. Sans réduction : 5 pages, 7,2 Mo et 10 Mo.
+
+**Après le lot 1** : essai sur un vrai téléphone, 3 minutes, 95 % des images sous 33 ms, modèle du téléphone noté. Le lot 2 attend le résultat.
 
 La lumière d'un lot est calculée avec ses voisins : finis s'ils existent, sinon en maquette. Quand un voisin devient fini, la rue touchée est recalculée une fois, au lot 5.
 
