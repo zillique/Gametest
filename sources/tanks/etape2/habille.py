@@ -41,7 +41,8 @@ for lot in sys.argv[2:] or [str(q) for q in D['lots']]:
         if k_ == 0: li = fl.copy()
     A[..., :3] *= (np.clip(li / fl, .3, 1.15) ** .7)[..., None]
     if len(D[f'{lot}_u']): l_ = A[..., :3] @ [.2126, .7152, .0722]; A[..., :3] *= np.minimum(np.sqrt(l_ ** 2 + .20 ** 2) / np.maximum(l_, .02), 5)[..., None]   # maison ouverte : l'oeil s'habitue au fond des pieces, leurs papiers doivent se lire depuis la rue
-    ig, so = np.maximum(A[..., :3], 0), np.clip(A[..., 3], 0, 1); mx = MAX; Image.fromarray((np.dstack([np.sqrt(np.clip(A[..., 4:] / MAXN, 0, 1)), np.ones((H, W))]) * 255 + .5).astype(np.uint8)).save(f'{S}/lum_{lot}_n.png')
+    NE = A[..., 4:]; NE = NE * 0 if lot in ('R1', 'sol_ouest') or lot.startswith('debris') else NE   # rue des ruines : les neons de l'autre bout de la place y valent en moyenne 0,5 % de la lumiere du jour (mesure a 400 passages) ; leur image ne pesait que du grain, 0,9 Mo
+    ig, so = np.maximum(A[..., :3], 0), np.clip(A[..., 3], 0, 1); mx = MAX; Image.fromarray((np.dstack([np.sqrt(np.clip(NE / MAXN, 0, 1)), np.ones((H, W))]) * 255 + .5).astype(np.uint8)).save(f'{S}/lum_{lot}_n.png')
     P, N, x, y = D[f'{lot}_P'], D[f'{lot}_N'], D[f'{lot}_x'], D[f'{lot}_y']; h = P[:, 0] * 1. + P[:, 2] * 1.; mur = np.abs(N[:, 1]) < .4; sale = np.zeros(len(P)); mou = np.zeros(len(P))
     vert = P[:, 1]; n1, n2 = fbm(h, vert), fbm(h * .3 + 3, vert * .3)
     sale += np.where(mur, .13 + .08 * n1 + .1 * n2, .16 + .1 * fbm(P[:, 0], P[:, 2])); sale += mur * (pas(1.25, .15, vert + .28 * n2 + .1 * n1) * .5 + pas(.35, .0, vert + .05 * n1) * .25) * (vert < 3); mou += mur * pas(.55, .0, vert + .1 * n1) * .5 * (N[:, 2] < .3)
@@ -55,8 +56,8 @@ for lot in sys.argv[2:] or [str(q) for q in D['lots']]:
         mou = np.where(mur, .08 + ec * .6, 0.)
         for u in D[f'{lot}_u']: d_ = np.linalg.norm(P - u[:3], axis=1) / u[3]; k = d_ < 1.8; mou[k] = np.maximum(mou[k], u[4] * np.clip(1.45 - d_[k] + .4 * fbm(h[k] * 1.3 + u[0], vert[k] * 1.3), 0, 1.15))
         mou = np.where(mur, mou, 0)
-    if lot == 'sol_ouest':   # terre et goudron : passages de chenilles le long de la rue, trous pleins d'eau
-        pl = json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/../maquette/plan.json')); X_, Z_ = P[:, 0], P[:, 2]; e = fbm(X_ * .5, Z_ * .5); e2 = fbm(X_ * 1.6, Z_ * 1.6); plat = N[:, 1] > .6; route = D[f'{lot}_k'] == 0
+    if lot == 'sol_ouest' or lot.startswith('debris'):   # terre et goudron : passages de chenilles le long de la rue, trous pleins d'eau
+        pl = json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/../maquette/plan.json')); X_, Z_ = P[:, 0], P[:, 2]; e = fbm(X_ * .5, Z_ * .5); e2 = fbm(X_ * 1.6, Z_ * 1.6); plat = N[:, 1] > .6; route = (D[f'{lot}_k'] == 0) & (lot == 'sol_ouest')
         tr = sum(np.exp(-((Z_ - s * 1.55 - .25 * np.sin(X_ * .22) - .1 * np.sin(X_ * .7)) / .36) ** 2) for s in (-1, 1)); sale = np.where(route, .1 + .14 * np.clip(e2 + .5, 0, 2) + tr * (.34 + .12 * e2), .2 + .16 * np.clip(e + e2 * .5 + .6, 0, 2)); ea = ruelle.eau(pl, X_, Z_) * 100; mou = np.where(route, np.clip((np.maximum(-5.6 + .5 * np.clip(e + e2, 0, 2) + tr * 1.1, np.where(ea > -8, ea * 1.1 - .2 + .5 * e2, -6)) + 6) / 10, 0, 1), np.where(plat, np.clip(.1 + .06 * e, 0, .25), 0))
     elif lot.startswith('sol'):   # traces des chenilles, humidite, et quelques flaques dans les creux
         import rue; pl = json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/../maquette/plan.json')); X_, Z_ = P[:, 0], P[:, 2]; ax = rue.axe(pl)(Z_); e = fbm(X_ * .5, Z_ * .5); e2 = fbm(X_ * 1.6, Z_ * 1.6); route = D[f'{lot}_k'] == 0

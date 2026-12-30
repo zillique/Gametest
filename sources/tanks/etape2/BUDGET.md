@@ -80,26 +80,31 @@ Les bureaux derrière les vitres (plafond, lampes, bureaux, stores) ne coûtent 
 
 | | Limite | R1 | Rue des ruines |
 |---|---|---|---|
-| Triangles de près / dès 33 m / dès 79 m | 30 000 / 6 000 / 1 500 | 29 900 / 5 867 / 1 389 | 19 412 / 3 238 / 698 |
+| Triangles de près / dès 33 m / dès 79 m | 30 000 / 6 000 / 1 500 | 23 847 / 4 513 / 902 | sol 10 320 / 2 952 / 930 ; débris, quatre morceaux de rue, au plus 4 696 / 375 / 0 chacun |
 | Matières de rendu | 3 communes | les 3 mêmes que V1 | les mêmes |
 | Formes téléchargées | | 0,48 Mo | 0,19 Mo |
 | Images ajoutées (terre et boue, planche des papiers peints et affiches) | | 0,57 Mo en 512, environ 2,2 en 1024 | |
-| Points de lumière | 12 par mètre | 323 361, à 12 par mètre | 171 723, à 12 par mètre |
-| Place dans les pages de lumière | | 620 lignes sur 1 024 | 392 lignes |
+| Points de lumière | 12 par mètre | 488 498 : 12 par mètre sous 15 m et 4 au-dessus, partout, vu ou pas | sol 135 047, débris 511 494, à 12 par mètre partout |
+| Place dans les pages de lumière | | 888 lignes sur 1 024 | 1 400 lignes environ, en cinq bandes |
 
-R1 est presque au plafond de triangles : aucun ajout possible sans en retirer ailleurs. Le tas de gravats, les pavés soulevés et les briques sont dans la rue des ruines.
+La rue est coupée en quatre morceaux de 8,75 m pour les débris. Chacun change de détail à la distance de son bord : aucun débris n'apparaît à moins de 28 m du joueur. R1 et V1 se jugent aussi à la distance de leur bord, et V1 change 5 m plus loin.
+
+**Ce que coûtent les débris.** Leur lumière prend autant de points que R1, car chaque petite face a ses propres points. Si la mémoire manque, c'est là qu'il faudra réduire en premier.
 
 ## Les quatre immeubles et leurs rues ensemble
 
 | | Limite | Mesuré |
 |---|---|---|
-| Tout, téléchargé | 35 Mo | 34,1 Mo, avec les reflets rangés en deux tailles (0,8 Mo pour la petite) |
-| Premier affichage, reflets en 256 | 15 Mo | 13,3 Mo |
-| Premier affichage, reflets en 512 | 15 Mo | 15,3 Mo, **dépassé d'un rien** |
-| Mémoire des images | 110 Mo | 68,5 Mo : photos 40,5, lumière 12,6 (4 pages au lieu de 2), reflets 15,4 (7 flaques au lieu de 4) |
+| Téléchargé en tout sur ordinateur, three.js compris | 35 Mo | 33,8 Mo |
+| Téléchargé en tout sur téléphone, three.js compris | | 15,5 Mo |
+| Premier affichage, three.js compris | 15 Mo | 13,0 Mo |
+| Grandes images, reçues en cours de jeu | | 20,8 Mo |
+| Mémoire des images | 110 Mo | 71,6 Mo : photos 40,5, lumière 15,7 (5 pages), reflets 15,4 |
 | Matières de rendu | 24 | 3 |
 
-Le premier affichage doit donc se faire avec les reflets en 256, puis les remplacer par ceux de 512. La page d'essai sait charger l'une ou l'autre taille (`?taille=512&reflets=256`). Le remplacement en fondu pendant le jeu n'est **pas encore programmé**.
+Ces poids viennent d'une lumière d'essai à 4 passages. Ils sont à repeser avec la lumière finale (`controle.py`).
+
+**Petites images d'abord, grandes ensuite.** Au départ : photos en 512, reliefs en 256, reflets en 256. Pendant le jeu, les grandes arrivent une par une, la carte en reçoit une par image dessinée, puis la finesse monte en 2 secondes. D'une image à la suivante, l'écart moyen mesuré est de 0,05 sur 255 au plus. Sur téléphone (`?taille=512`), rien n'est remplacé.
 
 **Défaut trouvé et réparé.** Les photos en 512 étaient fausses depuis l'étape précédente : sols et affiches trop clairs, rouille noire. L'outil de réduction mélangeait la couleur et la transparence, où une autre donnée est rangée. Les photos en 1024 étaient justes, et toutes les images montrées jusqu'ici étaient en 1024. Après réparation, l'écart moyen entre 512 et 1024 est de 0,5 à 0,7 sur 255 sur quatre vues.
 
@@ -128,11 +133,12 @@ Chaque quartier a maintenant un immeuble mesuré. On prend ses points par mètre
 | Tours | A1 | 253 | 26 400 m² | 6,7 millions |
 | Néons | N1 | 469 | 11 900 m² | 5,6 millions |
 | Vieille ville | V1 | 1 457 | 5 100 m² | 7,5 millions |
-| Rue détruite | R1 | 781 | 4 300 m² | 3,4 millions |
-| Place, rues, trottoirs, ceinture | rue des ruines | 350 par m² de sol | environ 7 300 m² | 2,6 millions |
-| **Total** | | | | **environ 26 millions** |
+| Rue détruite | R1 | 1 180 | 4 300 m² | 5,1 millions |
+| Place, rues, trottoirs, ceinture | sol de la rue des ruines | 206 par m² de sol | environ 7 300 m² | 1,5 million |
+| Débris de la rue des ruines | mesuré | | | 0,5 million |
+| **Total** | | | | **environ 27 millions** |
 
-Une page de lumière tient en pratique 540 000 points : cela fait **48 pages**, contre 43 prévues avant. L'ancien compte de 40 millions (300 fois N1) reste comme plafond prudent : 75 pages, et là rien ne tiendrait.
+Une page de lumière tient en pratique 540 000 points : cela fait **50 pages**, contre 43 prévues avant. Les tableaux de cette page comptent encore 48 pages. L'ancien compte de 40 millions (300 fois N1) reste comme plafond prudent : 75 pages, et là rien ne tiendrait.
 
 ## Matières prévues
 

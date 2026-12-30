@@ -3,13 +3,13 @@
 import fs from 'fs'; import path from 'path'; import { createHash } from 'crypto'; const [S, N] = process.argv.slice(2);
 const { core: { NodeIO }, ext, fn, mo: { MeshoptEncoder, MeshoptDecoder }, sharp, encodeToKTX2 } = await import(path.resolve(N, 'dep.mjs')); await MeshoptEncoder.ready; await MeshoptDecoder.ready;
 const imageDecoder = async b => { const { data, info } = await sharp(b).ensureAlpha().raw().toBuffer({ resolveWithObject: true }); return { data: new Uint8Array(data), width: info.width, height: info.height }; }, L = `${S}/livre`, K = `${S}/ktx`; for (const d of [L, K]) fs.mkdirSync(d, { recursive: true });
-let tot = 0, petit = 0, mem = 0; for (const f of fs.readdirSync(`${S}/mat`).filter(f => f.endsWith('.png'))) for (const t of [1024, 512]) {
+let tot = 0, petit = 0, mem = 0; for (const f of fs.readdirSync(`${S}/mat`).filter(f => f.endsWith('.png'))) for (const t of f.endsWith('_n.png') ? [1024, 512, 256] : [1024, 512]) {
   const brut = `${S}/mat/${f}`, meta = await sharp(brut).metadata();   // couleur et transparence reduites a part : ensemble, l'outil noircit la couleur la ou la transparence, qui porte ici une autre donnee, vaut 0
   const coul = await sharp(await sharp(brut).removeAlpha().png().toBuffer()).resize(t, t).raw().toBuffer(), alpha = meta.hasAlpha ? await sharp(brut).extractChannel(3).resize(t, t).toColourspace('b-w').raw().toBuffer() : Buffer.alloc(t * t, 255);
   const src = await sharp(coul, { raw: { width: t, height: t, channels: 3 } }).joinChannel(alpha, { raw: { width: t, height: t, channels: 1 } }).raw().toBuffer({ resolveWithObject: true }).then(({ data, info }) => { if (!f.endsWith('_n.png')) for (let i = 3; i < 4 * 64; i += 4) data[i] = Math.min(data[i], 250); return sharp(data, { raw: info }).png().toBuffer(); })   // presence toujours ecrite : toutes les images ont le meme format et tiennent dans un seul tableau
    , rel = f.endsWith('_n.png'), clef = `${K}/${createHash('md5').update(src).update('v3' + rel).digest('hex')}.ktx2`;
   if (!fs.existsSync(clef)) fs.writeFileSync(clef, await encodeToKTX2(new Uint8Array(src), { isUASTC: rel, generateMipmap: true, imageDecoder, isPerceptual: !rel, isSetKTX2SRGBTransferFunc: !rel, isNormalMap: false, qualityLevel: 230, compressionLevel: 2, ...(rel ? { enableRDO: true, rdoQualityLevel: 1.5 } : {}), needSupercompression: true, isKTX2File: true }));
-  const n = `${L}/${f.replace('.png', '')}_${t}.ktx2`; fs.copyFileSync(clef, n); const p = fs.statSync(n).size; if (t === 1024) { tot += p; mem += t * t * 4 / 3; } else petit += p; }
+  const n = `${L}/${f.replace('.png', '')}_${t}.ktx2`; fs.copyFileSync(clef, n); const p = fs.statSync(n).size; if (t === 256) continue; if (t === 1024) { tot += p; mem += t * t * 4 / 3; } else petit += p; }
 console.log('matieres 1024', (tot / 1e6).toFixed(2), 'Mo ; 512', (petit / 1e6).toFixed(2), 'Mo ; memoire 1024', (mem / 1e6).toFixed(1), 'Mo');
 const io = new NodeIO().registerExtensions(ext.ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
 const G = JSON.parse(fs.readFileSync(`${S}/lots.json`)), ko = f => (fs.statSync(f).size / 1e6).toFixed(3);

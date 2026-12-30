@@ -66,14 +66,14 @@ def construit(f, b, Z, enseignes):
                 if i == 1: f.poutre('acier', G, (x, y, 0), (x, y0 + e1 * h, 0), .24, -.12, .34, cad * .97, .02, dens=2, seul=(9,) if pres else (1,))   # cote colle a la tour ronde : un seul troncon au niveau moyen, sauf pres du coin qui se voit de la rue
                 for k in range(e0, e1):
                     ya, yb = y0 + k * h, y0 + (k + 1) * h; te = cad * q_.uniform(.93, 1.02)
-                    f.poutre('acier', G, (x, ya + (.006 if vu else 0), 0), (x, yb - (.006 if vu else 0), 0), .24, -.12, .34, te, .02, dens=5 if vu else 2, seul=(0, 1) if pres else (0,))
+                    f.poutre('acier', G, (x, ya, 0), (x, yb, 0), .24, -.12, .34, te, .02, dens=5 if vu else 2, seul=(0, 1) if pres else (0,))
                     if vu:
                         f.boite('acier', G, (x, yb - .22, .345), (.17, .3, .012), te * .97, .003, 'xXyYZ', 6, seul=(0,)); [f.tour_('zinc', X(G, T(x + sx * .05, yb - .22 + sy * .1, .351), RX(math.pi / 2)), [(.012, 0), (0, .008)], ACIER, 5, 3, seul=(0,)) for sx in (-1, 1) for sy in (-1, 1)]
                         f.coulure(G, x - .12, x + .12, yb - .38, 1.2, .45)
         # rive du bloc, terrasse, bacs plantes
         yt = y0 + e1 * h
         for i, G in enumerate(G4(W + .3, Q + .3)):
-            l = Q + .3 if i % 2 else W + .3; f.boite('laque', G, (0, yt + .15, -.2), (l, .4, .4), cad * .95, .025, 'yYZ', 5); f.boite('laque', G, (0, yt + .15, -.2), (l, .4, .4), cad * .95, .025, 'z', 5, seul=(0, 1)); f.coulure(G, -l / 2, l / 2, yt - .03, .5, .6)
+            l = Q + .3 if i % 2 else W + .3; k_ = len(f.cartes); f.boite('laque', G, (0, yt + .15, -.2), (l, .4, .4), cad * .95, .025, 'yYZ', 5); c_ = f.cartes[k_]; f.nappe('laque', G, [[[l / 2, yt + v, -.025], [l / 2 - .025, yt + v, 0]] for v in (-.025, .325)], np.full((2, 2, 3), (1, 0, 1.)), [[[0, 0], [.035, 0]], [[0, .35], [.035, .35]]], cad * .95, carte=k_, L=[[[c_.w - .5, .5], [c_.w - 1.5, .5]], [[c_.w - .5, c_.h - .5], [c_.w - 1.5, c_.h - .5]]], mini=(0, 0, 0)); f.boite('laque', G, (0, yt + .15, -.2), (l, .4, .4), cad * .95, .025, 'z', 5, seul=(0, 1)); f.coulure(G, -l / 2, l / 2, yt - .03, .5, .6)
         if t < len(P_) - 2:
             s2 = P_[t + 1]['retrait'] - s; sol('beton', F, -W / 2, -Q / 2, W / 2, Q / 2, yt + .1, lin('#8f9ca0'), 3)
             for i, G in enumerate(G4(W, Q)):
