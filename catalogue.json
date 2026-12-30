@@ -54,5 +54,17 @@
     "moteur": "Three.js"
    }
   ]
+ },
+ {
+  "titre": "Voyage dans l'espace",
+  "texte": "Un vol à travers 31 lieux : planètes, soleils, nébuleuses et galaxies. À regarder ou à piloter. Page exigeante : sur téléphone, choisissez la qualité Éco.",
+  "credits": "scenes/voyage-intersideral/credits.txt",
+  "pages": [
+   {
+    "dossier": "scenes/voyage-intersideral",
+    "nom": "Voyage intersidéral",
+    "moteur": "Three.js"
+   }
+  ]
  }
 ]
