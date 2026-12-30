@@ -109,7 +109,8 @@ class Forge:
         q = np.linspace(0, 1, n + 1); dev = np.zeros((n + 1, 2))
         if tordu and n > 1: dev[1:-1] = s.r.normal(0, tordu, (n - 1, 2)) * [1, .5]
         ax = a + np.outer(q, d * l) + np.outer(dev[:, 0], t) + np.outer(dev[:, 1], up); P = np.array([ax + t * x + up * y for x, y, _, _ in pr]); N = np.array([np.broadcast_to(t * x + up * y, ax.shape) for _, _, x, y in pr])
-        c = np.r_[0, np.cumsum([math.dist(p[:2], r[:2]) for p, r in zip(pr, pr[1:])])]; o = s.r.random(2) * 7; uv = np.stack(np.meshgrid(q * l + o[0], c + o[1]), 2); d0 = 1 if ferme else 0; fin = larg < .1; av = [2 + d0, 3 + d0] if not ferme else [4, 5]
+        c = np.r_[0, np.cumsum([math.dist(p[:2], r[:2]) for p, r in zip(pr, pr[1:])])]; o = s.r.random(2) * 7; uv = np.stack(np.meshgrid(q * l + o[0], c + o[1]), 2); d0 = 1 if ferme else 0; fin = larg < .1 and not (mat == 'tole' and z1 - z0 > .09)   # cadre de fer profond : garde ses cotes au niveau 1
+        av = [2 + d0, 3 + d0] if not ferme else [4, 5]
         s.nappe(mat, M, P, N, uv, col, dens, lod=(([0, 2, 3, 5], None, None) if larg < .05 and not ferme else None, ([1, 4], None, up) if fin and not ferme else ([0, 3, 4, 5, 6, 9] if ferme else [0, 1, 4, 5], None, None if ferme else up), ([1, 4], None, up) if not ferme else ([1, 3, 6, 8], None, None)), mini=(0, .015, .04), seul=seul if larg >= .07 or seul else (0, 1), leve=[up * e * (i in ((3, 6) if ferme else (1, 4))) * (s.niv == 2 or not ferme) for i in range(len(pr))])
         for f, i, sg in ((bouts[0], 0, -1), (bouts[1], -1, 1)):
             if f: k = [np.array([ax[i] + t * x + up * y for x, y, _, _ in ((pr[1:9] if ferme else pr))])]; K = k[0]; m = K.mean(0); s.nappe(mat, M, np.array([K, np.broadcast_to(m, K.shape)]), np.broadcast_to(d * sg, (2, len(K), 3)), np.array([(K - m)[:, :2] * 1. + o, np.broadcast_to(o, (len(K), 2))]), lin(col) * .8, 4, seul=(0,))
@@ -126,7 +127,7 @@ class Forge:
             U = np.array([[[(p @ np.abs(u)), (p @ np.abs(v))] for p in r] for r in P]); s.nappe(mat, M, P + c, np.broadcast_to(n, P.shape), U * k + o, col, de, seul=seul or ((0,) if f in 'xXz' and max(t) > 3 * min(t) and min(t) < .1 else (0, 1) if min(t) < .25 else None))
     def tube(s, mat, M, pts, r, col, n=6, dens=4, tour=(0, 1), k=1., seul=None):
         """tuyau le long d'une ligne ; r : rayon ou liste"""
-        p = np.array(pts, float); r = np.broadcast_to(r, len(p)); d = norme(np.gradient(p, axis=0)); ref = np.array([0, 1, 0.]) if abs(d[:, 1]).mean() < .8 else np.array([1., 0, 0]); u = norme(np.cross(d, ref)); v = np.cross(u, d); a = np.linspace(tour[0], tour[1], n + 1) * 2 * math.pi
+        p = np.array(pts, float); r = np.broadcast_to(r, len(p)); d = norme(np.gradient(p, axis=0)); ref = np.array([0, 1, 0.]) if abs(d[:, 1]).mean() < .8 else np.array([1., 0, 0]); ref = ref if np.linalg.norm(np.cross(d, ref), axis=1).min() > .05 else max(np.eye(3), key=lambda e: np.linalg.norm(np.cross(d, e), axis=1).min()); u = norme(np.cross(d, ref)); v = np.cross(u, d); a = np.linspace(tour[0], tour[1], n + 1) * 2 * math.pi
         N = np.array([u * math.cos(t) + v * math.sin(t) for t in a]); P = p[None] + N * r[None, :, None]; l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; s.nappe(mat, M, P, N, np.stack(np.meshgrid(l * k, a / 6.283 * 2 * math.pi * r.mean() * k), 2), col, dens, lod=(None, (([0, n // 2, n] if r.max() < .012 else sorted({0, n // 3, 2 * n // 3, n})) if r.max() < .03 else list(range(0, n, max(1, n // 3))) + [n], None, None), (list(range(0, n, max(1, n // 3))) + [n], None, None)), mini=(0, .05, .2), seul=seul)
     def tour_(s, mat, M, prof, col, n=10, dens=5, sx=1, sz=1, k=1., seul=(0, 1)):
         """forme tournee autour de y : prof = [(rayon, hauteur)]"""
@@ -158,14 +159,14 @@ class Forge:
         for c in s.cartes:
             if c.bloc: q, dx, dy = c.bloc; c.x, c.y = q['x'] + dx, q['y'] + dy
         s.W, s.H = W, (y + rang + 3) // 4 * 4; return s.H
-    def releve(s, dy, page):
-        """les exemplaires : 24 nombres chacun : matrice 3x4 par colonnes, place de lumiere (x, y, l, h), decalage de matiere (x, y, etirement), pli, teinte, 0"""
+    def releve(s, dy, page, num=0):
+        """les exemplaires : 24 nombres chacun : matrice 3x4 par colonnes, place de lumiere (x, y, l, h), decalage de matiere (x, y, etirement), pli, teinte, 0. num : page de lumiere, ajoutee par 2 a x"""
         out = {}
         for b in s.poses:
             m = MODELES[b['nom']]
             if b['bloc']: x, y, w, h = b['bloc']['x'], b['bloc']['y'], m['w'], m['h']
             else: c = s.cartes[b['carte']]; x, y, w, h = b['lm']; x += c.x; y += c.y
-            out.setdefault(b['nom'], []).append(np.r_[b['M'][:3, :4].T.ravel(), x / page, (y + dy) / page, w / page, h / page, b['uv'], b['pli'], b['teinte'], 0.])
+            out.setdefault(b['nom'], []).append(np.r_[b['M'][:3, :4].T.ravel(), x / page + 2 * num, (y + dy) / page, w / page, h / page, b['uv'], b['pli'], b['teinte'], 0.])
         return {k: np.array(v, '<f4') for k, v in out.items()}
     def deplie(s):
         """les memes exemplaires en triangles dans le monde, pour le calcul de la lumiere"""

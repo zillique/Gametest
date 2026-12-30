@@ -11,11 +11,12 @@ def bruit(p):   # le bruit doux qui se calculait en jeu, note ici une fois pour 
     h = lambda q: (lambda t: (t[..., 0] * t[..., 1] * t[..., 2] * t.sum(-1)) % 1)(((q * .3183099 + .1) % 1) * 17); i = np.floor(p); f = p - i; f = f * f * (3 - 2 * f); s = 0
     for c in range(8): o = np.array([c & 1, c >> 1 & 1, c >> 2]); s = s + h(i + o) * np.where(o, f, 1 - f).prod(-1)
     return s
+MAXN = 2.   # idem pour les neons (LUMIERE.neons dans matiere.js)
 MAX = 3.2   # plus forte lumiere notee, la meme pour toute la ville : les cartes de plusieurs immeubles tiennent dans une seule image
 from rue import FLAQUES
 pas = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 for lot in sys.argv[2:] or [str(q) for q in D['lots']]:
-    L = np.load(f'{S}/lum_{lot}.npz'); ig, so, va, bl = L['ig'].copy(), L['soleil'].copy(), L['valide'], L['bloc']; H, W = va.shape; A = np.dstack([ig, so]); plein = va.copy(); b2 = bl.copy(); VO = ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1))
+    L = np.load(f'{S}/lum_{lot}.npz'); ig, so, va, bl = L['ig'].copy(), L['soleil'].copy(), L['valide'], L['bloc']; H, W = va.shape; A = np.dstack([ig, so, L['neon'] if 'neon' in L else np.zeros_like(ig)]); plein = va.copy(); b2 = bl.copy(); VO = ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1))
     # remplit les points caches avec leurs voisins de la meme piece, puis la marge
     for tour in range(400):
         su, nb = np.zeros_like(A), np.zeros((H, W)); marge = tour > 330; cb = b2.copy()
@@ -39,7 +40,7 @@ for lot in sys.argv[2:] or [str(q) for q in D['lots']]:
         fl = su / nb
         if k_ == 0: li = fl.copy()
     A[..., :3] *= (np.clip(li / fl, .3, 1.15) ** .7)[..., None]
-    ig, so = np.maximum(A[..., :3], 0), np.clip(A[..., 3], 0, 1); mx = MAX
+    ig, so = np.maximum(A[..., :3], 0), np.clip(A[..., 3], 0, 1); mx = MAX; Image.fromarray((np.dstack([np.sqrt(np.clip(A[..., 4:] / MAXN, 0, 1)), np.ones((H, W))]) * 255 + .5).astype(np.uint8)).save(f'{S}/lum_{lot}_n.png')
     P, N, x, y = D[f'{lot}_P'], D[f'{lot}_N'], D[f'{lot}_x'], D[f'{lot}_y']; h = P[:, 0] * 1. + P[:, 2] * 1.; mur = np.abs(N[:, 1]) < .4; sale = np.zeros(len(P)); mou = np.zeros(len(P))
     vert = P[:, 1]; n1, n2 = fbm(h, vert), fbm(h * .3 + 3, vert * .3)
     sale += np.where(mur, .13 + .08 * n1 + .1 * n2, .16 + .1 * fbm(P[:, 0], P[:, 2])); sale += mur * (pas(1.25, .15, vert + .28 * n2 + .1 * n1) * .5 + pas(.35, .0, vert + .05 * n1) * .25) * (vert < 3); mou += mur * pas(.55, .0, vert + .1 * n1) * .5 * (N[:, 2] < .3)
@@ -50,8 +51,10 @@ for lot in sys.argv[2:] or [str(q) for q in D['lots']]:
     toit = (N[:, 1] > .45) & (vert > 4); mou += toit * (pas(.3, 1.5, fbm(P[:, 0] * .8, P[:, 2] * .8 + vert)) * .5) * np.where(N[:, 2] > .2, .35, 1.); sale += toit * .25 * (n1 + 1)
     if lot.startswith('sol'):   # traces des chenilles, humidite, et quelques flaques dans les creux
         import rue; pl = json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/../maquette/plan.json')); X_, Z_ = P[:, 0], P[:, 2]; ax = rue.axe(pl)(Z_); e = fbm(X_ * .5, Z_ * .5); e2 = fbm(X_ * 1.6, Z_ * 1.6); route = D[f'{lot}_k'] == 0
-        tr = sum(np.exp(-((X_ - ax - s * 1.55 - .12 * np.sin(Z_ * .35)) / .34) ** 2) for s in (-1, 1)); sale = np.where(route, .1 + .1 * np.clip(e2 + .6, 0, 2) + tr * (.42 + .12 * e2), .18 + .13 * np.clip(e + e2 * .5 + .6, 0, 2)); mou = np.clip(.18 + .13 * e + tr * .1, 0, .38)
-        for fx, fz, rx, rz in FLAQUES: q = (1 - np.hypot((X_ - fx) / rx, (Z_ - fz) / rz)) * math.sqrt(rx * rz) + .13 * e2 + .2 * e; mou = np.where(route, np.maximum(mou, np.clip(.6 + q * .5, 0, 1)), mou)   # distance au bord en metres : 0,6 au bord, + 0,5 par metre vers le milieu
+        tr = sum(np.exp(-((X_ - ax - s * 1.55 - .12 * np.sin(Z_ * .35)) / .34) ** 2) for s in (-1, 1)); sale = np.where(route, .1 + .1 * np.clip(e2 + .6, 0, 2) + tr * (.42 + .12 * e2), .18 + .13 * np.clip(e + e2 * .5 + .6, 0, 2)); ni = np.full(len(P), -6.) + .5 * np.clip(e + e2, 0, 2) + tr * .8   # niveau de l'eau en centimetres au-dessus des tetes de paves ; -2,2 : fond des joints
+        for fx, fz, rx, rz in FLAQUES:   # creux de la chaussee : contour irregulier donne par les bosses, puis par la hauteur de chaque pave dans matiere.js
+            wx, wz = X_ + .5 * fbm(X_ * .9 + 5, Z_ * .9), Z_ + .5 * fbm(X_ * .9, Z_ * .9 + 8); d_ = (1 - np.hypot((wx - fx) / rx, (wz - fz) / rz)) * math.sqrt(rx * rz); ni = np.maximum(ni, np.where(d_ > 0, 4. * (1 - np.exp(-d_ / .3)), d_ * 9.5) + (.9 * e2 + .5 * br(X_ * 3.1, Z_ * 3.1)) * np.exp(-np.abs(d_) / .6))
+        mou = np.where(route, np.clip((ni + 6) / 10, 0, 1), np.clip(.1 + .06 * e, 0, .25))   # range de -6 a +4 cm
     te = np.where((toit & (vert > 4))[:, None], P * [1.1, 2.6, 1.1], P * [1.3, .9, 1.3] + 5); B = np.zeros((H, W, 5)); B[..., 0] = so; B[y, x, 3] = bruit(te); B[y, x, 4] = pas(.35, .65, bruit(P * 1.7 + 3)); B[y, x, 1] = np.clip(sale, 0, 1); B[y, x, 2] = np.clip(mou, 0, 1)
     ho = bl < 0
     for _ in range(2):
@@ -60,7 +63,9 @@ for lot in sys.argv[2:] or [str(q) for q in D['lots']]:
 json.dump(J, open(f, 'w'))
 # une seule image par page de 1024 : tous les lots de la page y ont leur bande
 pl = json.load(open(f'{S}/lots.json')); T_ = pl['page']
-for k in 'ab':
-    im = Image.new('RGBA', (T_, T_), (128, 128, 128, 128) if k == 'a' else (0, 40, 0, 128))
-    for n, o in pl['lots'].items(): im.paste(Image.open(f'{S}/lum_{n}_{k}.png'), (0, o['y']))
-    im.save(f'{S}/page_0_{k}.png')
+for g in range(pl.get('pages', 1)):
+    for k in 'abn':
+        im = Image.new('RGBA', (T_, T_), dict(a=(128, 128, 128, 128), b=(0, 40, 0, 128), n=(0, 0, 0, 255))[k])
+        for n, o in pl['lots'].items():
+            if o['page'] == g: im.paste(Image.open(f'{S}/lum_{n}_{k}.png'), (0, o['y']))
+        im.save(f'{S}/page_{g}_{k}.png')

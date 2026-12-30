@@ -46,5 +46,17 @@
   "metres": 2.2,
   "source": "PavingStones017",
   "licence": "CC0 ambientCG"
+ },
+ "tole": {
+  "gain": 1.6,
+  "metres": 1.9,
+  "source": "PaintedMetal010",
+  "licence": "CC0 ambientCG"
+ },
+ "carreaux": {
+  "gain": 1.6,
+  "metres": 1.6,
+  "source": "Tiles020",
+  "licence": "CC0 ambientCG"
  }
 }

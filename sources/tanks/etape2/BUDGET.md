@@ -1,6 +1,6 @@
 # Budget de la ville entière
 
-Calculé le 29/12/2026 avec `python budget.py` sur les 70 immeubles du plan : 4 920 vues, tous les 4 m sur les deux trajets, 24 directions. **Mesuré** : V1 et son bout de rue. **Estimé** : tout le reste, en supposant que chaque immeuble tient les mêmes limites que V1.
+Calculé le 29/12/2026, complété le 30/12/2026 avec N1, avec `python budget.py` sur les 70 immeubles du plan : 4 920 vues, tous les 4 m sur les deux trajets, 24 directions. **Mesuré** : V1, N1 et le bout de rue de V1. **Estimé** : tout le reste, en supposant que chaque immeuble tient les mêmes limites que V1.
 
 ## Deux versions de la même ville
 
@@ -20,9 +20,9 @@ Mêmes rues, mêmes immeubles, mêmes couleurs, mêmes triangles. Seule la taill
 
 **Ce qui fait tenir les 90 Mo sur téléphone** : les photos restent en 512 (26 Mo de moins), la lumière est en demi-taille (30 Mo de moins) et les reflets sont en 256 (15 Mo de moins). Une image deux fois plus petite de côté pèse environ quatre fois moins. Les formes ne changent pas : elles font la moitié du total, ce sont elles qu'il faut surveiller.
 
-**Sur ordinateur, la marge n'est que de 10 Mo.** Deux conditions : reflets des flaques en 512 et non en 1024 comme dans l'essai de V1 (5,5 Mo pour 6 images, donc environ 80 pour la ville), et lumière moins fine sur les néons et les tours.
+**Sur ordinateur, la marge n'est que de 10 Mo.** Deux conditions : reflets des flaques en 512 (c'est fait), et lumière moins fine sur les néons et les tours.
 
-Les versions 512 de la lumière et 512 ou 256 des reflets ont été pesées, mais pas encore regardées à l'écran.
+Les reflets en 512 et en 256 ont été regardés sur les 4 flaques, sous 3 angles : pas de défaut, le 256 est seulement plus flou. La lumière en demi-taille est pesée, mais pas encore regardée à l'écran.
 
 ## Ce que coûte V1
 
@@ -34,6 +34,21 @@ Les versions 512 de la lumière et 512 ou 256 des reflets ont été pesées, mai
 | Mémoire de la lumière, V1 et rue | 6,1 Mo | 2,1 Mo |
 
 Volets, tuiles, faîtières, géraniums et pains sont des exemplaires communs : dessinés une fois, posés partout avec leur taille, leur teinte et leur lumière.
+
+## Ce que coûte N1
+
+| | Limite | N1 |
+|---|---|---|
+| Triangles de près / dès 33 m / dès 79 m | 30 000 / 6 000 / 1 500 | 24 004 / 5 720 / 1 244 |
+| Matières de rendu | 3 communes | les 3 mêmes que V1 |
+| Formes téléchargées | | 0,41 Mo |
+| Images ajoutées (tôle peinte, carrelage, planche des enseignes et affiches) | | 0,71 Mo en 512, 2,45 en 1024 |
+| Points de lumière | | 133 442, à 16 par mètre |
+| Temps du calcul de lumière, 400 passages, 2 processeurs | | 9 min 37 s (577 s), 593 s avec le chargement |
+
+V1, N1 et leur bout de rue ensemble : 24,4 Mo sur le disque, 9,1 au premier affichage, 33,6 Mo de mémoire pour les photos et 6,3 pour la lumière.
+
+**Lumière des néons rangée à part.** Elle prend une troisième image par page. Presque rien à télécharger (0,2 Mo pour une page pleine, 0,0003 pour une page vide), mais 1 Mo de mémoire par page. Pour les 43 pages, ce serait 43 Mo de mémoire en trop : il faudra ne la garder que pour les pages de la rue des néons. **À faire.**
 
 ## Ville entière, comparée aux seuils
 
@@ -57,11 +72,10 @@ Mémoire sur ordinateur : photos 54, lumière 86, reflets 7, deux tanks 40, ciel
 
 Trois matières de rendu pour toute la ville : **ville** (tout ce qui est plein), **feuilles** (feuillages, fleurs, toiles), **verre**. Les images sont rangées dans un seul tableau, chargées par quartier.
 
-- Déjà faites (11) : enduit, bois, bois peint, tuiles, pierre, brique, pavés, dalles, fer et rouille, tons des pavés, planche des petites choses.
+- Déjà faites (14) : enduit, bois, bois peint, tuiles, pierre, brique, pavés, dalles, tôle peinte, carrelage, fer et rouille, tons des pavés, planche des petites choses, planche des néons.
 - Tours (2 de plus) : béton, bitume.
-- Néons (2 de plus) : métal peint, carrelage.
 - Rue détruite (4 de plus) : gravats, tôle ondulée, terre et boue, toile et sacs.
-- Une planche de petites choses par autre quartier (3).
+- Une planche de petites choses par autre quartier (2).
 
 ## Calculé d'avance et téléchargé depuis Gametest
 
@@ -69,10 +83,10 @@ La règle : rien de fixe n'est recalculé en jeu.
 
 - Lumière du soleil et du ciel, rebonds, ombres du décor, lumière des néons.
 - Saleté, mousse, emplacement des flaques.
-- Bords de l'enduit écaillé, mélange des deux enduits, rouille, ton des pavés, différences de ton des murs et des toits, petites rides de l'eau : **dans des images depuis cette version**. Avant, la carte graphique les calculait à chaque image.
+- Bords de l'enduit écaillé, mélange des deux enduits, rouille, ton des pavés, différences de ton des murs et des toits : **dans des images depuis cette version**. Avant, la carte graphique les calculait à chaque image.
 - Relief des matières, reflets du décor dans les flaques et dans les vitres, liste des immeubles visibles, trois niveaux de détail.
 
-**Flaques** : une photo ronde du décor prise au ras de chaque flaque, avec la distance de chaque chose. Le jeu cherche dans cette photo où tombe le reflet. **Aucun miroir en direct.** S'il en fallait un, il redessinerait le décor : jusqu'à 370 000 triangles et une centaine de dessins de plus, donc hors budget.
+**Flaques** : une photo ronde du décor prise au ras de chaque flaque. Le jeu la relit en supposant les façades posées sur une boîte simple, une par flaque : le reflet est continu, sans déchirure, avec un petit décalage des enseignes. Le contour vient d'une carte du niveau de l'eau et de la hauteur de chaque pavé. **Aucun miroir en direct.** S'il en fallait un, il redessinerait le décor : jusqu'à 370 000 triangles et une centaine de dessins de plus, donc hors budget.
 
 ## Ce qui reste calculé en direct
 
@@ -82,7 +96,7 @@ La règle : rien de fixe n'est recalculé en jeu.
 4. Obus, fumée, feu, débris, objets que l'on casse.
 5. La caméra, les chocs, l'ennemi.
 6. Les éclats du soleil et la force des reflets, qui changent avec l'angle de vue.
-7. La recherche du reflet dans la photo de chaque flaque, pour la même raison. Seulement là où il y a de l'eau à l'écran.
+7. La lecture du reflet dans la photo de chaque flaque et les fines ondulations de l'eau. Seulement là où il y a de l'eau à l'écran.
 8. **L'intérieur des pièces derrière les fenêtres.** La raison : la pièce doit bouger derrière la vitre quand on se déplace, une image fixe paraîtrait collée au carreau. Cela ne coûte aucun triangle, un petit calcul par point de fenêtre, et évite une image par pièce.
 9. Le choix du niveau de détail et le fondu entre deux niveaux.
 10. Le halo et les couleurs finales de l'image.
@@ -105,4 +119,14 @@ Rien n'est affiché avant d'être prêt : la version légère reste en place, pu
 ## À surveiller
 
 - Changement de niveau, caméra immobile, points modifiés de plus de 16 sur 255 : 0,19 % à 31 m et 0,11 % à 76 m. Le seuil est 0,1 % : **pas tenu à 31 m, manqué de peu à 76 m.** Ce sont des bords d'un point de large sur les tuiles, les poutres, les volets et les fenêtres, étalés par un fondu de 4 m. Une vidéo de 5 s à 45 km/h permet de juger.
+- Même mesure pour N1 : **0,68 % à 31 m, pas tenu** ; 0,10 % à 76 m, juste tenu. Ce sont surtout les cadres turquoise des fenêtres et les tubes, larges d'un point.
 - Image par seconde et chaleur : pas encore essayés sur un vrai téléphone.
+
+## Calculer la lumière de la ville sur une carte graphique
+
+- **Fichiers à envoyer** : `lumiere.py`, `scene.npz` (110 Mo aujourd'hui) et `ciel_lumiere.hdr` (0,7 Mo). Rien d'autre.
+- **Versions** : Python 3.13, `pip install bpy==5.3.1 numpy==2.6.0`. Carte NVIDIA avec OptiX.
+- **Commande** : `python lumiere.py <dossier> 400 GPU`. Avec `lots=N1` pour un seul immeuble. Résultat : un fichier `lum_<immeuble>.npz` par immeuble, 1 à 4 Mo, écrit dès qu'il est fini.
+- **Mémoire** : 1,3 Go mesurés sur le processeur avant le calcul des rayons. Pour la ville finie, estimation : 8 Go de mémoire vive et 4 Go sur la carte.
+- **Temps, estimé** : la ville fait environ 300 fois les points de N1, donc environ 48 h sur 2 processeurs. Sur carte graphique, le temps n'est pas connu : calculer N1 d'abord, puis multiplier par 300. La recherche des points cachés reste sur le processeur, environ 1 h 15.
+- **Pas encore possible pour la ville entière** : seuls V1, N1 et un bout de rue sont modelés. L'option carte graphique est écrite, **jamais essayée**.

@@ -8,7 +8,8 @@ S, O = sys.argv[1:3]; TA = int(sys.argv[3]) if len(sys.argv) > 3 else 1024; SAT_
 M = {'enduit': ('painted-plaster', 'PaintedPlaster015', 2.4, 1.0, 1.0, 1.0), 'bois': ('painted-wood', 'PaintedWood008C', 1.3, .8, 1.15, 1.3),
      'boispeint': ('painted-wood', 'PaintedWood009C', 1.0, .7, 1.1, 1.0), 'tuiles': ('roofing-tiles', 'RoofingTiles012B', 3.25, 1.0, 1.0, 1.0),
      'pierre': ('bricks', 'Bricks024', 2.0, .8, 1.0, 1.0), 'brique': ('bricks', 'Bricks026', 1.15, 1.0, 1.0, 1.0),
-     'paves': ('paving-stones', 'PavingStones018', 1.55, .45, 1.15, 1.7), 'dalles': ('paving-stones', 'PavingStones017', 2.2, 1.0, 1.2, 1.0)}
+     'paves': ('paving-stones', 'PavingStones018', 1.55, .45, 1.15, 1.7), 'dalles': ('paving-stones', 'PavingStones017', 2.2, 1.0, 1.2, 1.0),
+     'tole': ('painted-metal', 'PaintedMetal010', 1.9, .5, 1.0, .8), 'carreaux': ('tiles', 'Tiles020', 1.6, .22, 1.15, 1.0)}
 info = {}
 def bruit(f, g, n=None):   # bruit doux qui se raccorde : f cases par image
     n = n or TA; q = np.random.default_rng(g).random((f, f)); t = np.arange(n) / n * f; i = t.astype(int); u = t - i; u = u * u * (3 - 2 * u); a = q[i][:, i] * (1 - u)[None] + q[i][:, (i + 1) % f] * u[None]; b = q[(i + 1) % f][:, i] * (1 - u)[None] + q[(i + 1) % f][:, (i + 1) % f] * u[None]; return a * (1 - u)[:, None] + b * u[:, None]
@@ -31,6 +32,8 @@ for n, (d, m, ech, nu, ct, rel) in M.items():
     if n == 'enduit':   # les ecailles de la photo sont effacees : elles se repetent. Les vraies, uniques, sont placees par habille.py
         l2 = t.mean(2); fl = np.stack([np.median(t[..., k]) + gaussian_filter(t[..., k] - np.median(t[..., k]), 40, mode='wrap') * .3 for k in range(3)], 2); e = np.clip((np.median(l2) - l2 - .07) / .1, 0, 1); e = np.clip(gaussian_filter(e, 2.2, mode='wrap') * 2.4, 0, 1)[..., None]; t = t * (1 - e) + fl * e
     if n == 'tuiles': l2 = t.mean(2, keepdims=True); t = t / l2 * np.where(l2 > 1, 1 + (l2 - 1) * .4, l2) ; t = t.mean(2, keepdims=True) + (t - t.mean(2, keepdims=True)) * .8
+    if n == 'tole':   # tole peinte : la transparence dit ou la peinture a saute ; la rouille est ramenee a un gris, sa couleur vient de matiere.js
+        ro_ = np.clip((c[..., 0] - c[..., 2] * 1.35 - .02) / .05, 0, 1); ro_ = gaussian_filter(ro_, .8, mode='wrap'); pe = ro_ < .5; lr = t.mean(2); t = np.where(pe[..., None], t / np.median(lr[pe]), (lr / np.median(lr[~pe]))[..., None] ** .5)
     ao = lit('AmbientOcclusion', 'L') if os.path.exists(p + 'AmbientOcclusion.jpg') else np.ones((TA, TA), np.float32)
     if n == 'enduit': m_ = np.median(t.mean(2)); ao = np.ones_like(ao); t = t * (m_ + (t.mean(2) - m_) * np.where(t.mean(2) < m_, .4, 1))[..., None] / t.mean(2)[..., None]   # le creux des ecailles effacees part aussi
     t = t * ao[..., None] ** (2.2 if n == 'paves' else .9); t /= t.mean(); g = float(max(1.6, np.percentile(t, 99.3))); t = np.clip(t / g, 0, 1) ** (1 / 2.2)
@@ -41,6 +44,8 @@ for n, (d, m, ech, nu, ct, rel) in M.items():
         T = np.vstack(lig); T = np.stack([gaussian_filter(T[..., k], .6, mode='wrap') for k in range(3)], 2); lu = T @ [.2126, .7152, .0722]; T = lu[..., None] + (T - lu[..., None]) * SAT_PAVES; image('tons', (np.clip(T, 0, None) / .4) ** (1 / 2.2)); print('tons des paves, moyenne', T.mean((0, 1)).round(3))
     if n == 'enduit': nn[..., :2] *= (1 - .8 * e[..., :1]); r = r * (1 - e[..., 0]) + np.median(r) * e[..., 0]
     if n == 'enduit': t = np.dstack([t, .5 + ((bruit(22, 1) - .5) * .34 + (bruit(74, 2) - .5) * .13 + (bruit(264, 3) - .5) * .07) / .6])   # dessin des bords ecailles : de 3 mm a 10 cm
+    if n == 'paves': hh = lit('Displacement', 'L'); a_, b_ = np.percentile(hh, [4, 90]); t = np.dstack([t, np.clip((hh - a_) / (b_ - a_), 0, 1)])   # transparence : hauteur du pave, 0 au fond du joint, 1 sur la tete ; l'eau s'en sert
+    if n == 'tole': t = np.dstack([t, 1 - ro_]); print('part rouillee', round(float((~pe).mean()), 3))
     Image.fromarray((t * 255 + .5).astype(np.uint8)).save(f'{O}/{n}_c.png'); Image.fromarray((np.dstack([nn[..., 0] * .5 + .5, nn[..., 1] * .5 + .5, r]).clip(0, 1) * 255 + .5).astype(np.uint8)).save(f'{O}/{n}_n.png')
     info[n] = dict(gain=round(g, 3), metres=ech, source=m, licence='CC0 ambientCG'); print(n, info[n], 'rugosite', round(float(r.mean()), 2))
 ro = pas(.38, .68, bruit(14, 4) * .4 + bruit(55, 5) * .35 + bruit(170, 6) * .3) * .85; image('fer', np.dstack([(.7 + .6 * bruit(50, 7)) * (1 - ro) / 1.3, (.7 + 1.1 * bruit(120, 8)) * ro / 1.8, ro]) ** (1 / 2.2))   # 1 m de cote

@@ -189,7 +189,7 @@ def construit(f, b, Z, enseigne=None):
         u = r() ** .85; la = .55 * (1 - .55 * u) + .15; X0 = -l / 2 + .5 + math.sin(u * 7) * .22 + u * .45 + (r() - .5) * 2 * la; Y = .1 + u * yh_ + (r() - .5) * .4; q = .15 + .1 * r(); t = (r() - .5) * 1.6; C = np.array([max(X0, -l / 2 - .3), Y, .12 + .12 * r()]); f.carton('divers', G, C, q * np.array([math.cos(t), math.sin(t), .35 * (r() - .5)]), q * np.array([-math.sin(t), math.cos(t), .45 * (r() - .2)]), Z[f'lierre{2 if r() < .1 else int(r() * 2)}'], lin('#ffffff') * (.7 + .5 * r()), an)
     # enseigne en fer forge
     if enseigne:
-        q = enseigne; u, y, l, hh = q['u'], q['y'], q['l'], q['h']; D = d / 2; zc = D + .35 + .2 + l / 2; Q = X(F, T(u, y, zc)); a, b_, c_, d_ = Z['enseigne']
+        q = enseigne[0]; u, y, l, hh = q['u'], q['y'], q['l'], q['h']; D = d / 2; zc = D + .35 + .2 + l / 2; Q = X(F, T(u, y, zc)); a, b_, c_, d_ = Z['enseigne']
         for s in (1, -1): f.nappe('enseigne', X(Q, RY(s * math.pi / 2), T(0, 0, .032)), [[[-l / 2, -hh / 2, 0], [l / 2, -hh / 2, 0]], [[-l / 2, hh / 2, 0], [l / 2, hh / 2, 0]]], np.full((2, 2, 3), (0, 0, 1.)), [[[a, b_], [c_, b_]], [[a, d_], [c_, d_]]], '#ffffff', 16)
         for p, e_ in (((0, -hh / 2, -l / 2), (0, -hh / 2, l / 2)), ((0, hh / 2, l / 2), (0, hh / 2, -l / 2)), ((0, -hh / 2, l / 2), (0, hh / 2, l / 2)), ((0, hh / 2, -l / 2), (0, -hh / 2, -l / 2))): f.poutre('fer', Q, p, e_, .085, -.02, .02, FER, .008, haut=norme(np.array(p) + np.array(e_)), ferme=True, dens=5, seul=(0, 1))
         yb = hh / 2 + .2; z1 = l / 2 + .12; zm = D + .32 - zc + .02; f.tube('fer', Q, [(0, yb, zm), (0, yb, z1)], .022, FER, 6, 5); f.tube('fer', Q, [(0, yb + .75, zm), (0, yb + .42, -.1), (0, yb + .02, z1 - .15)], .014, FER, 6, 5)

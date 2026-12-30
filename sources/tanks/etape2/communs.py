@@ -49,7 +49,39 @@ def pain(pa, long_, larg, haut, n1, n2, g, dens):   # bosse irreguliere, croute 
         P = np.array([[[larg / 2 * R_[i] * math.cos(t) + co[i], haut * (.32 + .68 * math.sin(t)) * R_[i] ** .8 * (1 + .05 * math.sin(t * 5 + s[i] * 4 + g)), -long_ / 2 * math.cos(s[i])] for t in a_] for i in range(n1)]); N = np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)); N[..., 1] += 1e-9; N *= np.sign((N * (P - [0, haut * .35, 0])).sum(2, keepdims=True) + 1e-12)
         k = lambda n, m: sorted({round(v) for v in np.linspace(0, n - 1, m)}); f.nappe('pain*', I4, P, N, [[[pa[0] + (pa[2] - pa[0]) * j / (n2 - 1), pa[1] + (pa[3] - pa[1]) * i / (n1 - 1)] for j in range(n2)] for i in range(n1)], np.ones(3), dens, lod=((list(range(n1)), list(range(n2)), None), ([1, n1 - 2], k(n2, 3) if n1 > 6 else [0, n2 - 1], None), None), mini=(0, 0, 9))
     return fab
+# lettres dessinees d'un trait, comme un tube de neon plie : cadre de 0 a 1 en hauteur, environ 0,62 de large
+_a = lambda cx, cy, rx, ry, a, b, n=6: [(cx + rx * math.cos(math.radians(a + (b - a) * i / n)), cy + ry * math.sin(math.radians(a + (b - a) * i / n))) for i in range(n + 1)]
+LETTRES = {'S': [_a(.31, .74, .26, .24, 25, 270, 7) + _a(.31, .26, .28, .24, 90, -155, 7)[1:]], 'U': [[(.05, 1), (.05, .28)] + _a(.31, .27, .26, .26, 180, 360, 6) + [(.57, 1)]], 'P': [[(.06, 0), (.06, 1), (.32, 1)] + _a(.34, .74, .24, .26, 90, -90, 6) + [(.06, .48)]], 'E': [[(.56, 1), (.06, 1), (.06, 0), (.56, 0)], [(.06, .52), (.48, .52)]], 'R': [[(.06, 0), (.06, 1), (.32, 1)] + _a(.34, .75, .24, .25, 90, -90, 6) + [(.06, .5)], [(.32, .5), (.6, 0)]], 'T': [[(0, 1), (.62, 1)], [(.31, 1), (.31, 0)]], 'L': [[(.08, 1), (.08, 0), (.56, 0)]], 'N': [[(.05, 0), (.05, 1), (.58, 0), (.58, 1)]], 'O': [_a(.31, .5, .3, .5, 90, 450, 12)], 'M': [[(0, 0), (.06, 1), (.35, .3), (.64, 1), (.7, 0)]], 'I': [[(.31, 0), (.31, 1)]], 'K': [[(.07, 0), (.07, 1)], [(.58, 1), (.1, .45)], [(.24, .6), (.6, 0)]], 'A': [[(0, 0), (.31, 1), (.62, 0)], [(.12, .34), (.5, .34)]], 'D': [[(.06, 0), (.06, 1), (.24, 1)] + _a(.26, .5, .32, .5, 90, -90, 7) + [(.06, 0)]], 'B': [[(.06, 0), (.06, 1), (.3, 1)] + _a(.31, .76, .22, .24, 90, -90, 5) + [(.06, .52)], [(.31, .52)] + _a(.32, .26, .26, .26, 90, -90, 5)[1:] + [(.06, 0)]]}
+LETTRES['É'] = LETTRES['E'] + [[(.24, 1.1), (.4, 1.24)]]
+def tube_lettre(f, M, lettres, l, h, z, col, ra):
+    """tubes poses au milieu du trait des lettres peintes ; lettres : places donnees par affiches.py ; l, h : taille de la plaque"""
+    for q, cx, dl, y0, y1, ex, ey in lettres:
+        tr = LETTRES[q]; xs = [p[0] for t in tr[:3] for p in t]; a, b = min(xs), max(xs); x0 = (cx - .5) * l - (dl - ex / 2) * l; la = 2 * (dl - ex / 2) * l; yb = (y0 + ey / 2 - .5) * h; ha = (y1 - y0 - ey) * h
+        for t in tr:
+            p = [(x0 + ((u - a) / (b - a) if b - a > .05 else .5) * la, yb + v * ha, z) for u, v in t]; f.tube('neon', M, p, ra, col, 5, 1, seul=(0, 1))
+            for e in (p[0], p[-1]): f.tour_('plastique', X(M, T(e[0], e[1], z), RX(math.pi / 2)), [(ra * 1.1, -.03), (ra * 1.1, .003)], '#8a8480', 4, 1, seul=(0,))   # embout au bout de chaque tube
+def disque(f, Z_, M, R_, col, n=14, dens=8, seul=None):   # rond plat qui lit une zone carree de l'image
+    a, b, c, d = Z_; t = np.linspace(0, 2 * math.pi, n + 1); P = np.array([[[k * R_ * math.cos(v), k * R_ * math.sin(v), 0] for v in t] for k in (.02, 1)]); U = np.stack([(a + c) / 2 + P[..., 0] / R_ * (c - a) / 2, (b + d) / 2 + P[..., 1] / R_ * (d - b) / 2], 2); f.nappe('article*', M, P, np.full(P.shape, (0, 0, 1.)), U, col, dens, lod=(None, (None, list(range(0, n, 2)) + [n], None), (None, [0, n // 3, 2 * n // 3, n], None)), seul=seul)
+def clim(Z):   # climatiseur exterieur, 78 x 54 x 30 cm, a 4 cm du mur, sur deux equerres
+    def fab(f):
+        W = np.ones(3); f.boite('tole*', I4, (0, 0, .19), (.78, .54, .3), W, .022, 'xXyYZ', 9); g = X(I4, T(-.13, 0, .342)); disque(f, Z['grille'], g, .225, W, 14, 9)
+        a, b, c, d = Z['fentes']
+        f.nappe('article*', I4, [[[.15, -.2, .342], [.35, -.2, .342]], [[.15, .2, .342], [.35, .2, .342]]], np.full((2, 2, 3), (0, 0, 1.)), [[[a, b], [c, b]], [[a, d], [c, d]]], W, 6, seul=(0, 1)); f.tube('plastique*', I4, [(-.13 + .235 * math.cos(v), .235 * math.sin(v), .345) for v in np.linspace(0, 6.283, 15)], .012, W * .9, 4, 3, seul=(0,))
+        for s in (-1, 1): f.poutre('fer', I4, (s * .28, -.285, 0), (s * .28, -.285, .36), .035, -.012, .012, FER, .004, dens=4, haut=(0, 1, 0)); f.poutre('fer', I4, (s * .28, -.52, .012), (s * .28, -.3, .32), .02, -.008, .008, FER, .003, dens=3, haut=(1, 0, 0), seul=(0,)); f.boite('fer', I4, (s * .28, -.4, .008), (.045, .3, .012), FER, .003, 'xXZ', 4, seul=(0,))
+    return fab
+def article(Z, genre):   # emballages : l'exemplaire decale la zone pour changer de marque
+    a, b, c, d = Z['pack0']; W = np.ones(3)
+    def fab(f):
+        if genre == 'paquet':   # boite de 13 x 17 x 6, sommet un peu pince
+            f.nappe('article*', I4, [[[-.065, 0, .03], [.065, 0, .03]], [[-.065, .17, .024], [.065, .17, .024]]], np.full((2, 2, 3), (0, 0, 1.)), [[[a, b], [c, b]], [[a, d], [c, d]]], W, 5, seul=(0, 1), mini=(0, 0, 0))
+            for s in (-1, 1): f.nappe('article*', I4, [[[s * .065, 0, -s * -.03], [s * .065, 0, -s * .03]], [[s * .065, .17, -s * -.024], [s * .065, .17, -s * .024]]], np.full((2, 2, 3), (s, 0, 0.)), [[[a, b], [a + .004, b]], [[a, d], [a + .004, d]]], W * .8, 4, seul=(0,))
+            f.nappe('article*', I4, [[[-.065, .17, .024], [.065, .17, .024]], [[-.065, .17, -.024], [.065, .17, -.024]]], np.full((2, 2, 3), (0, 1, 0.)), [[[a, d], [c, d]], [[a, d - .004], [c, d - .004]]], W, 4, seul=(0,))
+        else:
+            R_, pr = (.037, [(1, 0, 0), (1, .13, .62), (.9, .16, .7), (.36, .2, .86), (.36, .235, .98)]) if genre == 'bouteille' else (.033, [(.92, 0, 0), (1, .006, .04), (1, .108, .92), (.86, .118, .99)]); n = 6; t = np.linspace(-1.9, 1.9, n + 1)
+            f.nappe('article*', I4, [[[R_ * k * math.sin(v), y, R_ * k * math.cos(v)] for v in t] for k, y, _ in pr], [[[math.sin(v), .15, math.cos(v)] for v in t]] * len(pr), [[[a + (c - a) * (.5 + v / 3.8), b + (d - b) * u] for v in t] for _, _, u in pr], W, 5, lod=(None, ([0, len(pr) - 2 if genre == 'bouteille' else len(pr) - 1], [1, 3, 5], None), None), seul=(0, 1), mini=(0, 0, 0))
+    return fab
 def prepare(Z):
+    modele('clim', clim(Z), 9); [modele(n, article(Z, n), 5) for n in ('paquet', 'bouteille', 'canette')]; modele('grille', lambda f: disque(f, Z['grille'], I4, .5, np.ones(3), 16, 6), 6)
     pa = Z['pain']; modele('volet_g', volet(-1)); modele('volet_d', volet(1)); modele('rang', rang()); modele('rang_arriere', rang(None)); modele('faitiere', faitiere); modele('geranium0', geranium(Z, 5)); modele('geranium1', geranium(Z, 8))
     for su, a, b in (('', 8, 7), ('_s', 6, 5)):   # quatre pains ; « _s » : ceux du fond de la boutique
         d = 12 if not su else 8; modele('miche' + su, pain(pa, .235, .2, .12, a, b, 1.3, d)); modele('batard' + su, pain(pa, .29, .115, .088, a, b, 3.1, d)); modele('boule' + su, pain(Z['pain1'], .21, .21, .135, a, b, 2.2, d)); modele('fendu' + su, pain(Z['pain2'], .26, .15, .1, a, b, 5.0, d))

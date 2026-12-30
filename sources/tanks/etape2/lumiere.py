@@ -1,9 +1,9 @@
 """Calcule la lumiere d'avance avec Blender (Cycles).
-python lumiere.py <dossier> <passes> [GPU]      Ecrit lum_<lot>.npz : indirect (lumiere qui rebondit et ciel) et soleil (part de soleil visible, 0 a 1).
+python lumiere.py <dossier> <passes> [GPU] [lots=N1,...]      Ecrit lum_<lot>.npz : indirect (lumiere qui rebondit et ciel), soleil (part de soleil visible, 0 a 1), neon (lumiere des neons seuls, rangee a part).
 Chaque point des cartes de lumiere a sa place sur l'objet : on lui donne un petit carreau, que Cycles eclaire. Les points caches dans un mur sont reperes puis remplis par leurs voisins : pas de ligne noire."""
 import bpy, sys, os, time, json, math, numpy as np
 from mathutils.bvhtree import BVHTree; from mathutils import Vector
-S, PASSES = sys.argv[1], int(sys.argv[2]); GPU = 'GPU' in sys.argv; t0 = time.time(); D = np.load(f'{S}/scene.npz', allow_pickle=True)
+S, PASSES = sys.argv[1], int(sys.argv[2]); GPU = 'GPU' in sys.argv; CHOIX = next((a[5:].split(',') for a in sys.argv if a.startswith('lots=')), None); t0 = time.time(); D = np.load(f'{S}/scene.npz', allow_pickle=True)
 z2b = lambda a: np.stack([a[..., 0], -a[..., 2], a[..., 1]], -1)      # y vers le haut -> z vers le haut
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.engine = 'CYCLES'; cy = sc.cycles
 if GPU:
@@ -20,9 +20,9 @@ def matiere(nom, em=0.):
     if em: s = N.new('ShaderNodeEmission'); s.inputs['Strength'].default_value = em
     else: s = N.new('ShaderNodeBsdfDiffuse')
     L.new(c.outputs['Color'], s.inputs['Color']); L.new(s.outputs[0], o.inputs['Surface']); return m
-mats = {0.: matiere('mat')}
+mats = {(0., False): matiere('mat')}   # (force, neon ou non)
 for i in range(int(D['nb_formes'])):
-    em = float(D[f'e{i}']); m = mats.setdefault(em, None) or mats.__setitem__(em, matiere(f'eclat{em}', em)) or mats[em]; maille(f'forme{i}', z2b(D[f'p{i}']), D[f'i{i}'], np.clip(D[f'c{i}'], 0, 1 if em else .85), m)
+    em = float(D[f'e{i}']); cl = (em, bool(D[f'n{i}'])); m = mats.setdefault(cl, None) or mats.__setitem__(cl, matiere(f'eclat{cl}', em)) or mats[cl]; maille(f'forme{i}', z2b(D[f'p{i}']), D[f'i{i}'], np.clip(D[f'c{i}'], 0, 1 if em else .85), m)
 # ciel : photo sans soleil, deja preparee ; soleil a part
 sol = z2b(D['soleil']); w = bpy.data.worlds.new('ciel'); sc.world = w; w.use_nodes = True; N, L = w.node_tree.nodes, w.node_tree.links; fond = N.get('Background') or N.new('ShaderNodeBackground'); im = bpy.data.images.load(f'{S}/ciel_lumiere.hdr'); te = N.new('ShaderNodeTexEnvironment'); te.image = im; L.new(te.outputs[0], fond.inputs[0]); L.new(fond.outputs[0], (N.get('World Output') or N.new('ShaderNodeOutputWorld')).inputs[0]); w.cycles.sampling_method = 'MANUAL'; w.cycles.sample_map_resolution = 512
 la = bpy.data.lights.new('soleil', 'SUN'); la.energy = float(D['force']); la.color = D['couleur']; la.angle = math.radians(1.1); so = bpy.data.objects.new('soleil', la); so.rotation_euler = Vector(sol).to_track_quat('Z', 'Y').to_euler(); sc.collection.objects.link(so)
@@ -35,7 +35,12 @@ for i in range(int(D['nb_formes'])):
 V = np.concatenate(V); I = np.concatenate(I); arbre = BVHTree.FromPolygons(V.tolist(), I.tolist()); print('scene', len(I), 'triangles', round(time.time() - t0), 's', flush=True)
 cib = bpy.data.materials.new('cible'); cib.use_nodes = True; nt = cib.node_tree; [nt.nodes.remove(q) for q in list(nt.nodes)]; o_ = nt.nodes.new('ShaderNodeOutputMaterial'); b_ = nt.nodes.new('ShaderNodeBsdfDiffuse'); b_.inputs[0].default_value = (1, 1, 1, 1); nt.links.new(b_.outputs[0], o_.inputs[0]); ti = nt.nodes.new('ShaderNodeTexImage'); nt.nodes.active = ti
 rng = np.random.default_rng(3); sv = Vector(sol); ax = sv.orthogonal().normalized(); ay = sv.cross(ax)
-for lot in [str(q) for q in D['lots']]:
+def allume(neon):   # eteint soit les neons, soit tout le reste
+    fond.inputs['Strength'].default_value = 0. if neon else 1.
+    for (em, ne), m in mats.items():
+        for q in m.node_tree.nodes:
+            if q.type == 'EMISSION': q.inputs['Strength'].default_value = em if ne == neon else 0.
+for lot in CHOIX or [str(q) for q in D['lots']]:
     t1 = time.time(); P, NN, X0, Y0, k = z2b(D[f'{lot}_P']), z2b(D[f'{lot}_N']), D[f'{lot}_x'], D[f'{lot}_y'], D[f'{lot}_k']; W, H = map(int, D[f'{lot}_t']); n = len(P); U = np.zeros((n, 3)); ref = np.where(abs(NN[:, 2:]) < .9, [[0, 0, 1.]], [[1., 0, 0]]); U = np.cross(ref, NN); U /= np.linalg.norm(U, axis=1, keepdims=True); Vv = np.cross(NN, U); r = D[f'{lot}_r'][:, None] * .5; Q = P + NN * .006
     # points caches dans la matiere : un rayon qui sort touche le dos d'une surface
     cache = np.zeros(n, bool); ens = np.zeros(n, np.float32); dirs = [(0, 0, 1), (.5, 0, .8), (-.5, 0, .8), (0, .5, .8), (0, -.5, .8)]
@@ -53,9 +58,9 @@ for lot in [str(q) for q in D['lots']]:
     print(lot, W, H, n, 'points,', int(cache.sum()), 'caches, soleil', round(time.time() - t1), 's', flush=True); t1 = time.time()
     C = np.stack([Q - U * r - Vv * r, Q + U * r - Vv * r, Q + U * r + Vv * r, Q - U * r + Vv * r], 1).reshape(-1, 3); ob = maille('cible_' + lot, C, np.arange(4 * n).reshape(-1, 4), None, cib); uv = ob.data.uv_layers.new(name='uv'); e = np.array([[0, 0], [1, 0], [1, 1], [0, 1]]); T = (np.stack([X0, Y0], 1)[:, None] + e).reshape(-1, 2) / [W, H]; uv.data.foreach_set('uv', T.astype(np.float32).ravel())
     for a in ('camera', 'diffuse', 'glossy', 'transmission', 'volume_scatter', 'shadow'): setattr(ob, 'visible_' + a, False)
-    im = bpy.data.images.new('b_' + lot, W, H, alpha=True, float_buffer=True); im.colorspace_settings.name = 'Non-Color'; ti.image = im; bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active = ob; tot = 0
-    for passe, soleil in (({'INDIRECT'}, True), ({'DIRECT'}, False)):
-        so.hide_render = not soleil; bpy.ops.object.bake(type='DIFFUSE', pass_filter=passe, use_clear=True, margin=0); a = np.empty(W * H * 4, np.float32); im.pixels.foreach_get(a); tot = tot + a.reshape(H, W, 4)[..., :3]; print(lot, passe, round(time.time() - t1), 's', flush=True)
-    ig = tot * math.pi; val = np.zeros((H, W), bool); val[Y0, X0] = ~cache; plein = np.zeros((H, W), bool); plein[Y0, X0] = True; so_ = np.zeros((H, W), np.float32); so_[Y0, X0] = ens; bl = np.full((H, W), -1, np.int32); bl[Y0, X0] = k
-    np.savez_compressed(f'{S}/lum_{lot}.npz', ig=ig.astype(np.float32), soleil=so_, valide=val, bloc=bl); bpy.data.objects.remove(ob); print(lot, 'fini', round(time.time() - t1), 's', flush=True)
+    im = bpy.data.images.new('b_' + lot, W, H, alpha=True, float_buffer=True); im.colorspace_settings.name = 'Non-Color'; ti.image = im; bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active = ob; tot = [0, 0]
+    for passe, soleil, neon in (({'INDIRECT'}, True, 0), ({'DIRECT'}, False, 0), ({'DIRECT', 'INDIRECT'}, False, 1)):
+        allume(bool(neon)); cy.samples = max(16, PASSES // (2 if neon else 1)); so.hide_render = not soleil; bpy.ops.object.bake(type='DIFFUSE', pass_filter=passe, use_clear=True, margin=0); a = np.empty(W * H * 4, np.float32); im.pixels.foreach_get(a); tot[neon] = tot[neon] + a.reshape(H, W, 4)[..., :3]; print(lot, passe, 'neons' if neon else '', round(time.time() - t1), 's', flush=True)
+    ig, ne = tot[0] * math.pi, tot[1] * math.pi; val = np.zeros((H, W), bool); val[Y0, X0] = ~cache; plein = np.zeros((H, W), bool); plein[Y0, X0] = True; so_ = np.zeros((H, W), np.float32); so_[Y0, X0] = ens; bl = np.full((H, W), -1, np.int32); bl[Y0, X0] = k
+    np.savez_compressed(f'{S}/lum_{lot}.npz', ig=ig.astype(np.float32), neon=ne.astype(np.float32), soleil=so_, valide=val, bloc=bl); bpy.data.objects.remove(ob); print(lot, 'fini', round(time.time() - t1), 's', flush=True)
 print('total', round(time.time() - t0), 's')
