@@ -18,7 +18,7 @@ const R = new THREE.WebGLRenderer({ antialias: simple, preserveDrawingBuffer: fi
 		#endif`); }
 
 const plan = await (await fetch('../maquette/plan.json')).json(); plan.rail.bout_tordu = false;   // rails tordus retires : ils traversent le circuit, correction deja prevue dans la ville finale
-const monde = creeMonde(plan, await (await fetch('./saillies.json')).json()), fondu = creeFondu(monde), D = construisDecor(R, plan, { monde, objets: fondu.objets }), { scene, S } = D, camera = new THREE.PerspectiveCamera(50, 1, .12, 600);
+const monde = creeMonde(plan, ...await Promise.all(['./saillies.json', './groupes.json'].map(async u => (await fetch(u)).json()))), fondu = creeFondu(monde), D = construisDecor(R, plan, { monde, objets: fondu.objets }), { scene, S } = D, camera = new THREE.PerspectiveCamera(50, 1, .12, 600);
 
 // ---- tank
 const gerant = new THREE.LoadingManager(), ktx = new KTX2Loader(gerant).setTranscoderPath('/three/examples/jsm/libs/basis/').detectSupport(R), glb = new GLTFLoader(gerant).setKTX2Loader(ktx).setMeshoptDecoder(MeshoptDecoder), L = '../tank/livre/', lis = u => fetch(u).then(x => x.json()), [reperes, infos] = await Promise.all([lis(L + 'reperes.json'), lis(L + 'infos.json')]);

@@ -20,7 +20,8 @@ const boiteDe = (s, q) => { const dx = q[0] - s.x, dz = q[1] - s.z, u = Math.abs
 export const distanceA = (s, x, z) => s.type === 'disque' ? Math.hypot(x - s.x, z - s.z) - s.r : boiteDe(s, [x, z]);
 
 // saillies : contenu de saillies.json, balcons, auvents et feuillages : [x0, y0, z0, x1, y1, z1, genre] ; genre 0 : dur, 1 : feuillage, 2 : relief au ras du sol, qui arrete la caisse et la camera
-export function creeMonde(p, saillies) {
+// groupes : contenu de groupes.json, ce qui peut s'effacer devant la camera (fondu.js)
+export function creeMonde(p, saillies, groupes = null) {
   if (!saillies) throw new Error('il manque saillies.json');
   const R = t => (p.reperes || []).filter(r => r.type === t), ims = Object.fromEntries(tousLesImmeubles(p).map(b => [b.id, b])), pres = (l, o) => (l || []).find(v => Math.hypot(v.x - o.x, v.z - o.z) < .01);
   // hauteur de chaque objet, d'apres le dessin de la maquette
@@ -96,5 +97,5 @@ export function creeMonde(p, saillies) {
   const colle = ([x, y, z], m) => { for (const s of autour(x, z, m)) if (!s.bas && y < s.h + m && distanceA(s, x, z) < m) return true; for (let i = Math.floor((x - m) / Q); i <= Math.floor((x + m) / Q); i++) for (let j = Math.floor((z - m) / Q); j <= Math.floor((z + m) / Q); j++) for (const s of casesP.get(cle(i, j)) || []) if (x > s.x0 - m && x < s.x1 + m && y > s.y0 - m && y < s.y1 + m && z > s.z0 - m && z < s.z1 + m) return true; return false; };
   const fils = (x, z) => (casesP.get(cle(Math.floor(x / Q), Math.floor(z / Q))) || []).filter(s => /cable|fanions/.test(s.nom));
   const liste = () => { const n = {}; for (const s of solides) { const k = ims[s.nom] ? 'immeuble' : s.nom.replace(/^(gravats) .*/, '$1').replace(/^(taxi|berline|petite|camionnette) .*/, 'voiture $1'); (n[k] ||= []).push(s.h); } return Object.entries(n).map(([k, l]) => `${k} : ${l.length}, hauteur ${Math.min(...l).toFixed(1)}${Math.max(...l) - Math.min(...l) > .05 ? ' a ' + Math.max(...l).toFixed(1) : ''} m`); };
-  return { plan: p, solides, pendus, basses, pieds, autour, hauteur, rayon, pinceau, fils, colle, liste };
+  return { plan: p, groupes, solides, pendus, basses, pieds, autour, hauteur, rayon, pinceau, fils, colle, liste };
 }
