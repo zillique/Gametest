@@ -70,6 +70,8 @@
 - Formes comparées à une copie arrondie à 25 cm pour des tolérances de 2 à 20 cm (30/12/2026). Contrôle : `formes.py` compare à la vraie géométrie de la maquette, 0 faute.
 - Ressemblance cherchée seulement entre voisins (30/12/2026) : V3 et V7, face à face, trop proches. Contrôle : trois différences avec chaque voisin et avec celui d'en face, couleur non comptée, et vis-à-vis côte à côte dans l'essai à l'aveugle.
 - Lot lancé sans critères ni essai sur téléphone écrits (30/12/2026). Contrôle : tableau « Critères d'un lot » rempli avant la carte ; 3 minutes sur téléphone après le lot 1, 95 % des images sous 33 ms.
+- **Son saturé au tir** (contrôleur, 30/12/2026) : crête à 1,137 en roulant avec un impact à 10 m. Cause : le frein de volume laisse passer l'attaque du canon. Contrôle : `outils/controle_sons.cjs`, crête sous 0,9 dans tous les cas.
+- **Tir fantôme** (contrôleur, 30/12/2026) : un tir fait son coupé partait 20 s plus tard, quand on remettait le son. Cause : l'état n'était plus suivi pendant le silence. Contrôle : même outil, 0 bruit de tir au retour du son.
 
 ## Demande 14 (29/12/2026)
 « oui parfait. ne pas oublier, pour alleger que les précalcul seront fait et télécharger sur le guithub pour ne garder en calcu len corus de jeu que ce qui est mobile, comme nous l'avons vu »
@@ -112,3 +114,13 @@
 - Répond à : « acceptes-tu la lumière allégée, montrée sur les trois images, pour toute la ville ? »
 - L'accord porte sur le réglage montré : écart sous 3 sur 255, 46 % des points gardés sur A1 et 64 % sur R1. Il ne porte pas sur la réduction plus forte (32 % et 51 %) : pour celle-là, il faut lui redemander avec des images.
 - Contrôle, à chaque lot : part des points gardés notée ; à 6 m, points de l'image changés de plus de 8 sur 255 : 7,8 % au plus, la valeur de R1. Un lot qui dépasse reçoit un réglage plus serré, jamais un seuil plus large.
+
+## Demande 18 (30/12/2026)
+« tu peux déjà regarder pour les effets sonores de roulement de tank, de tir, explosions etc » (coquilles corrigées)
+- Bruits d'origine en licence libre CC0, licence relue sur la page de chaque son, auteurs dans `conduite/sons/CREDITS.txt`.
+
+## Demande 19 (30/12/2026)
+« Q25 moteur gros camion, chenille cliquetis court, tourelle mécanique, canon profond, obus et culasse, explosion et débris, mur qui tombe, choc lourd, tir au loin. Aucune voix car inutile » (coquilles corrigées)
+- Ces neuf bruits et eux seuls. Aucune voix dans le jeu : ni chef de char, ni messages radio.
+- Branchés dans l'essai de conduite : moteur, chenilles, tourelle, tir, rechargement, explosion à l'impact, tir au loin. En attente de la destruction et de l'ennemi : mur qui tombe, choc lourd.
+- Contrôle : au toucher de « Jouer » les sons partent ; à l'arrêt chenilles et tourelle à 0 ; le tir est suivi d'une explosion si l'obus touche, et de la culasse qui finit quand le canon est prêt (5 s) ; bouton « Son » ; silence page cachée ; 0 erreur ; la conduite ne change pas.

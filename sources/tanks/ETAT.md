@@ -66,3 +66,6 @@
 - 30/12/2026 : conduite acceptée par lui (« oui cela a l'air d'aller ») puis au 6e contrôle indépendant ; page d'essai publiée, essayée sur T4 : 60 images/s, 73 appels, 363 843 triangles, 0 erreur (téléphone simulé : 60 appels). À remesurer sur la vraie ville : caméra, effacements, bout du canon dans le portique des néons.
 - 30/12/2026 : sons demandés (« tu peux déjà regarder pour les effets sonores de roulement de tank, de tir, explosions etc »). 21 bruits CC0 prêts dans `jeux/tanks-sons`, et 8 voix pour le chef de char ; choix à l'oreille attendu avant de les mettre dans le jeu.
 - Rue pilote : immeubles V2 à V8 en fabrication.
+
+## Sons (30/12/2026)
+Branchés dans l'essai de conduite et publiés (`jeux/tanks-essai-conduite`). Neuf bruits choisis par le commanditaire, aucune voix (demandes 18 et 19). Contrôle indépendant passé : deux défauts trouvés (saturation au tir, tir fantôme), corrigés et gardés par `outils/controle_sons.cjs`. Bande-son d'une vidéo : `conduite/bande-son.cjs`. À faire : brancher « mur qui tombe » et « choc lourd » avec la destruction et l'ennemi. Jamais essayé sur un vrai téléphone.
