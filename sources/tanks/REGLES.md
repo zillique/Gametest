@@ -93,3 +93,4 @@
 - Trame de points qui reste figée si le tank s'arrête pendant le changement de détail (30/12/2026) : fondu lié à la distance. Contrôle : arrêt d'une seconde à 31 m, aucune trame après 0,3 s.
 - Seuil de lumière de A1 remplacé par 8 au lieu des 12 de la fiche (30/12/2026). Contrôle : recopier le seuil de la fiche, jamais de mémoire.
 - Pire côté du changement de détail mal choisi (30/12/2026) : A1 annoncé à 0,18 % à 76 m, trouvé à 0,67 % depuis la rue des ruines, car les points de mesure étaient choisis à la main et l'un d'eux cachait l'immeuble. Contrôle : tour complet tous les 15 degrés, immeuble non caché, pire valeur gardée.
+- Version téléphone (images en 512) fausse depuis le début, sols trop clairs et rouille noire (30/12/2026) : toutes les images montrées et contrôlées étaient en 1024. Contrôle : à chaque livraison, quatre vues en 512 contre 1024, écart moyen de 1 sur 255 au plus.
