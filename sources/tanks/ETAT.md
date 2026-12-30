@@ -25,3 +25,4 @@
 - 29/12/2026 : pièces tombées au sol détachées du tank (0 m, 0 degré), relecture finale en cours. Pour le jeu : arrêter un tank détruit ; la tourelle tombée est dans T.tombes, plus dans T.coque.
 - 30/12/2026 : bords droits des flammes corrigés (planche refaite, livre du tank à 5,78 Mo), dernière relecture des flammes en cours. Le reste du tank est CONFORME.
 - 30/12/2026, consigne : « la carte L4 avance sur une autre sessions, alors si tu en as besoin vérifie si elle est libre et si elel ne l'est pas reessaie quelquesm inutes plus tard ». Donc : ne jamais arrêter une carte que cette session n'a pas ouverte. Il laisse avancer pendant la nuit.
+- 30/12/2026 : tank (tous ses états, ennemi compris) CONFORME au contrôle neuf, vidéo envoyée au commanditaire, son avis attendu. Notés sans être refusés : petit trou carré du filet du panier arrière, quelques flammes en boudin. Fiche de conduite écrite (FICHE-CONDUITE.md), relecture en cours.
