@@ -23,3 +23,4 @@
 - 29/12/2026 : relecture de V1 : triangles, matières, enduit CONFORMES ; à reprendre : une flaque, pains, tuiles, géraniums, passage à 33 m, comptes du budget. Corrections en cours.
 - 29/12/2026 : flammes fondues dans le décor, version lointaine à 58-62 m (0,09 % au plus), livre du tank à 5,78 Mo. Reste : détacher les pièces tombées au sol, puis relecture.
 - 29/12/2026 : pièces tombées au sol détachées du tank (0 m, 0 degré), relecture finale en cours. Pour le jeu : arrêter un tank détruit ; la tourelle tombée est dans T.tombes, plus dans T.coque.
+- 30/12/2026 : bords droits des flammes corrigés (planche refaite, livre du tank à 5,78 Mo), dernière relecture des flammes en cours. Le reste du tank est CONFORME.

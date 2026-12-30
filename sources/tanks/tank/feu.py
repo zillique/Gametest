@@ -40,6 +40,11 @@ np.save(f'{T}/images/feu.npy', L.astype('f2'));
 M = L[:56].copy()   # 56 images gardees : planche plus legere, la fin est fondue une seconde fois avec le debut
 for i in range(8): k = (i + .5) / 8; k = k * k * (3 - 2 * k); M[i] = L[56 + i] * (1 - k) + L[i] * k
 L = M
+# la grille du calcul laisse parfois un bord droit ou un coin carre (images 24 a 27) : chaque image est froissee par un remous sans etirement, qui monte avec les flammes (1,9 m/s) et boucle avec la planche
+rf = np.random.default_rng(11); nz, nx = L.shape[2:]; psi = nd.gaussian_filter(rf.standard_normal((nz, nx)), 8, mode='wrap'); dz, dx = np.gradient(psi); k = 2.6 / np.sqrt((dz ** 2 + dx ** 2).mean() / 2); zz, xx = np.mgrid[:nz, :nx].astype('f4'); pied = np.clip(zz / 40, 0, 1); BRUT = L.copy()
+for i in range(len(L)):
+    m = (zz - i * nz / len(L)) % nz; a, b = (nd.map_coordinates(c, [m, xx], order=1, mode='grid-wrap') * k * pied for c in (dz, dx))
+    for c in (0, 1): L[i, c] = nd.map_coordinates(BRUT[i, c], [zz - b, xx + a], order=1, mode='nearest')
 # cases de 192 points : 1,9 cm par point, la finesse du calcul. En haut la chaleur (1536 x 1344), en dessous la suie, douce, quatre fois plus petite (384 x 336). Une seule valeur par point.
 C = 192; P = np.zeros((C * 7 + C * 7 // 4, C * 8), 'u1'); Q = np.zeros((C * 7, C * 8), 'f4')
 for i, (F, S) in enumerate(L):
