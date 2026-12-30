@@ -19,7 +19,7 @@ class Carte:
     """w x h points ; P et N : place et direction de chaque point dans le monde"""
     def __init__(s, P, N): s.P, s.N = P, N; s.h, s.w = P.shape[:2]; s.x = s.y = 0
 # Niveaux de detail : 0 de pres, 1 des 35 m, 2 des 80 m. Le meme programme est rejoue a chaque niveau : memes cartes de lumiere, moins de triangles.
-TOL = (.0025, .022, .075); FIN = (.0025, .008, .03); MINI = (0., .036, .1)   # ecart de forme tolere, et largeur sous laquelle une surface disparait (metres)
+TOL = (.0025, .022, .075); FIN = (.0025, .0085, .03); MINI = (0., .036, .1)   # ecart de forme tolere, et largeur sous laquelle une surface disparait (metres)
 def utiles(P, axe, tol):
     """lignes a garder dans une grille pour que la forme ne bouge pas de plus de tol"""
     A = np.moveaxis(P, axe, 0); n = len(A); t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(A, axis=0), axis=2).max(1) + 1e-7)]; g = {0, n - 1}; pile = [(0, n - 1)]
@@ -70,7 +70,7 @@ class Forge:
         if leve is not None and k: Pw = Pw + (np.asarray(leve) @ R.T)[:, None]
         ta = sorted((np.linalg.norm(np.diff(Pw, axis=1), axis=2).sum(1).max(), np.linalg.norm(np.diff(Pw, axis=0), axis=2).sum(0).max()))[0]
         if ta < (MINI[k] if mini is None else mini[k]): return carte
-        tol = (FIN if mat == 'bois' else TOL)[k]; li, co, nn = (lod[k] if lod and lod[k] else (None, None, None)); li = utiles(Pw, 0, tol) if li is None else li; co = utiles(Pw, 1, tol) if co is None else co; q = np.ix_(li, co); Pw, uv, L, C = Pw[q], uv[q], L[q], C[q]; Nw = Nw[q] if nn is None else np.broadcast_to(norme(R @ np.array(nn, float)), Pw.shape); h, w = Pw.shape[:2]
+        tol = (FIN if mat in ('bois', 'boispeint') else TOL)[k]; li, co, nn = (lod[k] if lod and lod[k] else (None, None, None)); li = utiles(Pw, 0, tol) if li is None else li; co = utiles(Pw, 1, tol) if co is None else co; q = np.ix_(li, co); Pw, uv, L, C = Pw[q], uv[q], L[q], C[q]; Nw = Nw[q] if nn is None else np.broadcast_to(norme(R @ np.array(nn, float)), Pw.shape); h, w = Pw.shape[:2]
         a = np.arange(h * w).reshape(h, w); I = np.stack([a[:-1, :-1], a[:-1, 1:], a[1:, 1:], a[:-1, :-1], a[1:, 1:], a[1:, :-1]], 2)
         s.pousse(mat, Pw.reshape(-1, 3), Nw.reshape(-1, 3), uv.reshape(-1, 2), I, C.reshape(-1, 3), L.reshape(-1, 2), carte); return carte
     def plan(s, mat, M, x0, y0, x1, y1, z, col, trous=(), pas=9, dens=None, duv=(0, 0), k=1.):
@@ -127,7 +127,7 @@ class Forge:
     def tube(s, mat, M, pts, r, col, n=6, dens=4, tour=(0, 1), k=1., seul=None):
         """tuyau le long d'une ligne ; r : rayon ou liste"""
         p = np.array(pts, float); r = np.broadcast_to(r, len(p)); d = norme(np.gradient(p, axis=0)); ref = np.array([0, 1, 0.]) if abs(d[:, 1]).mean() < .8 else np.array([1., 0, 0]); u = norme(np.cross(d, ref)); v = np.cross(u, d); a = np.linspace(tour[0], tour[1], n + 1) * 2 * math.pi
-        N = np.array([u * math.cos(t) + v * math.sin(t) for t in a]); P = p[None] + N * r[None, :, None]; l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; s.nappe(mat, M, P, N, np.stack(np.meshgrid(l * k, a / 6.283 * 2 * math.pi * r.mean() * k), 2), col, dens, lod=(None, (list(range(0, n, max(1, n // 3))) + [n], None, None), (list(range(0, n, max(1, n // 3))) + [n], None, None)), mini=(0, .05, .2), seul=seul)
+        N = np.array([u * math.cos(t) + v * math.sin(t) for t in a]); P = p[None] + N * r[None, :, None]; l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; s.nappe(mat, M, P, N, np.stack(np.meshgrid(l * k, a / 6.283 * 2 * math.pi * r.mean() * k), 2), col, dens, lod=(None, (([0, n // 2, n] if r.max() < .012 else sorted({0, n // 3, 2 * n // 3, n})) if r.max() < .03 else list(range(0, n, max(1, n // 3))) + [n], None, None), (list(range(0, n, max(1, n // 3))) + [n], None, None)), mini=(0, .05, .2), seul=seul)
     def tour_(s, mat, M, prof, col, n=10, dens=5, sx=1, sz=1, k=1., seul=(0, 1)):
         """forme tournee autour de y : prof = [(rayon, hauteur)]"""
         pr = np.array(prof, float); a = np.linspace(0, 2 * math.pi, n + 1); P = np.array([[[r * math.sin(t) * sx, y, r * math.cos(t) * sz] for t in a] for r, y in pr]); g = np.gradient(pr, axis=0); N = np.array([[[math.sin(t) * dy, -dr, math.cos(t) * dy] for t in a] for dr, dy in g]) + 1e-9

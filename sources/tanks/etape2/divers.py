@@ -19,7 +19,7 @@ def petite_fleur(k):   # cinq petales inegaux, nervures fines, coeur pale
         r = np.hypot(x, y); m = r < .1; c[m] = np.array([.95, .9, .62]) * (.8 + .4 * grain[m][:, None]); return c, a
     return fn
 def feuille_g(k):   # feuille de geranium : ronde, dentelee, echancree, anneau sombre et nervures
-    vert_ = [(.33, .46, .16), (.27, .41, .15), (.40, .50, .17), (.46, .46, .16)][k]
+    vert_ = [(.40, .56, .19), (.34, .51, .18), (.48, .60, .20), (.54, .54, .19)][k]
     def fn(x, y):
         y = y + .28; r = np.hypot(x, y); t = np.arctan2(x, y); b = (1.1 - .1 * np.abs(t) ** 1.5 * .3) * (1 - .13 * np.abs(np.sin(t * 3.5 + .1 * k)) ** 3) * (1 + .025 * np.sin(t * 38 + k)); b = b * np.where(np.abs(t) > 2.75, .16, 1) * .86; q = r / b; m = q < 1
         ner = sum(np.exp(-((t - a) * r / .016) ** 2) for a in np.linspace(-2.3, 2.3, 7)) + .5 * sum(np.exp(-((((t - a) * r) - s * np.clip(r - .35, 0, 1) * .5) / .012) ** 2) for a in np.linspace(-2.3, 2.3, 7) for s in (-1, 1)) * (r > .35); an = np.exp(-((q - .6 - grain * .15) / .13) ** 2)
@@ -62,6 +62,15 @@ c = np.array([.72, .45, .19])[None, None] * (.62 + .5 * dos + .3 * n1 + .22 * n2
 for k in range(4): e = (v - .2 - k * .2 - (u - .5) * .3) + .012 * n1; o = np.clip((.33 - np.abs(u - .5 + .05 * n1)) / .1, 0, 1); o = o * o * (3 - 2 * o); f_ = np.exp(-(e / .03) ** 2) * o; c = c * (1 - f_[..., None] * .9) + np.array([.95, .78, .5]) * (.85 + .5 * n3[..., None]) * f_[..., None] * .9; c *= (1 - .55 * np.exp(-((e - .05) / .012) ** 2) * o)[..., None]
 fa = np.clip(n1 + n2 * .9 + n3 * .8 - .12, 0, 1)[..., None] * 1.3 * dos[..., None]; c = c * (1 - fa) + np.array([.95, .9, .8]) * fa
 im = Image.fromarray((np.dstack([c.clip(0, 1), np.ones(u.shape)]) * 255).astype(np.uint8), 'RGBA'); pose('pain', im, 832, 0, 128, 256)
+# deux autres croutes : boule farinee fendue en croix, pain dore a longue fente
+def lit_bruit(a, b, w=256, h=512): return np.asarray(Image.fromarray((R.random((a, b)) * 255).astype(np.uint8)).resize((w, h), 3), float) / 255 - .5
+pas_ = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
+for nom, x_, base, mie in (('pain1', 768, (.60, .33, .13), (.93, .80, .58)), ('pain2', 896, (.82, .54, .21), (.98, .86, .60))):
+    m1, m2, m3 = lit_bruit(13, 7), lit_bruit(56, 30), lit_bruit(230, 120); c = np.array(base)[None, None] * (.66 + .46 * dos + .34 * m1 + .2 * m2 + .16 * m3)[..., None]; c *= (1 - .4 * np.exp(-np.minimum(v, 1 - v) / .05))[..., None]
+    if nom == 'pain1': fe = np.maximum(np.exp(-((u - .5 + .03 * m1) / .035) ** 2) * pas_(.12, .22, v) * pas_(.88, .78, v), np.exp(-((v - .5 + .03 * m1) / .022) ** 2) * pas_(.1, .24, u) * pas_(.9, .76, u)); fa = np.clip(m1 * .9 + m2 + m3 * .9 + .1, 0, 1)[..., None] * 1.5 * dos[..., None] * (1 - fe[..., None])
+    else: fe = np.exp(-((u - .5 + .05 * np.sin(v * 9) + .04 * m1) / .06) ** 2) * pas_(.06, .16, v) * pas_(.94, .84, v); fa = np.clip(m2 + m3 - .28, 0, 1)[..., None] * dos[..., None]
+    om_ = np.exp(-((np.abs(fe - .35)) / .12) ** 2) * .35; c = c * (1 - om_[..., None]); c = c * (1 - fe[..., None] * .9) + np.array(mie) * (.86 + .5 * m3 + .2 * m2)[..., None] * fe[..., None] * .9; fa = fa.clip(0, .8); c = c * (1 - fa) + np.array([.95, .91, .82]) * fa
+    pose(nom, Image.fromarray((np.dstack([c.clip(0, 1), np.ones(u.shape)]) * 255).astype(np.uint8), 'RGBA'), x_, 256, 128, 256)
 # enseigne : bois peint use, lettres dorees, epi
 w, h = 698, 512; im = Image.new('RGBA', (w * 2, h * 2), (86, 42, 26, 255)); d = ImageDraw.Draw(im); OR = (246, 202, 62, 255); F = lambda t, b='DejaVuSerif-Bold': ImageFont.truetype(f'/usr/share/fonts/truetype/dejavu/{b}.ttf', t)
 d.rounded_rectangle([44, 44, w * 2 - 44, h * 2 - 44], 70, outline=OR, width=16); d.rounded_rectangle([74, 74, w * 2 - 74, h * 2 - 74], 50, outline=(196, 130, 48, 255), width=6)

@@ -5,7 +5,7 @@ from communs import ECH, VL, VH
 CREME, ZINC, FER = '#fff1d2', '#8f979a', '#4a423c'
 def construit(f, b, Z, enseigne=None):
     c = b['couleurs']; w, d, h, y0, n = b['largeur'], b['profondeur'], b['h_etage'], b['h_rdc'], b['etages']; H = y0 + n * h; F = X(T(b['x'], 0, b['z']), RY(math.radians(b['orientation']))); r = hasard(b['graine'] * 31 + 7); alea = f.r
-    bois, vert, mur = lin(c['menuiserie']) * 1.44, lin(c['accent']) * 1.15, lin(c['mur']); mur = (mur * .97 + mur @ [.2126, .7152, .0722] * .03) * [1.03, .95, .9]; vert = (vert * .74 + vert @ [.2126, .7152, .0722] * .26) * [1.42, 1.16, .86]; PI = lin('#dcbb84'); var = lambda q, a=.1: lin(q) * (1 + (r() - .5) * 2 * a) * [1, 1 + (r() - .5) * a * .4, 1 + (r() - .5) * a * .6]
+    bois, vert, mur = lin(c['menuiserie']) * 1.44, lin(c['accent']) * 1.15, lin(c['mur']); mur = (mur * .97 + mur @ [.2126, .7152, .0722] * .03) * [1.03, .95, .9]; vert = (vert * .74 + vert @ [.2126, .7152, .0722] * .26) * [1.6, 1.78, .98]; PI = lin('#dcbb84'); var = lambda q, a=.1: lin(q) * (1 + (r() - .5) * 2 * a) * [1, 1 + (r() - .5) * a * .4, 1 + (r() - .5) * a * .6]
     G4 = [X(F, RY(i * math.pi / 2), T(0, 0, (w if i % 2 else d) / 2)) for i in range(4)]
     def fleurs(G, x, y, z, l, k):   # jardiniere : bac, terre, feuilles et fleurs
         f.boite('bois', G, (x, y - .11, z), (l, .19, .22), bois * 1.1, .015, 'xXyYZ'); f.boite('bois', G, (x, y - .02, z), (l + .03, .035, .25), bois * 1.25, .008, 'xXyYZ')
@@ -38,8 +38,9 @@ def construit(f, b, Z, enseigne=None):
         if volets: [volet(G, x + s * (lw / 2 + lw * .225), cy, lw * .44, wh, s, volets[(s + 1) // 2] if isinstance(volets, tuple) else .02 + .07 * r()) for s in (-1, 1)]
     OUV = {(0, 0, 0): (.05, .7), (0, 1, 2): (.5, .04), (0, 0, 2): (.2, .09), (3, 0, 1): (.32, .05), (3, 1, 2): (.06, .95)}   # volets pas tous ouverts pareil : (etage par face, angle gauche, angle droit)
     # ------------------------------------------------------------ etages : enduit entre les bois
+    n0 = f.niv   # la face arriere donne sur la cour : un cran de detail de moins
     for i, G in enumerate(G4):
-        l, av0 = (d, 0) if i % 2 else (w, 0); t = b['travees'] if i == 0 else 3; avant = i == 0
+        f.niv = min(2, n0 + (i == 2)); l, av0 = (d, 0) if i % 2 else (w, 0); t = b['travees'] if i == 0 else 3; avant = i == 0
         if i == 1:   # contre la maison voisine : mur nu
             for k in range(n): f.plan('enduit', G, -l / 2 - .16 * (k + 1), y0 + k * h, l / 2, y0 + (k + 1) * h, 0, mur * .8, pas=99, dens=2)
             f.plan('pierre', G, -l / 2, 0, l / 2, y0, 0, PI * .7, pas=99, dens=2); continue
@@ -63,6 +64,7 @@ def construit(f, b, Z, enseigne=None):
                 f.nappe('bois', G, [[[-l / 2, y, av - .17], [l / 2, y, av - .17]], [[-l / 2, y, av + .06], [l / 2, y, av + .06]]], np.full((2, 2, 3), (0, -1., 0)), [[[0, 0], [l, 0]], [[0, .25], [l, .25]]], bois * .8)
     # ------------------------------------------------------------ rez-de-chaussee de pierre
     for i, G in enumerate(G4):
+        f.niv = min(2, n0 + (i == 2))
         if i == 1: continue
         l = d if i % 2 else w; avant = i == 0; na = 3 if avant else 2; po = .6; B = (l - po) / na; xs = [-l / 2 + po / 2 + (j + .5) * B for j in range(na)]; lb = B - po; yh = y0 - .5; t = PI * 1.04
         if avant: tr = [(x - lb / 2, .7 if j != 1 else 0, x + lb / 2, yh) for j, x in enumerate(xs)]
@@ -78,19 +80,23 @@ def construit(f, b, Z, enseigne=None):
             f.plan('enduit', X(G, T(0, 0, -.09)), x - lb / 2, .72, x + lb / 2, yh, 0, (t + mur) / 2, [(x - .55, 1.05, x + .55, 2.45)], duv=(j * 1.7 + i, .4))
             if i == 2: f.plan('boispeint', X(G, T(0, 0, -.12)), x - .55, 1.05, x + .55, 2.45, 0, vert * .8); continue
             Q = X(G, T(0, 0, -.09)); fenetre(Q, x, 1.05, 1.1, 1.4, False, .14); f.poutre('pierre', Q, (x - .75, 2.56, 0), (x + .75, 2.56, 0), .2, -.02, .035, t, .02); f.boite('pierre', Q, (x, .985, .06), (1.4, .12, .24), t * 1.02, .025)
+    f.niv = n0
     # devanture : vitrines, pains, porte
     G = G4[0]; B = (w - .6) / 3; lb = B - .6; yh = y0 - .5; bl = Z['blanc']; ub = lambda P: np.broadcast_to([bl[0] + .01, bl[3] + .01], (*np.shape(P)[:2], 2)); pa = Z['pain']
     def rangee(xa, xb, y, za, zb, fin):   # pains melanges, jamais deux fois le meme rang
         u = xa; genre = alea.random(); su = '' if fin else '_s'
         while u < xb - .08:
-            if alea.random() < .22: genre = alea.random()
+            if alea.random() < .3: genre = alea.random()
             zc = (za + zb) / 2 + alea.normal(0, .02); t = np.ones(3) * alea.uniform(.78, 1.12) * [1, alea.uniform(.9, 1.04), alea.uniform(.8, 1.05)]; e = alea.uniform(.88, 1.12, 3)
-            if genre < .4: nom, la, ya = 'miche', .215 * e[0], alea.random() * 6
-            elif genre < .8: nom, ya = 'batard', alea.normal(.25, .2); la = max(.12, abs(math.sin(ya)) * .29) * e[0]
-            else: nom, ya, e, la = 'batard', alea.normal(.2, .3), e * [.72, .75, .5], .1
+            e *= alea.uniform(.88, 1.1)
+            if genre < .26: nom, la, ya = 'miche', .215 * e[0], alea.random() * 6
+            elif genre < .5: nom, la, ya = 'boule', .21 * e[0], alea.random() * 6
+            elif genre < .68: nom, ya = 'fendu', alea.normal(.6, .35); la = max(.15, abs(math.sin(ya)) * .26) * e[0]
+            elif genre < .92: nom, ya = 'batard', alea.normal(.25, .2); la = max(.12, abs(math.sin(ya)) * .29) * e[0]
+            else: nom, ya, e, la = 'fendu', alea.normal(.2, .3), e * [.72, .75, .5], .1
             f.pose(nom + su, X(G, T(u + la / 2, y, zc), RY(ya), ECH(*e)), t)
-            if genre >= .8 and fin: f.pose(nom + su, X(G, T(u + la / 2, y, zc - .13), RY(ya + 1.2), ECH(*e)), t * 1.05)
-            u += la + alea.uniform(.025, .08)
+            if genre >= .92 and fin: f.pose(nom + su, X(G, T(u + la / 2, y, zc - .13), RY(ya + 1.2), ECH(*e)), t * 1.05)
+            u += la + (alea.uniform(.025, .08) if fin else alea.uniform(.05, .2))
     # la piece : murs, plafond, carrelage, etageres du fond, comptoir, lampes
     sx, sz, sy = 3.5, -3.0, 2.9; fo = lambda m, P, n_, col, dens=7: f.nappe(m, G, P, np.broadcast_to(np.array(n_, float), np.shape(P)), [[[p[0] + p[2], p[1] + p[2] * (n_[1] != 0)] for p in q] for q in P], col, dens)
     fo('enduit', [[[-sx, .1, sz], [sx, .1, sz]], [[-sx, sy, sz], [sx, sy, sz]]], (0, 0, 1), lin('#d8b07c')); fo('enduit', [[[-sx, sy, -.22], [sx, sy, -.22]], [[-sx, sy, sz], [sx, sy, sz]]], (0, -1, 0), lin('#e8d6b4')); fo('dalles', [[[-sx, .115, -.2], [sx, .115, -.2]], [[-sx, .115, sz], [sx, .115, sz]]], (0, 1, 0), lin('#a8744c'))
@@ -132,7 +138,7 @@ def construit(f, b, Z, enseigne=None):
     # ------------------------------------------------------------ pignons et toit
     e = b['toit']['h']; av = .16 * n
     for s, i in ((1, 0), (-1, 2)):
-        Q = X(F, RY(0 if s > 0 else math.pi), T(0, 0, d / 2 + (av if s > 0 else 0))); hf = [(-1.12 - .38, H + e * .2 - .02, -1.12 + .38, H + e * .2 + 1.02), (1.12 - .38, H + e * .2 - .02, 1.12 + .38, H + e * .2 + 1.02)] if s > 0 else []
+        f.niv = min(2, n0 + (i == 2)); Q = X(F, RY(0 if s > 0 else math.pi), T(0, 0, d / 2 + (av if s > 0 else 0))); hf = [(-1.12 - .38, H + e * .2 - .02, -1.12 + .38, H + e * .2 + 1.02), (1.12 - .38, H + e * .2 - .02, 1.12 + .38, H + e * .2 + 1.02)] if s > 0 else []
         # triangle : bandes horizontales, trouees par les deux lucarnes
         ys = sorted({H, H + e, *[v for t in hf for v in (t[1], t[3])], H + e * .75}); de = f.d; nw, nh = int(w * de) + 1, int(e * de) + 1; g = np.stack(np.meshgrid(np.linspace(-w / 2, w / 2, nw), np.linspace(H, H + e, nh)), 2); A = np.dstack([g, np.zeros((nh, nw))]); R = Q[:3, :3]; nn = R @ [0, 0, 1.]; ca = f.carte(A @ R.T + Q[:3, 3], np.broadcast_to(nn, A.shape).copy())
         for a, z_ in zip(ys, ys[1:]):
@@ -144,21 +150,21 @@ def construit(f, b, Z, enseigne=None):
         P((-w * .235, H + e * .5, 0), (w * .235, H + e * .5, 0), .19, .06, 5); P((0, H, 0), (0, H + e - .1, 0), .19, .058); P((-w / 2, H + .09, 0), (w / 2, H + .09, 0), .2, .07, 5)
         if s > 0:
             for u in (-1, 1): P((u * w * .36, H + .15, 0), (u * w * .245, H + e * .5, 0), .13, .04); P((u * .1, H + e * .55, 0), (u * w * .15, H + e * .68, 0), .11, .04, 2)
-    a = math.atan2(e, w / 2); L = math.hypot(e, w / 2) + .5; za, zb = -d / 2 - .4, d / 2 + av + .42; larg = zb - za; tu = lin(c['toit']); nr = int(round(L / .25)); pas = L / nr; r0 = 33 / 1024 * 3.25; FL = -.09
+    f.niv = n0; a = math.atan2(e, w / 2); L = math.hypot(e, w / 2) + .5; za, zb = -d / 2 - .4, d / 2 + av + .42; larg = zb - za; tu = lin(c['toit']); nr = int(round(L / .25)); pas = L / nr; r0 = 33 / 1024 * 3.25; FL = -.09
     for s in (-1, 1):
         M = X(F, T(0, H + e + .055, 0), RZ(-s * a))
         def creuse(u, z): v = (z - za) / larg; return FL * math.sin(v * math.pi) * max(0., math.sin(min(1, u / L) * math.pi)) ** .8
         nu, nv = int(L * f.d) + 1, int(larg * f.d) + 1; gu, gz = np.linspace(0, L, nu), np.linspace(za, zb, nv); A = np.array([[[s * u, .12 + creuse(u, z), z] for z in gz] for u in gu]); R = M[:3, :3]; ca = f.carte(A @ R.T + M[:3, 3], np.broadcast_to(R @ [0, 1., 0], A.shape).copy()); lu = lambda u, z: [(z - za) / larg * (nv - 1) + .5, u / L * (nu - 1) + .5]
         for i in range(nr):   # un rang de tuiles, releve de 3,5 cm sur le suivant
-            u0 = i * pas; pw = pas + .012; z0 = zb if s > 0 else za; B4 = np.eye(4); B4[:3, 0] = 0, 0, -s; B4[:3, 2] = s, 0, 0; m_ = X(M, T(s * u0, f.r.normal(0, .007), z0), B4, RZ(f.r.normal(0, .0011)), ECH(larg, 1, pw)); xl, yl = lu(u0, z0); x2, y2 = lu(min(L, u0 + pw), za if s > 0 else zb)
-            f.pose('rang', m_, tu * f.r.uniform(.86, 1.12), (.25 * f.r.integers(13), -(r0 + u0), larg), creuse(u0 + pw / 2, (za + zb) / 2), carte=ca, lm=(xl, yl, x2 - xl, y2 - yl))
+            u0 = i * pas; pw = pas + (.012 if i < nr - 1 else -.12); z0 = zb if s > 0 else za; B4 = np.eye(4); B4[:3, 0] = 0, 0, -s; B4[:3, 2] = s, 0, 0; m_ = X(M, T(s * u0, f.r.normal(0, .007), z0), B4, RZ(f.r.normal(0, .0011)), ECH(larg, 1, pw)); xl, yl = lu(u0, z0); x2, y2 = lu(min(L, u0 + pw), za if s > 0 else zb)
+            f.pose('rang' if s < 0 else 'rang_arriere', m_, tu * f.r.uniform(.86, 1.12), (.25 * f.r.integers(13), -(r0 + u0), larg), creuse(u0 + pw / 2, (za + zb) / 2), carte=ca, lm=(xl, yl, x2 - xl, y2 - yl))
         gg = [[(u, z) for z in np.linspace(za, zb, 5)] for u in np.linspace(0, L, 5)]; f.nappe('tuiles', M, [[[s * u, .085 + creuse(u, z), z] for u, z in q] for q in gg], np.full((5, 5, 3), (s * .1, 1., 0)), [[[z * s, -(r0 + u)] for u, z in q] for q in gg], tu * .84, carte=ca, L=[[lu(u, z) for u, z in q] for q in gg], seul=(2,), lod=(None, None, ([0, 2, 4], [0, 2, 4], None)))
         # bord bas : les tuiles y montrent leur onde
-        nt = int(larg / .25 * 3); zz = np.linspace(za, zb, nt + 1); on = np.array([.028 * max(0, math.cos((z * s - 66 / 1024 * 3.25) / .25 * 6.2832)) ** 1.5 for z in zz]); hau = np.array([[s * (L + .012), .1 + creuse(L, z) + o, z] for z, o in zip(zz, on)]); ba = hau - [0, .03, 0]; ba2 = ba - [s * .25, .01, 0]; der = hau - [s * .1, .012, 0]; der[:, 1] = np.minimum(der[:, 1], hau[:, 1]); UL = [lu(L, z) for z in zz]; Uz = lambda v: [[z * s, v] for z in zz]
-        f.nappe('tuiles', M, [der, hau, ba, ba2], [np.full((nt + 1, 3), (0, 1., 0)), np.full((nt + 1, 3), (s * .6, .8, 0)), np.full((nt + 1, 3), (s, -.2, 0)), np.full((nt + 1, 3), (0, -1., 0))], [Uz(-r0 - L + .1), Uz(-r0 - L), Uz(-r0 - L - .03), Uz(-r0 - L - .2)], tu * .9, carte=ca, L=[UL] * 4, lod=(([0, 1, 2], list(range(nt + 1)), None), ([1, 2], list(range(0, nt, nt // 6)) + [nt], None), ([1, 2], [0, nt // 2, nt], None)), mini=(0, 0, 0))
+        f0 = 66 / 1024 * 3.25 * s; zz = np.array([za] + [v for q in range(-60, 60) for v in (f0 + q * .25 + o for o in (-.058, -.028, .028, .058)) if za + .01 < v < zb - .01] + [zb]) if s < 0 else np.linspace(za, zb, 25); nt = len(zz) - 1; on = np.array([.056 * max(0, math.cos((z - f0) / .25 * 6.2832)) ** .9 for z in zz]); hau = np.array([[s * (L + .02), .046 + creuse(L, z) + o, z] for z, o in zip(zz, on)]); ba = hau - [0, .036, 0]; ba2 = ba - [s * .25, .01, 0]; der = hau * 1.; der[:, 0] -= s * .15; der[:, 1] = .101 + np.array([creuse(L, z) for z in zz]) + on * .1; UL = [lu(L, z) for z in zz]; Uz = lambda v: [[z * s, v] for z in zz]
+        f.nappe('tuiles', M, [der, hau, ba, ba2], [np.full((nt + 1, 3), (0, 1., 0)), np.full((nt + 1, 3), (s * .6, .8, 0)), np.full((nt + 1, 3), (s, -.2, 0)), np.full((nt + 1, 3), (0, -1., 0))], [Uz(-r0 - L + .1), Uz(-r0 - L), Uz(-r0 - L - .03), Uz(-r0 - L - .2)], tu * .9, carte=ca, L=[UL] * 4, lod=(([0, 1, 2], list(range(nt + 1)), None), ([1, 2] if s > 0 else [0, 1, 2], list(range(0, nt, nt // 6 if s > 0 else 1)) + [nt], None), ([1, 2], [0, nt // 2, nt], None)), mini=(0, 0, 0))
         # dessous de toit : voliges, chevrons, planche de rive, gouttiere
         f.nappe('bois', M, [[[s * (L - .02), 0, za], [s * (L - .02), 0, zb]], [[s * (L - .75), 0, za], [s * (L - .75), 0, zb]]], np.full((2, 2, 3), (0, -1., 0)), [[[za, 0], [zb, 0]], [[za, .73], [zb, .73]]], bois * .8); f.poutre('bois', M, (s * (L - .02), .03, za), (s * (L - .02), .03, zb), .03, -.05, .05, bois * .9, .006, haut=(0, 1, 0))
-        for k in range(14): f.poutre('bois', M, (s * (L - .85), -.06, za + .3 + k * (larg - .6) / 13), (s * (L - .07), -.06, za + .3 + k * (larg - .6) / 13), .1, -.055, .075, bois * (.8 + .3 * r()), .012, haut=(0, -1, 0), bouts=(False, True), dens=6, seul=(0, 1))
+        for k in range(14): f.poutre('bois', M, (s * (L - .85), -.06, za + .3 + k * (larg - .6) / 13), (s * (L - .07), -.06, za + .3 + k * (larg - .6) / 13), .1, -.055, .075, bois * (.8 + .3 * r()), .012, haut=(0, -1, 0), bouts=(False, True), dens=6, seul=(0, 1) if s < 0 else (0,))
         for zc, sg in ((za, -1), (zb, 1)):
             f.poutre('bois', M, (0, 0, zc - sg * .02), (s * L, 0, zc - sg * .02), .05, -.13, .1, bois * 1.05, .012, .004, 5, haut=(0, 1, 0), ferme=True, bouts=(False, True)); ze = d / 2 + av if sg > 0 else -d / 2; f.nappe('bois', M, [[[0, -.005, ze - sg * .02], [s * L, -.005, ze - sg * .02]], [[0, -.005, zc], [s * L, -.005, zc]]], np.full((2, 2, 3), (0, -1., 0)), [[[0, 0], [L, 0]], [[0, .4], [L, .4]]], bois * .75)
             P = [[[s * u, y_, zc + dz] for u in np.linspace(0, L, 14)] for y_, dz in ((.13, -sg * .16), (.145, -sg * .02), (.12, sg * .035), (.03, sg * .035))]; P = [[[p[0], p[1] + creuse(abs(p[0]), zc), p[2]] for p in q] for q in P]; f.nappe('tuiles', M, P, [np.full((14, 3), v) for v in ((0, 1., 0), (0, 1, sg * .3), (0, .3, sg * 1.), (0, 0, sg * 1.))], [[[k * .25, v] for k in np.linspace(0, L / .25, 14)] for v in (0, .15, .2, .3)], tu * .85)

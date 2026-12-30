@@ -2,13 +2,35 @@
 
 Calculé le 29/12/2026 avec `python budget.py` sur les 70 immeubles du plan : 4 920 vues, tous les 4 m sur les deux trajets, 24 directions. **Mesuré** : V1 et son bout de rue. **Estimé** : tout le reste, en supposant que chaque immeuble tient les mêmes limites que V1.
 
+## Deux versions de la même ville
+
+Mêmes rues, mêmes immeubles, mêmes couleurs, mêmes triangles. Seule la taille des images change.
+
+| En Mo téléchargés | Ordinateur | Téléphone | D'où vient le chiffre |
+|---|---|---|---|
+| Photos des matières | 32,3 (512 puis 1024) | 6,7 (512 seulement) | V1 mesuré : 3,3 en 512 et 12,7 en 1024, pour la moitié environ des matières de la ville |
+| Lumière, 43 pages | 42,3 | 12,3 (pages de 512) | page de V1 mesurée : 0,98 entière, 0,29 en demi-taille |
+| Reflets, 75 flaques et 12 pour les vitres | 21,0 (512) | 6,1 (256) | mesuré : 0,24 et 0,07 par flaque |
+| Formes de 70 immeubles, sol, objets | 35 | 35 | V1 mesuré : 0,36, plus les objets de rue |
+| Deux tanks | 8 | 8 | un tank fait : 5,8 |
+| Ciel | 0,11 | 0,11 | mesuré, 3,4 avant |
+| three.js et la page | 0,75 | 0,75 | |
+| **Total** | **environ 140** | **environ 69** | |
+| **Limite** | **150** | **90** | |
+
+**Ce qui fait tenir les 90 Mo sur téléphone** : les photos restent en 512 (26 Mo de moins), la lumière est en demi-taille (30 Mo de moins) et les reflets sont en 256 (15 Mo de moins). Une image deux fois plus petite de côté pèse environ quatre fois moins. Les formes ne changent pas : elles font la moitié du total, ce sont elles qu'il faut surveiller.
+
+**Sur ordinateur, la marge n'est que de 10 Mo.** Deux conditions : reflets des flaques en 512 et non en 1024 comme dans l'essai de V1 (5,5 Mo pour 6 images, donc environ 80 pour la ville), et lumière moins fine sur les néons et les tours.
+
+Les versions 512 de la lumière et 512 ou 256 des reflets ont été pesées, mais pas encore regardées à l'écran.
+
 ## Ce que coûte V1
 
-| | Avant | Maintenant |
+| | Au départ | Maintenant |
 |---|---|---|
-| Triangles de près / dès 33 m / dès 79 m | 74 826 / pareil / pareil | 29 566 / 5 830 / 1 500 |
+| Triangles de près / dès 33 m / dès 79 m | 74 826 / pareil / pareil | 29 146 / 5 912 / 1 500 |
 | Matières de rendu | 20 | 3, communes à toute la ville |
-| Formes téléchargées | 1,11 Mo | 0,38 Mo |
+| Formes téléchargées | 1,11 Mo | 0,36 Mo, plus 0,11 commun à la ville |
 | Mémoire de la lumière, V1 et rue | 6,1 Mo | 2,1 Mo |
 
 Volets, tuiles, faîtières, géraniums et pains sont des exemplaires communs : dessinés une fois, posés partout avec leur taille, leur teinte et leur lumière.
@@ -17,48 +39,53 @@ Volets, tuiles, faîtières, géraniums et pains sont des exemplaires communs : 
 
 | | Seuil | Prévu | Avis et solution |
 |---|---|---|---|
-| Triangles à l'écran, pire vue | 600 000 | 596 000 (vue courante 313 000) | Juste. Tient seulement avec la **liste des immeubles visibles**, calculée d'avance pour chaque endroit. Sans elle : 680 000. Si un immeuble dépasse, passer au niveau moyen dès 27 m : 537 000. |
-| Appels de dessin | 150 | environ 190 si rien n'est fait | **Dépassé.** Réunir par rue les vitres et les versions lointaines, et mettre les exemplaires dans la version moyenne : environ 145. V1 et sa rue : 14, mesuré. |
-| Matières | 24 | 3 de rendu, 16 photos et 4 planches | Tient. |
-| Mémoire des images | 200 Mo | 201 Mo | **Dépassé d'un rien.** Lumière en demi-taille au-delà de 80 m : environ 160 Mo. |
-| Monde entier | 300 Mo | environ 200 Mo | Tient. |
-| Carrefour et boucle (FICHE-PILOTE) | 90 Mo | environ 200 Mo | **Dépassé.** Reflets des flaques en 512 (0,24 Mo au lieu de 0,87) : 150 Mo. Il reste à choisir : accepter 150 Mo, téléchargés en roulant, ou garder en 512 les reliefs peu visibles : environ 135 Mo. |
-| Fichier le plus lourd | 20 Mo | 1,4 Mo | Tient. |
-| Premier affichage | 15 Mo | environ 13 Mo | Tient, avec le plan plus bas. V1 et sa rue seuls : 9,9 Mo, mesuré. |
+| Triangles à l'écran, pire vue | 600 000 | 596 000 (vue courante 313 000) | Juste. Tient seulement avec la **liste des immeubles visibles**, calculée d'avance pour chaque endroit. Sans elle : 680 000. |
+| Appels de dessin | 150 | environ 190 si rien n'est fait | **Dépassé.** Réunir par rue les vitres et les versions lointaines, et mettre les exemplaires dans la version moyenne : environ 145. |
+| Matières | 24 | 3 de rendu, 18 images et 4 planches | Tient. |
+| Mémoire des images, ordinateur | 200 Mo | environ 207 Mo | **Dépassé d'un rien.** Lumière en demi-taille au-delà de 80 m : environ 165 Mo. |
+| Mémoire des images, téléphone | 200 Mo | environ 100 Mo | Tient. |
+| Fichier le plus lourd | 20 Mo | 4,8 Mo (un tank) | Tient. |
+| Avant de jouer | 15 Mo | 13,9 Mo | Tient avec le plan plus bas, dans les deux versions. |
 
-Détail des triangles de la pire vue : immeubles 367 500, objets de rue 42 000, sol 40 000, fanions et câbles 25 000, lointain 2 000, tanks 75 000, leur ombre 30 000, leur reflet 15 000.
+Triangles de la pire vue : immeubles 367 500, objets de rue 42 000, sol 40 000, fanions et câbles 25 000, lointain 2 000, tanks 75 000, leur ombre 30 000, leur reflet 15 000.
 
-Détail de la mémoire : photos 50, lumière 86, reflets des 8 flaques proches 11, reflets des vitres 6, deux tanks 40, ciel et divers 8.
+Mémoire sur ordinateur : photos 54, lumière 86, reflets 7, deux tanks 40, ciel 17, divers 3. Sur téléphone : photos 14, lumière 22, reflets 2, tanks 40, ciel 17, divers 3.
 
-**Lumière.** Les façades de la ville font 148 fois celles de V1, surtout à cause des tours. Au même détail partout, la lumière seule prendrait 146 Mo. Prévu : même détail en vieille ville et rue détruite, moitié moins de points pour les néons, quatre fois moins pour les tours.
+**Lumière.** Les façades de la ville font 148 fois celles de V1, surtout à cause des tours. Même détail en vieille ville et rue détruite, moitié moins de points pour les néons, quatre fois moins pour les tours : 43 pages au lieu de 148.
 
 ## Matières prévues
 
-Trois matières de rendu pour toute la ville : **ville** (tout ce qui est plein), **feuilles** (feuillages, fleurs, toiles), **verre**. Les photos sont rangées dans un seul tableau, chargées par quartier.
+Trois matières de rendu pour toute la ville : **ville** (tout ce qui est plein), **feuilles** (feuillages, fleurs, toiles), **verre**. Les images sont rangées dans un seul tableau, chargées par quartier.
 
-- Déjà faites (8) : enduit, bois, bois peint, tuiles, pierre, brique, pavés, dalles.
+- Déjà faites (11) : enduit, bois, bois peint, tuiles, pierre, brique, pavés, dalles, fer et rouille, tons des pavés, planche des petites choses.
 - Tours (2 de plus) : béton, bitume.
-- Néons (2 de plus) : métal peint et rouillé, carrelage.
+- Néons (2 de plus) : métal peint, carrelage.
 - Rue détruite (4 de plus) : gravats, tôle ondulée, terre et boue, toile et sacs.
-- Une planche de petites choses découpées par quartier (4).
-- Sans photo : fer, fonte, zinc, laiton, verre, intérieurs.
+- Une planche de petites choses par autre quartier (3).
 
 ## Calculé d'avance et téléchargé depuis Gametest
 
-Lumière du soleil et du ciel, rebonds, ombres du décor, lumière des néons, saleté et mousse, relief des matières (images), reflets du décor dans les flaques et dans les vitres, liste des immeubles visibles, trois niveaux de détail.
+La règle : rien de fixe n'est recalculé en jeu.
 
-**Flaques** : une photo ronde du décor prise au ras de chaque flaque, avec la distance de chaque chose, remet le reflet à sa place. **Aucun miroir en direct.** S'il en fallait un, il redessinerait le décor : jusqu'à 370 000 triangles et une centaine de dessins de plus, donc hors budget.
+- Lumière du soleil et du ciel, rebonds, ombres du décor, lumière des néons.
+- Saleté, mousse, emplacement des flaques.
+- Bords de l'enduit écaillé, mélange des deux enduits, rouille, ton des pavés, différences de ton des murs et des toits, petites rides de l'eau : **dans des images depuis cette version**. Avant, la carte graphique les calculait à chaque image.
+- Relief des matières, reflets du décor dans les flaques et dans les vitres, liste des immeubles visibles, trois niveaux de détail.
+
+**Flaques** : une photo ronde du décor prise au ras de chaque flaque, avec la distance de chaque chose. Le jeu cherche dans cette photo où tombe le reflet. **Aucun miroir en direct.** S'il en fallait un, il redessinerait le décor : jusqu'à 370 000 triangles et une centaine de dessins de plus, donc hors budget.
 
 ## Ce qui reste calculé en direct
 
 1. Les tanks : caisse, chenilles, roues, tourelle, canon.
-2. L'ombre des tanks et des objets mobiles sur le décor.
-3. Le reflet des tanks dans la flaque la plus proche (à faire).
+2. L'ombre des tanks et des objets mobiles sur la maison et la rue. **À faire** : la page d'essai garde encore l'ombre vive de toute la maquette. Il faudra une ombre où seuls les objets mobiles comptent, posée sur la lumière calculée d'avance.
+3. Le reflet des tanks dans la flaque la plus proche. **À faire.**
 4. Obus, fumée, feu, débris, objets que l'on casse.
 5. La caméra, les chocs, l'ennemi.
-6. Les éclats du soleil sur les matières et le mélange des reflets selon l'angle de vue.
-7. Le choix du niveau de détail et le fondu entre deux niveaux.
-8. Le halo et les couleurs finales de l'image.
+6. Les éclats du soleil et la force des reflets, qui changent avec l'angle de vue.
+7. La recherche du reflet dans la photo de chaque flaque, pour la même raison. Seulement là où il y a de l'eau à l'écran.
+8. **L'intérieur des pièces derrière les fenêtres.** La raison : la pièce doit bouger derrière la vitre quand on se déplace, une image fixe paraîtrait collée au carreau. Cela ne coûte aucun triangle, un petit calcul par point de fenêtre, et évite une image par pièce.
+9. Le choix du niveau de détail et le fondu entre deux niveaux.
+10. Le halo et les couleurs finales de l'image.
 
 La page d'essai recalcule encore en direct les ombres de la maquette, une seule fois au chargement. Cela disparaît quand tout le décor est fini.
 
@@ -66,14 +93,16 @@ La page d'essai recalcule encore en direct les ombres de la maquette, une seule 
 
 | Ordre | Quoi | Mo |
 |---|---|---|
-| 1. Avant de jouer | Page et outils 0,8 ; ciel 0,5 ; tank en images légères 2 ; photos en 512 : 4,2 ; immeubles vus de la place, version lointaine : 1 ; ceux de la place, version moyenne : 0,7 ; lumière en demi-taille : 3 ; flaques de la place : 0,8 | 13 |
-| 2. Dès que l'on joue | La place en version fine, sa lumière entière, tank entier | 15 |
-| 3. En roulant | La rue vers laquelle on roule d'abord, puis les trois autres, puis la ceinture : lumière, versions fines, flaques | 20 à 35 par rue |
-| 4. À la fin | Photos en 1024, une par une, en fondu | 25 |
+| 1. Avant de jouer, les deux versions | Page et three.js 0,75 ; ciel 0,11 ; tank en images légères 2 ; photos en 512 sans les reliefs des autres quartiers 4,4 ; immeubles vus de la place, version lointaine 1 ; ceux de la place, version moyenne 1,2 ; exemplaires communs 0,1 ; lumière en demi-taille 3 ; flaques 0,8 ; vitres 0,5 | 13,9 |
+| 2. Dès que l'on joue | La place en version fine, tank entier, fin des reliefs en 512 | environ 13 |
+| 3. En roulant | La rue vers laquelle on roule d'abord, puis les autres, puis la ceinture | le reste, par rue |
+| 4. À la fin, ordinateur seulement | Photos en 1024, une par une, en fondu | 25,6 |
+
+Avec toutes les photos en 512 dès le départ (6,7), on serait à 16,2 Mo : c'est pour cela que les reliefs des autres quartiers attendent. La version légère du tank n'est pas encore faite.
 
 Rien n'est affiché avant d'être prêt : la version légère reste en place, puis la fine arrive en fondu. Rien n'est déchargé en route, sauf les reflets des flaques lointaines.
 
 ## À surveiller
 
-- Changement de niveau, caméra immobile, points modifiés de plus de 16 sur 255 : 0,24 % à 31 m et 0,10 % à 76 m. Le seuil est 0,1 % : **pas tenu à 31 m** entre avant et après. Ce sont des bords d'un point de large, étalés par un fondu de 4 m. Prochain gain possible : les tuiles et les bords des colombages.
+- Changement de niveau, caméra immobile, points modifiés de plus de 16 sur 255 : 0,19 % à 31 m et 0,11 % à 76 m. Le seuil est 0,1 % : **pas tenu à 31 m, manqué de peu à 76 m.** Ce sont des bords d'un point de large sur les tuiles, les poutres, les volets et les fenêtres, étalés par un fondu de 4 m. Une vidéo de 5 s à 45 km/h permet de juger.
 - Image par seconde et chaleur : pas encore essayés sur un vrai téléphone.

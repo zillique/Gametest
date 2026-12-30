@@ -29,3 +29,4 @@
 - 30/12/2026 : accord pour lancer la ville entière sans attendre son avis, une fois les quatre modèles acceptés au contrôle.
 - 30/12/2026 : tank en feu et détruit acceptés par le commanditaire : « oui très bien ». Tank terminé.
 - 30/12/2026 : fiche de conduite relue et corrigée (15 points : freinage, rotation, canon contre les murs, caméra), fabrication lancée dans conduite/.
+- 30/12/2026 : V1 reprise (29 146 / 5 912 / 1 500 triangles), pains, tuiles, géraniums et volets bons ; passage à 31 m à 0,19 % pour 0,1 : vidéo à faire juger au commanditaire. Estimations : ordinateur 140 Mo, téléphone 69 Mo, 13,9 avant de jouer. Flaques : nouvelle méthode en cours, puis N1.

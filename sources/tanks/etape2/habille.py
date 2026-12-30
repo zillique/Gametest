@@ -1,11 +1,16 @@
 """Transforme la lumiere calculee en images pour la page. python habille.py <dossier> [lots]
 lum_<lot>_a.png : lumiere qui rebondit et ciel (racine carree, divisee par le maximum note dans lum.json)
-lum_<lot>_b.png : rouge = part de soleil, vert = salissure, bleu = mousse et eau"""
+                  transparence = melange des deux prises de l'enduit
+lum_<lot>_b.png : rouge = part de soleil, vert = salissure, bleu = mousse, ecailles et eau, transparence = ton des murs et des toits"""
 import sys, json, os, math, numpy as np; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from PIL import Image; from scipy.ndimage import gaussian_filter, map_coordinates
 S = sys.argv[1]; D = np.load(f'{S}/scene.npz', allow_pickle=True); f = f'{S}/lum.json'; J = json.load(open(f)) if os.path.exists(f) else {}
 G = gaussian_filter(np.random.default_rng(5).random((512, 512)), 1.6, mode='wrap'); G = (G - G.mean()) / G.std()
 br = lambda a, b: map_coordinates(G, [(a * 4) % 512, (b * 4) % 512], order=1, mode='grid-wrap')
 fbm = lambda a, b: br(a * .5, b * .5) * .65 + br(a * 1.3 + 9, b * 1.3) * .35
+def bruit(p):   # le bruit doux qui se calculait en jeu, note ici une fois pour toutes
+    h = lambda q: (lambda t: (t[..., 0] * t[..., 1] * t[..., 2] * t.sum(-1)) % 1)(((q * .3183099 + .1) % 1) * 17); i = np.floor(p); f = p - i; f = f * f * (3 - 2 * f); s = 0
+    for c in range(8): o = np.array([c & 1, c >> 1 & 1, c >> 2]); s = s + h(i + o) * np.where(o, f, 1 - f).prod(-1)
+    return s
 MAX = 3.2   # plus forte lumiere notee, la meme pour toute la ville : les cartes de plusieurs immeubles tiennent dans une seule image
 from rue import FLAQUES
 pas = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
@@ -47,15 +52,15 @@ for lot in sys.argv[2:] or [str(q) for q in D['lots']]:
         import rue; pl = json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/../maquette/plan.json')); X_, Z_ = P[:, 0], P[:, 2]; ax = rue.axe(pl)(Z_); e = fbm(X_ * .5, Z_ * .5); e2 = fbm(X_ * 1.6, Z_ * 1.6); route = D[f'{lot}_k'] == 0
         tr = sum(np.exp(-((X_ - ax - s * 1.55 - .12 * np.sin(Z_ * .35)) / .34) ** 2) for s in (-1, 1)); sale = np.where(route, .1 + .1 * np.clip(e2 + .6, 0, 2) + tr * (.42 + .12 * e2), .18 + .13 * np.clip(e + e2 * .5 + .6, 0, 2)); mou = np.clip(.18 + .13 * e + tr * .1, 0, .38)
         for fx, fz, rx, rz in FLAQUES: q = (1 - np.hypot((X_ - fx) / rx, (Z_ - fz) / rz)) * math.sqrt(rx * rz) + .13 * e2 + .2 * e; mou = np.where(route, np.maximum(mou, np.clip(.6 + q * .5, 0, 1)), mou)   # distance au bord en metres : 0,6 au bord, + 0,5 par metre vers le milieu
-    B = np.zeros((H, W, 3)); B[..., 0] = so; B[y, x, 1] = np.clip(sale, 0, 1); B[y, x, 2] = np.clip(mou, 0, 1)
+    te = np.where((toit & (vert > 4))[:, None], P * [1.1, 2.6, 1.1], P * [1.3, .9, 1.3] + 5); B = np.zeros((H, W, 5)); B[..., 0] = so; B[y, x, 3] = bruit(te); B[y, x, 4] = pas(.35, .65, bruit(P * 1.7 + 3)); B[y, x, 1] = np.clip(sale, 0, 1); B[y, x, 2] = np.clip(mou, 0, 1)
     ho = bl < 0
     for _ in range(2):
         for dy, dx in VO[:4]: q = np.roll(ho, (dy, dx), (0, 1)); m = ho & ~q; B[m, 1:] = np.roll(B, (dy, dx), (0, 1))[m, 1:]; ho = ho & ~m
-    Image.fromarray((np.sqrt(np.clip(ig / mx, 0, 1)) * 255 + .5).astype(np.uint8)).save(f'{S}/lum_{lot}_a.png'); Image.fromarray((np.clip(B, 0, 1) * 255 + .5).astype(np.uint8)).save(f'{S}/lum_{lot}_b.png'); J[lot] = dict(max=round(mx, 4), taille=[W, H]); print(lot, J[lot], 'moyenne', ig[va].mean(0).round(2), 'soleil', round(float(so[va].mean()), 2))
+    Image.fromarray((np.dstack([np.sqrt(np.clip(ig / mx, 0, 1)), np.clip(B[..., 4], 0, 1)]) * 255 + .5).astype(np.uint8)).save(f'{S}/lum_{lot}_a.png'); Image.fromarray((np.clip(B[..., :4], 0, 1) * 255 + .5).astype(np.uint8)).save(f'{S}/lum_{lot}_b.png'); J[lot] = dict(max=round(mx, 4), taille=[W, H]); print(lot, J[lot], 'moyenne', ig[va].mean(0).round(2), 'soleil', round(float(so[va].mean()), 2))
 json.dump(J, open(f, 'w'))
 # une seule image par page de 1024 : tous les lots de la page y ont leur bande
 pl = json.load(open(f'{S}/lots.json')); T_ = pl['page']
 for k in 'ab':
-    im = Image.new('RGB', (T_, T_), (128, 128, 128) if k == 'a' else (0, 40, 0))
-    for n, o in pl['lots'].items(): im.paste(Image.open(f'{S}/lum_{n}_{k}.png').convert('RGB'), (0, o['y']))
+    im = Image.new('RGBA', (T_, T_), (128, 128, 128, 128) if k == 'a' else (0, 40, 0, 128))
+    for n, o in pl['lots'].items(): im.paste(Image.open(f'{S}/lum_{n}_{k}.png'), (0, o['y']))
     im.save(f'{S}/page_0_{k}.png')
