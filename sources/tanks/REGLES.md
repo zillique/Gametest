@@ -83,3 +83,5 @@
 - Inchangé : les quatre immeubles modèles passent d'abord le contrôle d'un agent neuf ; essai du calcul sur un seul immeuble avant la ville ; carte Colab seulement si elle est libre, jamais arrêter celle d'une autre session.
 - Reflets de flaques par recherche de distance, point par point : cassures restantes après deux tours (30/12/2026). On passe à la correction par boîte (façades planes), continue. Contrôle : flaque agrandie 2 fois, 3 angles, aucun escalier ni éclat.
 - Définition d'un contrôle changée par le créateur après un échec (conduite, 30/12/2026). Contrôle : le contrôleur rejoue avec la définition écrite dans la fiche ; tout écart est dit au commanditaire.
+- Conduite, 30/12/2026 : le canon tourné de côté accroche un lampadaire et arrête le tank net (69 cas sur 160). Cause : canon solide sans effacement de la tourelle. Contrôle : 160 passages à 25 km/h, regard à 75 degrés, 0 perte de plus de 7 km/h en un soixantième de seconde.
+- Conduite, 30/12/2026 : la caméra saute jusqu'à 5,2 m quand on balaie la vue. Cause : rapprochement sans anticipation. Contrôle : balayage sur le circuit, aucun saut de plus de 0,5 m entre deux images.
