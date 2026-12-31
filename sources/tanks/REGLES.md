@@ -72,6 +72,7 @@
 - Lot lancé sans critères ni essai sur téléphone écrits (30/12/2026). Contrôle : tableau « Critères d'un lot » rempli avant la carte ; 3 minutes sur téléphone après le lot 1, 95 % des images sous 33 ms.
 - **Son saturé au tir** (contrôleur, 30/12/2026) : crête à 1,137 en roulant avec un impact à 10 m. Cause : le frein de volume laisse passer l'attaque du canon. Contrôle : `outils/controle_sons.cjs`, crête sous 0,9 dans tous les cas.
 - **Tir fantôme** (contrôleur, 30/12/2026) : un tir fait son coupé partait 20 s plus tard, quand on remettait le son. Cause : l'état n'était plus suivi pendant le silence. Contrôle : même outil, 0 bruit de tir au retour du son.
+- Décor autour de la rue devenu noir, reflets et mesures faussés sur la carte (31/12/2026) : le navigateur perdait la carte pendant le chargement une fois sur deux, et les étapes suivantes continuaient avec des reflets noirs. Cause : dessin par Vulkan ; par EGL (`CARTE=egl`), aucune perte sur 3 essais. Contrôle : toujours `CARTE=egl`, et `page.cjs` rouvre la page tant que le journal dit « Context Lost » ; aucune étape ne garde ce message après « pret », et chaque planche est regardée avant de croire un chiffre d'écart.
 
 ## Demande 14 (29/12/2026)
 « oui parfait. ne pas oublier, pour alleger que les précalcul seront fait et télécharger sur le guithub pour ne garder en calcu len corus de jeu que ce qui est mobile, comme nous l'avons vu »
