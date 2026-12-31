@@ -1,0 +1,56 @@
+# Fiche : étendre la casse à tout le décor
+
+Accord du 31/12/2026, question 38 (« La chute du lampadaire vous convient-elle, pour que je l'étende aux autres lampadaires, puis aux autres objets ? »), mot pour mot : « q38 oui ».
+Règle de départ : `FICHE-COMBAT.md`, « Destruction du décor ». Modèle accepté : `FICHE-LAMPADAIRE.md` (mouvement, lampe, ombre, son : ne plus les changer). Fait dans `combat/`, sur la maquette, après l'étape 4 (tanks allégés). Comptes lus dans `combat/cassables.js` et le plan le 31/12.
+
+## Lots, dans cet ordre
+Chaque lot : un objet pilote par famille nouvelle, puis la famille, puis les contrôles. Le suivant ne part qu'après.
+
+| Lot | Objets | Cassé par | Mouvement | Ce qui reste |
+|---|---|---|---|---|
+| A | 24 lampadaires | tank à plus de 8 km/h, obus | celui du pilote accepté | couché, moignon |
+| B | 3 feux, 13 clôtures (seulement celles qui n'ouvrent sur aucun vide) | idem | feu : même chute que le lampadaire ; clôture : par travées, couchée dans le sens du choc | couchés, aplatis si le tank passe |
+| C | 5 scooters, 3 bancs, 3 tables, 5 distributeurs, 24 étals | idem | bascule ou glisse selon sa forme ; étal et table en 3 à 6 morceaux (toile, plateau, pieds) | morceaux au sol |
+| D | 16 voitures | tank : écrasée ; obus : brûle | relief lisse de 0,30 m au plus sous les chenilles, tôle aplatie sous leur passage, vitres éclatées | tôle aplatie, ou brûlée |
+| E | 2 abribus, 3 tas de sacs, 3 blocs de béton | tank, obus | verre et toit de l'abribus, sacs et bloc en 4 à 8 morceaux | morceaux au sol |
+| F | 4 à 6 pans de mur neufs devant les ruines, à 1 m au moins du passage | obus, tank | écroulement en 1,5 s, 12 à 20 morceaux, poussière, son `mur` | tas franchissable |
+
+Restent solides : immeubles, arbres, statue, fontaine, hérissons, gravats, piles et ponts, rempart, clôtures devant un vide. Liste imprimée, chaque refus avec sa raison.
+
+## À corriger avant le lot A
+- Lampadaires 0 (3 essais sur 53) et 1 (2 sur 49) finissent penchés contre un mur : 0 demandé.
+- L'image de 79 ms vue une fois sans carte : trouver sa cause, ou la mesurer sur une vraie carte.
+
+## Dessin
+- La pièce mobile est faite avec les triangles de l'objet du décor, à la même place, à la même image. L'objet debout reste celui du décor : aucun appel de plus tant que rien n'est cassé.
+- Toutes les pièces mobiles et tombées dans 2 appels au plus (image), 1 de plus pour les ombres. Rien n'est créé en jeu : tout est prévu au chargement.
+- 60 morceaux mobiles à la fois au plus. Au-delà, les plus anciens déjà au sol s'arrêtent sur place. Retrait seulement hors champ ou à plus de 40 m.
+- Ombre : comme le pilote. Au plus 3 zones d'ombre recalculées par image ; un objet immobile ne recalcule rien.
+- Halos peints au sol et reflets fixes : non recalculés (limite dite à l'utilisateur).
+- Aucun son nouveau ni changé : `choc`, `mur`, `explosion` déjà acceptés.
+- La règle doit marcher avec la vraie ville : même forme de liste que `etape2/cassables_rue.json` (numéro, nom, place, boîte).
+
+## Contrôles et seuils
+| Contrôle | Seuil |
+|---|---|
+| Chaque cassable cassé une fois par le tank, une fois par obus | tous ; ensuite passage, obus et vue libres au même pas |
+| Boucle entière roulable avec tout cassé, épaves comprises | oui |
+| Lampadaires et feux : couchés, dans tous les sens essayés (36 par objet) | 100 % |
+| Position finale : rien sous le sol (-5 cm), rien au-dessus de 50 cm (voiture : 0,30 m sous les chenilles ; tas de mur : roulable) | tous |
+| Morceau enfoncé dans un mur | 5 cm au plus |
+| Échange debout / pièce : points changés de plus de 24 sur 255 en 640 x 480 | 60 au plus, chaque famille |
+| Durée du mouvement | 0,5 à 2,5 s (mur 1,5 s) |
+| Vitesse du tank | objet léger : perte 0 ; voiture : 20 % au plus ; aucun saut de plus de 3 cm par pas |
+| Appels et triangles ajoutés au pire | 3 appels, 12 000 triangles, ombre comprise |
+| Formes, images, matières créées en jeu | 0 |
+| Calcul du combat | 3 ms en moyenne, 8 au 99e centile, 12 au pire |
+| Poids ajouté, tout compris | 0,2 Mo |
+| Parties simulées (60 par niveau) | seuils de `FICHE-COMBAT.md`, inchangés ; ennemis coincés 0 |
+| Rejouer | tout revient debout, même partie avec la même graine |
+| Images par seconde sur T4 | pas moins qu'avant le lot (ordre des essais alterné) |
+| Fautes volontaires | une par contrôle, toutes refusées |
+
+Seuils nouveaux (enfoncement, 12 000 triangles, 0,2 Mo, 20 %, 3 zones d'ombre) : les miens, à ajuster par le relecteur s'ils sont faux, jamais à la baisse sans le dire.
+
+## Ce qui lui est montré
+Une vidéo par lot qui apporte un mouvement nouveau (B à F), 10 à 20 s, vue du joueur. Publication après le contrôle d'un agent neuf ; le lot A peut être publié seul.
