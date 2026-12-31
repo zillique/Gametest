@@ -1,3 +1,4 @@
+// mou: false : la camera ne traverse pas un autre tank (voir fondu.js).
 // Le monde du combat : le decor de la conduite, plus les tanks et les epaves. Chaque tank recoit sa vue du monde, qui contient tout sauf lui-meme : sa conduite, son canon et sa camera voient donc les autres sans rien savoir du combat.
 // Un tank = 3 solides mobiles : caisse, tourelle, tube (les deux derniers avec « bas », car on passe dessous). Une epave = sa caisse seule, sa tourelle au sol ne bloque pas.
 import { distanceA } from '../conduite/obstacles.js'; import { creePhysique, axeCanon, PAS } from '../conduite/physique.js';
@@ -17,7 +18,7 @@ export function entre(s, o, d, max, m = 0) {
 
 export function creeArene(M) {
   const A = { M, entre, tanks: [], epaves: [], ajouts: [] };   // ajouts : solides fixes propres au combat
-  const boite = (nom, t) => ({ nom, mobile: true, tank: t, type: 'boite', x: 0, z: 0, a: 0, b: 0, ux: 1, uz: 0, r: 0, h: 0 });
+  const boite = (nom, t) => ({ nom, mobile: true, mou: false, tank: t, type: 'boite', x: 0, z: 0, a: 0, b: 0, ux: 1, uz: 0, r: 0, h: 0 });
   const pose = (S, x, z, ux, uz, a, b, bas, h) => { S.x = x; S.z = z; S.ux = ux; S.uz = uz; S.a = a; S.b = b; S.r = Math.hypot(a, b); S.h = h; if (bas !== null) S.bas = bas; };
   function solides(t) { const s = t.P.etat, [C, T, U] = t.solides, tx = Math.sin(s.tourelle), tz = Math.cos(s.tourelle), m = (TOURELLE.avant + TOURELLE.panier) / 2, { o, b } = axeCanon(s), dx = b[0] - o[0], dz = b[2] - o[2], L = Math.hypot(dx, dz);
     pose(C, s.x, s.z, Math.sin(s.cap), Math.cos(s.cap), CAISSE.long, CAISSE.large, null, s.y + 1.5); pose(T, s.x + tx * m, s.z + tz * m, tx, tz, (TOURELLE.avant - TOURELLE.panier) / 2, TOURELLE.large, s.y + TOURELLE.bas, s.y + TOURELLE.haut);

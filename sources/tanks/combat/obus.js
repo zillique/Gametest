@@ -1,5 +1,5 @@
 // Obus : trajet avance par pas de 1/60 s et coupe en segments, donc jamais de mur saute, quel que soit le nombre d'images par seconde.
-import { PAS, axeCanon } from '../conduite/physique.js'; import { arrete } from './monde.js'; import { touche } from './degats.js';
+import { PAS, axeCanon } from '../conduite/physique.js'; import { arrete } from './monde.js'; import { touche } from './degats.js'; import { distanceA } from '../conduite/obstacles.js';
 export const VITESSE = 300, G = 9.8, DUREE = 2;   // m/s, m/s2, s
 // point a viser pour que la chute amene l'obus sur p
 export const corrige = (p, s) => { const t = Math.hypot(p[0] - s.x, p[2] - s.z) / VITESSE; return [p[0], p[1] + G / 2 * t * t, p[2]]; };
@@ -14,6 +14,9 @@ function segment(A, de, a, b) {
   if (Math.min(a[1], a[1] + d[1] * m) < 1) { const sous = t => a[1] + d[1] * t < A.hauteur(a[0] + d[0] * t, a[2] + d[2] * t), n = Math.max(1, Math.ceil(m / .25)); for (let i = 1; i <= n; i++) if (sous(m * i / n)) { let x = m * (i - 1) / n, y = m * i / n; for (let k = 0; k < 9; k++) { const c = (x + y) / 2; sous(c) ? y = c : x = c; } m = y; r = { sol: true }; break; } }
   if (!r) return null; r.t = m; r.sens = d; r.point = a.map((v, i) => v + d[i] * m); return r;
 }
+// de quel cote regarde la surface touchee (pour les effets) : le dessus, ou le cote dont le point est le plus pres
+export function normale(A, c) { const [x, y, z] = c.point, s = c.solide; if (!s) return [0, 1, 0]; if (s.x0 !== undefined) { const f = [[x - s.x0, [-1, 0, 0]], [s.x1 - x, [1, 0, 0]], [y - s.y0, [0, -1, 0]], [s.y1 - y, [0, 1, 0]], [z - s.z0, [0, 0, -1]], [s.z1 - z, [0, 0, 1]]]; return f.reduce((a, b) => Math.abs(b[0]) < Math.abs(a[0]) ? b : a)[1]; }
+  if (s.h - y < .02) return [0, 1, 0]; const e = .01, D = (a, b) => distanceA(s, x + a, z + b), n = [D(e, 0) - D(-e, 0), 0, D(0, e) - D(0, -e)], l = Math.hypot(...n); return l > 1e-6 ? n.map(v => v / l) : c.sens.map(v => -v); }
 // avance l'obus d'un pas. Rend le coup, ou null ; o.fini si l'obus est perdu au loin. Le premier segment va de la tourelle a la bouche : un canon passe dans un angle ne tire pas a travers le mur
 export function avance(A, o) {
   if (o.depart) { o.depart = false; const c = segment(A, o.de, o.p, o.sortie); o.p = o.sortie; if (c) return c; }

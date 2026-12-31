@@ -1,7 +1,7 @@
 // Feu, etincelles, fumee et air chaud : un seul dessin, des carres tournes vers la camera. Les flammes viennent d'une planche calculee d'avance (feu.py : 56 images en boucle, chaleur et suie) ; la couleur est donnee ici.
 // La couleur des flammes n'est pas reduite par le reglage d'exposition de la page : a l'ombre comme au soleil, elles restent saturees et sont ce qu'il y a de plus clair.
 import * as THREE from 'three';
-function bruitTuile(n = 128) { // bruit doux qui se repete, fabrique une fois au chargement (64 ko)
+export function bruitTuile(n = 128) { // bruit doux qui se repete, fabrique une fois au chargement (64 ko)
   let g = 7; const h = () => (g = (g * 16807) % 2147483647) / 2147483647, d = new Uint8Array(n * n * 4);
   for (let c = 0; c < 4; c++) { const oct = [4, 8, 16, 32].map(k => { const a = new Float32Array(k * k); for (let i = 0; i < k * k; i++) a[i] = h(); return [k, a]; }); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let v = 0, s = 0, w = 1; for (const [k, a] of oct) { const u = x / n * k, t = y / n * k, i = Math.floor(u), j = Math.floor(t); let p = u - i, q = t - j; p = p * p * (3 - 2 * p); q = q * q * (3 - 2 * q); const A = (e, f) => a[(e % k) + (f % k) * k]; v += w * ((A(i, j) * (1 - p) + A(i + 1, j) * p) * (1 - q) + (A(i, j + 1) * (1 - p) + A(i + 1, j + 1) * p) * q); s += w; w *= .55; } d[(y * n + x) * 4 + c] = 255 * Math.min(1, Math.max(0, (v / s - .5) * 1.7 + .5)); } }
   const t = new THREE.DataTexture(d, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
