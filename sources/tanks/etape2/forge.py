@@ -34,7 +34,7 @@ def modele(nom, fabrique, dens=16):
     """fabrique(forge) dessine l'objet une fois, dans son propre repere"""
     if nom in MODELES: return MODELES[nom]
     niv = []
-    for k in range(3): g = Forge(dens, k); fabrique(g); niv.append(g)
+    for k in range(3): g = Forge(dens, k); fabrique(g); g.ecarte(.005); niv.append(g)
     g = niv[0]; W = max([8] + [c.w + 2 for c in g.cartes]); W = max(W, math.ceil(math.sqrt(sum((c.w + 2) * (c.h + 2) for c in g.cartes)) * 1.05)) if g.cartes else 1
     for q in niv:
         q.range(W) if q.cartes else setattr(q, 'W', 1) or setattr(q, 'H', 1)
@@ -68,6 +68,33 @@ def taille(c):   # triangles d'un contour simple, dans le sens inverse des aigui
         if mieux is None: break
         i = mieux[1]; I += [[r[i - 1], r[i], r[(i + 1) % len(r)]]] * int(mieux[0] < 9); r.pop(i)
     return np.array(I + ([r] if len(r) == 3 else []))
+def coupe(A, B):   # partie commune de deux triangles du plan : son contour, ou None
+    s = lambda t: (t[1, 0] - t[0, 0]) * (t[2, 1] - t[0, 1]) - (t[1, 1] - t[0, 1]) * (t[2, 0] - t[0, 0]); P = list(A if s(A) > 0 else A[::-1]); B = B if s(B) > 0 else B[::-1]
+    for k in range(3):
+        a, e = B[k], B[(k + 1) % 3] - B[k]; v = [e[0] * (p[1] - a[1]) - e[1] * (p[0] - a[0]) for p in P]; Q = []
+        for i in range(len(P)):
+            j = (i + 1) % len(P)
+            if v[i] >= 0: Q.append(P[i])
+            if (v[i] > 0) != (v[j] > 0) and v[i] != v[j]: Q.append(P[i] + (P[j] - P[i]) * v[i] / (v[i] - v[j]))
+        P = Q
+        if len(P) < 3: return None
+    return np.array(P)
+def voisines(P, ecart, mini):
+    """paires de triangles (n, 3, 3) paralleles, tournes du meme cote, a moins de ecart metres l'un de l'autre et qui se recouvrent de plus de mini m2 : (i, j, surface commune, avance de j sur i, place)"""
+    from scipy.spatial import cKDTree
+    n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); s = np.linalg.norm(n, axis=1); G = np.where(s > 2 * mini)[0]; P, n = P[G], n[G] / s[G][:, None]; h = (P.mean(1) * n).sum(1); mn, mx = P.min(1) - ecart, P.max(1) + ecart; k = ecart / .01; Q = np.c_[n * k, h]; out = []
+    for i, V in enumerate(cKDTree(Q).query_ball_point(Q, ecart * 2.5)):
+        V = np.array([v for v in V if v > i])
+        if not len(V): continue
+        V = V[(mn[V] < mx[i]).all(1) & (mx[V] > mn[i]).all(1) & (n[V] @ n[i] > .99995)]
+        if not len(V): continue
+        u = P[i, 1] - P[i, 0]; u = u / np.linalg.norm(u); v = np.cross(n[i], u); A = np.stack([P[i] @ u, P[i] @ v], 1)
+        for j in V:
+            C = coupe(A, np.stack([P[j] @ u, P[j] @ v], 1))
+            if C is None: continue
+            m = C.mean(0); q = u * m[0] + v * m[1]; d = [((P[k_, 0] - q) * n[k_]).sum() / (n[k_] @ n[i]) for k_ in (i, j)]; x, y = C.T; a = abs((x * np.roll(y, -1) - y * np.roll(x, -1)).sum()) / 2
+            if abs(d[0] - d[1]) < ecart and a > mini: out.append((G[i], G[j], a, d[1] - d[0], q + n[i] * max(d)))
+    return out
 class Forge:
     def __init__(s, densite=12, niveau=0): s.m = {}; s.cartes = []; s.d = densite; s.coul = []; s.r = np.random.default_rng(7); s.niv = niveau; s.poses = []; s.nc = 0; s.regle = None   # regle(places, directions, densite, niveaux) : points de lumiere par metre selon la place, propre a l'immeuble
     def carte(s, P, N): c = Carte(P, N); c.bloc = None; s.cartes.append(c); return len(s.cartes) - 1
@@ -80,9 +107,50 @@ class Forge:
         s.poses.append(b)
     def pousse(s, mat, P, N, U, I, col, L, carte, sens=None):
         """P, N : sommets dans le monde ; U : place dans la matiere ; L : place dans la carte de lumiere, en points"""
-        a = s.m.setdefault(mat, dict(p=[], n=[], u=[], c=[], l=[], k=[], i=[], nb=0)); n = len(P); I = np.asarray(I).reshape(-1, 3)
+        a = s.m.setdefault(mat, dict(p=[], n=[], u=[], c=[], l=[], k=[], i=[], o=[], nb=0)); n = len(P); s.no = getattr(s, 'no', 0) + 1; a['o'].append(s.no); I = np.asarray(I).reshape(-1, 3)
         g = np.cross(P[I[:, 1]] - P[I[:, 0]], P[I[:, 2]] - P[I[:, 0]]); inv = (g * (N if sens is None else sens)[I].sum(1)).sum(1) < 0; I = I.copy(); I[inv] = I[inv][:, [0, 2, 1]]; I = I[np.linalg.norm(g, axis=1) > 1e-9]
         col = np.broadcast_to(lin(col), (n, 3)); a['p'].append(P); a['n'].append(N); a['u'].append(U); a['c'].append(col); a['l'].append(L); a['k'].append(np.full(n, carte)); a['i'].append(I + a['nb']); a['nb'] += n
+    def ecarte(s, e=.0035):
+        """deux faces au meme endroit clignotent en dents de scie : la derniere dessinee avance de 3,5 mm, et toujours la poutre plutot que le mur. Seuls des sommets bougent : memes triangles, memes cartes de lumiere"""
+        M = []; T = []; U = []; I_ = []; rang_ = {'enduit': 0, 'platre': 0, 'brique': 0, 'pierre': 1}   # un mur ne passe jamais devant ce qui est pose dessus : poutre, volet, descente d'eau
+        for m, a in s.m.items():
+            deb = 0
+            for q, (p, i) in enumerate(zip(a['p'], a['i'])): a['p'][q] = p = np.array(p, float); i = i - deb; deb += len(p); M.append(((rang_.get(m, 2), a['o'][q]), p)); T.append(p[i]); U.append(np.full(len(i), len(M) - 1)); I_.append(i)
+        if not T: return
+        from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+        T, U, I_ = np.concatenate(T), np.concatenate(U), np.concatenate(I_); O = T.reshape(-1, 3).mean(0); n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); n /= np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]; L = {}; tourne = set()
+        s_ = (U[:, None] * 100000 + I_).ravel(); t = np.repeat(np.arange(len(T)), 3); o = np.argsort(s_, kind='stable'); s_, t = s_[o], t[o]; pr = [(t[:-k], t[k:], s_[:-k] == s_[k:]) for k in range(1, 9) if len(t) > k]; a, b = (np.concatenate([q[v][q[2]] for q in pr]) for v in (0, 1)); g = (n[a] * n[b]).sum(1) > .995; ng, de = connected_components(coo_matrix((np.ones(g.sum()), (a[g], b[g])), (len(T),) * 2), False)   # une face : triangles d'une meme piece qui se touchent dans le meme plan
+        for i, j, a, d, _ in sorted(voisines(T - O, .02, 2e-5), key=lambda q: (max(q[:2]), min(q[:2]))):
+            if U[i] != U[j]: L.setdefault(de[i], []).append((de[j], d)); L.setdefault(de[j], []).append((de[i], -d))
+            elif abs(d) < 5e-4 and min(i, j) not in tourne: tourne.add(max(i, j))   # tuyau aplati au niveau moyen : ses deux moities regardaient du meme cote, l'une se tourne vers l'arriere
+        if tourne:
+            deb = 0
+            for a in s.m.values():
+                for q, i in enumerate(a['i']): k = [t - deb for t in range(deb, deb + len(i)) if t in tourne]; deb += len(i); a['i'][q] = i = i.copy(); i[k] = i[k][:, [0, 2, 1]]
+        no = {x: M[u][0] for x, u in zip(de, U)}; av = {}
+        for x in sorted(L, key=lambda x: (no[x], x)):   # av : avance de chaque face ; d : de combien l'autre est devant
+            bloc = sorted(d + av[y] for y, d in L[x] if y in av); v = 0.
+            for b in bloc:
+                if abs(b - v) < e - 5e-5: v = b + e
+            av[x] = v
+        for x, v in av.items():
+            if v: t = np.where(de == x)[0]; k = np.unique(I_[t]); M[U[t[0]]][1][k] += n[t].mean(0) * v
+        s.avances = {x: v for x, v in av.items() if v}
+    def ecarte_poses(s, e=.0035):
+        """la meme chose entre exemplaires communs voisins (tuiles faitieres, geraniums) : le dernier pose avance"""
+        for _ in range(6):
+            fini = True
+            for k in (0, 1):
+                T = []; U = []
+                for q, b in enumerate(s.poses):
+                    if b['nom'].startswith(('faitiere', 'geranium')):
+                        for a in MODELES[b['nom']]['niveaux'][k].values(): p = a['p'][a['i'].reshape(-1, 3)] @ b['M'][:3, :3].T + b['M'][:3, 3]; T.append(p); U.append(np.full(len(p), q))
+                if not T: return
+                T, U = np.concatenate(T), np.concatenate(U); O = T.reshape(-1, 3).mean(0); vus = set()
+                for i, j, a, d, _ in voisines(T - O, .0032, 3e-5):
+                    i, j, d = (i, j, d) if U[i] < U[j] else (j, i, -d)
+                    if U[i] != U[j] and U[j] not in vus: vus.add(U[j]); n = np.cross(T[j, 1] - T[j, 0], T[j, 2] - T[j, 0]); s.poses[U[j]]['M'][:3, 3] += n / np.linalg.norm(n) * (e - d); fini = False
+            if fini: break
     # surface en grille, le socle de tout le reste ; P : lignes x colonnes x 3 dans le repere M
     def nappe(s, mat, M, P, N, uv, col, dens=None, carte=None, L=None, lod=None, mini=None, seul=None, leve=None):
         """leve : decalage de chaque ligne des le niveau 1 ; lod : (lignes, colonnes, direction) a garder par niveau, sinon choisies toutes seules ; seul : niveaux ou la surface existe"""
@@ -269,5 +337,5 @@ def lit_glb(f):
     def ac(i): a = J['accessors'][i]; o = J['bufferViews'][a['bufferView']].get('byteOffset', 0); q = np.frombuffer(D, ty[a['componentType']], a['count'] * nc[a['type']], o).reshape(a['count'], -1); return q / 65535. if a.get('normalized') else q
     out = []
     for me in J['meshes']:
-        for p in me['primitives']: a = p['attributes']; m = J['materials'][p['material']]; ex = m.get('extras', {}).get('intensite', 1); q = dict(p=ac(a['POSITION']).astype(float), n=ac(a['NORMAL']).astype(float), c=ac(a['COLOR_0'])[:, :3], i=ac(p['indices']).reshape(-1, 3).astype(int)); q.update({'u': ac(a['TEXCOORD_0'])} if 'TEXCOORD_0' in a else {}); out.append((m['name'], q, ex))
+        for p in me['primitives']: a = p['attributes']; m = J['materials'][p['material']]; ex = m.get('extras', {}).get('intensite', 1); q = dict(p=ac(a['POSITION']).astype(float), n=ac(a['NORMAL']).astype(float), c=ac(a['COLOR_0'])[:, :3], f=ac(a['COLOR_0'])[:, 3:], i=ac(p['indices']).reshape(-1, 3).astype(int)); q.update({'u': ac(a['TEXCOORD_0'])} if 'TEXCOORD_0' in a else {}); out.append((m['name'], q, ex))
     return out

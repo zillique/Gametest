@@ -43,6 +43,9 @@ mal = [(pg, a, b) for pg, l in B_.items() for a, b in zip(sorted(l), sorted(l)[1
 # formes solides (formes.py)
 F = lis(f'{S}/formes/resultat.json', {})
 for n in [n for n in LOTS if n in Q]: r = F.get(n); print(n, 'formes solides :', 'pas mesurees' if r is None else f"{r['fautes']} fautes, dont {r['sous_4m']} sous 4 m ; exceptions {r['exceptions']}", ok(r is not None and r['fautes'] == 0, 'formes solides', n))
+# vieilles maisons : faces confondues, stores, lampes (formes.py) et jours dans les toits (toits.py)
+JO = {k: v for f in sorted(glob.glob(f'{S}/formes/jours_*.json'), key=os.path.getmtime) for k, v in json.load(open(f)).items()}
+for n in [n for n in LOTS if n[0] == 'V']: r = F.get(n, {}); q = [r.get('faces'), r.get('plaques'), r.get('stores'), r.get('lampes')]; j = [JO.get(f'{n}_{k}') for k in range(3)]; print(n, 'faces confondues par niveau, murs devant les poutres, stores perces, lampes pas unies :', q, '; jours dans les toits par niveau :', j, ok(q == [[0, 0, 0], [0, 0, 0], 0, 0] and all(v is not None and sum(v) == 0 for v in j), f'finitions de {n}'))
 # poids et memoire
 if os.path.isdir(L):
     FI = [f for f in os.listdir(L) if os.path.isfile(f'{L}/{f}')]; po = lambda f: os.path.getsize(f'{L}/{f}') / 1e6; som = lambda *m: round(sum(po(f) for f in FI if any(k in f for k in m)), 2); r_ = lambda f: 'reflet_' in f; base = lambda f: not any(k in f for k in ('_1024', '_512', '_256')); som2 = lambda g: sum(po(f) for f in FI if g(f)); AUTRE = .75   # three.js et la page

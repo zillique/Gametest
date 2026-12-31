@@ -1,7 +1,8 @@
 """Calcule la lumiere d'avance avec Blender (Cycles).
-python lumiere.py <dossier> <passes> [GPU] [lots=N1,...] [proc=8]      Ecrit lum_<lot>.npz : indirect (lumiere qui rebondit et ciel), soleil (part de soleil visible, 0 a 1), neon (lumiere des neons seuls, rangee a part).
+python lumiere.py <dossier> <passes> [GPU] [lots=N1,...] [proc=8] [soleil]      Ecrit lum_<lot>.npz : indirect (lumiere qui rebondit et ciel), soleil (part de soleil visible, 0 a 1), neon (lumiere des neons seuls, rangee a part).
 Chaque point des cartes de lumiere a sa place sur l'objet : on lui donne un petit carreau, que Cycles eclaire. Les points caches dans un mur sont reperes puis remplis par leurs voisins : pas de ligne noire.
-proc : processus pour les points caches et la part du soleil ; chacun reprend la meme suite de tirages au bon endroit, le resultat est le meme qu'avec un seul."""
+proc : processus pour les points caches et la part du soleil ; chacun reprend la meme suite de tirages au bon endroit, le resultat est le meme qu'avec un seul.
+soleil : ne refait que la part du soleil dans les lum_<lot>.npz deja la (sans carte graphique, une demi-minute par lot)."""
 import bpy, sys, os, time, json, math, multiprocessing, numpy as np
 from mathutils.bvhtree import BVHTree; from mathutils import Vector
 S, PASSES = sys.argv[1], int(sys.argv[2]); GPU = 'GPU' in sys.argv; CHOIX = next((a[5:].split(',') for a in sys.argv if a.startswith('lots=')), None); PROC = next((int(a[5:]) for a in sys.argv if a.startswith('proc=')), 1); t0 = time.time(); D = np.load(f'{S}/scene.npz', allow_pickle=True)
@@ -62,6 +63,11 @@ for lot in LOTS:
         with multiprocessing.get_context('fork').Pool(PROC) as eq: R_ = eq.map(ombre, T_, chunksize=1)
     else: R_ = [ombre(q) for q in T_]
     OMBRE[lot] = tuple(np.concatenate(q) for q in zip(*R_)); print(lot, n, 'points, caches et soleil', round(time.time() - t1), 's, sur', PROC, 'processus', flush=True)
+if 'soleil' in sys.argv:   # rien que la part du soleil : quand un petit objet qui fait de l'ombre a bouge (guirlande, store) et que la forme du lot n'a pas change
+    for lot in LOTS:
+        z = dict(np.load(f'{S}/lum_{lot}.npz')); X0, Y0 = D[f'{lot}_x'], D[f'{lot}_y']; av = z['soleil'][Y0, X0].copy(); assert z['valide'].shape == tuple(D[f'{lot}_t'])[::-1] and np.array_equal(z['bloc'][Y0, X0], D[f'{lot}_k']), f'{lot} : la forme a change, refaire toute la lumiere'
+        z['soleil'][Y0, X0] = OMBRE[lot][1]; np.savez_compressed(f'{S}/lum_{lot}.npz', **z); d = abs(av - OMBRE[lot][1]); print(lot, 'soleil refait ; points changes de plus de la moitie', int((d > .5).sum()), 'sur', len(d), flush=True)
+    sys.exit()
 if GPU:
     p = bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type = 'OPTIX'; p.get_devices(); [setattr(d, 'use', d.type == 'OPTIX') for d in p.devices]; cy.device = 'GPU'; print('carte :', [d.name for d in p.devices if d.use], flush=True)
 else: cy.device = 'CPU'; sc.render.threads_mode = 'FIXED'; sc.render.threads = 2

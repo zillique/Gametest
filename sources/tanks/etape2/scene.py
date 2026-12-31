@@ -24,7 +24,7 @@ def tranches(g, n):   # un maillage par page de lumiere : 'ville', puis 'ville@1
     return out
 nt = lambda t: sum(len(a['i']) for a in t.values())
 def lot(nom, fab, niveaux=(0, 1, 2)):
-    F3 = [fab(k) for k in niveaux]; f = F3[0]; vit = None; f.range(PAGE, PAGE); U = f.unites(); np.savez(f'{S}/unites_{nom}.npz', r=np.array([[u[k] for k in ('x', 'y', 'w', 'h', 'bloc')] for u in U]), P=np.array([u['cartes'][0].P.reshape(-1, 3).mean(0) for u in U]), N=np.array([norme(u['cartes'][0].N.reshape(-1, 3).mean(0)) for u in U]), bas=np.array([min(c.P[..., 1].min() for c in u['cartes']) for u in U]), nc=np.array([len(u['cartes']) for u in U]))
+    F3 = [fab(k) for k in niveaux]; f = F3[0]; vit = None; [(q.ecarte(), q.ecarte_poses()) for q in F3 if nom[0] == 'V']; f.range(PAGE, PAGE); U = f.unites(); np.savez(f'{S}/unites_{nom}.npz', r=np.array([[u[k] for k in ('x', 'y', 'w', 'h', 'bloc')] for u in U]), P=np.array([u['cartes'][0].P.reshape(-1, 3).mean(0) for u in U]), N=np.array([norme(u['cartes'][0].N.reshape(-1, 3).mean(0)) for u in U]), bas=np.array([min(c.P[..., 1].min() for c in u['cartes']) for u in U]), nc=np.array([len(u['cartes']) for u in U]))
     ch = np.load(f'{S}/choix_{nom}.npz') if DEMI and os.path.exists(f'{S}/choix_{nom}.npz') else None; r_ = np.load(f'{S}/unites_{nom}.npz')['r']
     if ch is not None and not ('r' in ch and np.array_equal(ch['r'], r_)): print(nom, 'choix de lumiere reduite perime (forme changee) : lumiere entiere, refaire demi.py'); ch = None
     if ch is not None: ch = ch['wh']

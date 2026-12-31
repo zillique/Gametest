@@ -1,7 +1,7 @@
 """V4, libraire : tourelle d'angle a fleche d'ardoise bleue, enduit creme et chaines de pierre, fenetres a meneaux et vitraux. construit(forge, immeuble, zones des images, enseigne)"""
 from maisons import *
 def construit(f, b, Z, enseigne=None):
-    s = Maison(f, b, Z, enseigne, 1.25); w, d, h, y0, n, H, e, r = s.w, s.d, s.h, s.y0, s.n, s.H, s.e, s.r
+    declare(Z); s = Maison(f, b, Z, enseigne, 1.25); w, d, h, y0, n, H, e, r = s.w, s.d, s.h, s.y0, s.n, s.H, s.e, s.r
     MU = s.mur * [.96, .93, .9]; PC = lin('#d9c6a0') * .92; BL = lin('#2f6fa3') * [.8, 1., 1.15]; CO = lin('#5c4634'); s.bois = s.bois * [1.0, 1.1, 1.1]; G0 = s.G[0]; B = w / 3; xs = [-B, 0.]; lw, wh, al = .92, 1.55, .78
     for k in range(n):
         f.niv = s.n0; av = .16 * (k + 1); G = X(G0, T(0, 0, av)); y = y0 + k * h; f.plan('enduit', G, -w / 2, y, w / 2, y + h, 0, MU, [(x - lw / 2, y + al, x + lw / 2, y + al + wh) for x in xs], duv=(k * 1.7, k * 1.1)); f.coulure(G, -w / 2, w / 2, y + h - .05, .8, .6)
@@ -17,7 +17,7 @@ def construit(f, b, Z, enseigne=None):
     G = G0; Bp = (w - .6) / 3; lv, ha = 1.62, 2.72; PB = lin('#cdb890') * .95; tr = [(-Bp - lv / 2, .74, -Bp + lv / 2, ha), (-.6, 0, .6, ha + .1), (Bp - lv / 2, .74, Bp + lv / 2, ha)]; s.mur_bas(G, tr, PB, prof=.26, bande=False, socle=.66)
     for q in range(4): f.boite('pierre', G, (0, .9 + q * .5, -.004), (w, .022, .02), PB * .4, .0, 'Z', 6, seul=(0,)) if False else None
     for g in (-1, 1):
-        x = g * Bp; s.baie(G, x, .74, lv, ha - .74, 'pierre', PB * .9, cadre='#3a7ab0', prof=.26, battants=3, carreaux=(2, 4), imposte=0, rideau=None, piece=False, gros=.08); f.boite('pierre', G, (x, .7, -.02), (lv + .26, .1, .2), PC, .02, 'xXyYZ'); s.toile(G, x, 1.76, y0 - .42, .8, .42, [BL, BL * 1.14], 'droit', 6, .15)
+        x = g * Bp; s.baie(G, x, .74, lv, ha - .74, 'pierre', PB * .9, cadre='#3a7ab0', prof=.26, battants=3, carreaux=(2, 4), imposte=0, rideau=None, piece=False, gros=.08); f.boite('pierre', G, (x, .7, -.02), (lv + .26, .1, .2), PC, .02, 'xXyYZ'); s.toile(G, *((x, 1.76, y0 - .42, .8, .42) if g < 0 else (x - .36, 1.04, y0 - .54, .72, .3)), [BL, BL * 1.14], 'droit', 6 if g < 0 else 4, .15)
     s.cintre(G, 'pierre', -.6, .6, ha - .28, ha + .1, .26, PB); s.claveaux(G, 'pierre', -.6, .6, ha - .28, .38, .055, .24, 11, PC, PC * 1.15, joint=.4, ouv=.006); [s.chaine(G, g * .6, -g, .12, ha - .28, PC, .0, (.3, .2), .37) for g in (-1, 1)]
     s.porte(G, 0, .12, 1.18, 2.28, BL * 1.15, -.26, .56, 1, (2, 3)); s.vitre(G, -.58, 2.42, .58, ha + .1, -.25); f.poutre('boispeint', X(G, T(0, 0, -.26)), (-.6, 2.43, 0), (.6, 2.43, 0), .08, 0, .05, BL, .01); s.marche(G, 0, 1.75, PC); s.chaine(G, -w / 2 - .02, -1, .72, y0 - .1, PC * 1.02, 0, (.5, .32), .42)
     # les livres : rayons au fond et sur les cotes, tables devant les vitres

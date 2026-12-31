@@ -141,7 +141,7 @@ class Maison:
         s.geraniums(G, x, y, z, l, k, 2 if l > .6 else 1, ey)
     def pot(s, G, x, y, z, k, e=1., nom='pot_fleur'): s.f.pose(nom, X(G, T(x, y, z), ECH(e, e, e)), s.var(['#c8663a', '#b8542e', '#d88a52'][k % 3], .1)); s.f.pose(f'geranium_fin{k % 2}', X(G, T(x, y + .2 * e, z), ECH(.5 * e, .9 * e, .9)), lin(s.FL[k % 8]))
     # ------------------------------------------------------------ toits
-    def pan(s, M, L, za, zb, tu, modele='rang', borne=None, creux=-.09, vague=True, rel=.25, bout=.12, haut=0., loin=True, ds=None):
+    def pan(s, M, L, za, zb, tu, modele='rang', borne=None, creux=-.09, vague=True, rel=.25, bout=.12, haut=0., loin=True, ds=None, sous=True):
         """un versant : M a son haut en 0, x descend la pente, y sort du toit, z suit le faitage. borne(u) : place des deux bords (croupes, tourelle)"""
         f, tu = s.f, lin(tu); larg = zb - za; nr = max(1, int(round((L - haut) / rel))); pas = (L - haut) / nr; bo = borne or (lambda u: (za, zb)); cu = lambda u, z: creux * math.sin(min(1, max(0, (z - za) / larg)) * math.pi) * max(0., math.sin(min(1, u / L) * math.pi)) ** .8
         de = ds or (12 if f.regle else f.d); nu, nv = int(L * de) + 2, int(larg * de) + 2; gu, gz = np.linspace(0, L, nu), np.linspace(za, zb, nv); A = np.array([[[u, .12 + cu(u, z), z] for z in gz] for u in gu]); R = M[:3, :3]; ca = f.carte(A @ R.T + M[:3, 3], np.broadcast_to(R @ [0, 1., 0], A.shape).copy()); lu = lambda u, z: [(z - za) / larg * (nv - 1) + .5, u / L * (nu - 1) + .5]; r0 = 33 / 1024 * 3.25; B4 = np.eye(4); B4[:3, 0] = 0, 0, -1; B4[:3, 2] = 1, 0, 0
@@ -151,6 +151,8 @@ class Maison:
             lg = b - a; xl, yl = lu(u0, b); x2, y2 = lu(min(L, u0 + pw), a); f.pose(modele, X(M, T(u0, j1, b), B4, RZ(j2), ECH(lg, 1, pw)), tu * j3, (.25 * k, -(r0 + u0), lg) if modele.startswith('rang') else (.37 * k, .6 * k, 1), cu(u0 + pw / 2, (a + b) / 2), carte=ca, lm=(xl, yl, x2 - xl, y2 - yl))
         us = np.linspace(haut, L, 5); g = [[(u, bo(u)[0] + (bo(u)[1] - bo(u)[0]) * v) for v in np.linspace(0, 1, 5)] for u in us]
         if loin: f.nappe('tuiles' if modele.startswith('rang') else 'bois' if modele == 'bardeaux' else 'pierre', M, [[[u, .085 + cu(u, z), z] for u, z in q] for q in g], np.full((5, 5, 3), (.1, 1., 0)), [[[-z, -(r0 + u)] for u, z in q] for q in g], tu * .84, carte=ca, L=[[lu(u, z) for u, z in q] for q in g], seul=(2,), lod=(None, None, ([0, 2, 4] if creux else [0, 4], [0, 4], None)))
+        if sous and not modele.startswith('rang'):   # sous-couche sombre et continue : les joints des bardeaux tombent au meme endroit a chaque rang et laissaient voir a travers. Meme carte de lumiere que le dessus : aucun point de lumiere en plus
+            g_ = [[(u, za + larg * v) for v in np.linspace(0, 1, 5 if creux else 2)] for u in np.linspace(haut, L - .03, 4 if creux else 2)]; f.nappe('bois', M, [[[u, .022 + cu(u, z), z] for u, z in q] for q in g_], np.full((len(g_), len(g_[0]), 3), (0, 1., 0)), [[[z, u] for u, z in q] for q in g_], tu * .2, carte=ca, L=[[lu(u, z) for u, z in q] for q in g_], seul=(0, 1), mini=(0, 0, 0))
         a, b = bo(L)
         if modele.startswith('rang'):   # bord bas : l'onde des tuiles
             f0 = 66 / 1024 * 3.25; zz = np.array([a] + sorted(b - (f0 + q * .25 + o) for q in range(80) for o in (-.058, -.028, .028, .058) if a + .01 < b - (f0 + q * .25 + o) < b - .01) + [b]) if vague else np.linspace(a, b, 9); nt = len(zz) - 1; on = np.array([.056 * max(0, math.cos((b - z - f0) / .25 * 6.2832)) ** .9 for z in zz])
@@ -203,7 +205,7 @@ class Maison:
         for i in faces: G = s.face(i); l = s.d if i % 2 else s.w; s.f.poutre(mat, G, (-l / 2 - .02, haut / 2, 0), (l / 2 + .02, haut / 2, 0), haut, -.02, ep, lin(PI) * .8 if col is None else lin(col), .015, bouts=(True, True))
         s.f.niv = s.n0
     def appentis(s, G, x, l, y, zb, chute, tu, modele='rang', rel=.25, col=None):   # petit toit au-dessus d'une baie, sur deux consoles
-        f = s.f; a = math.atan2(chute, zb); L = math.hypot(chute, zb); B = np.eye(4); B[:3, 0], B[:3, 1], B[:3, 2] = (0, -math.sin(a), math.cos(a)), (0, math.cos(a), math.sin(a)), (-1, 0, 0); M = X(G, T(x, y, 0), B); c = s.bois if col is None else lin(col); s.pan(M, L, -l / 2, l / 2, tu, modele, creux=0, rel=rel, bout=.02, vague=l < 2)
+        f = s.f; a = math.atan2(chute, zb); L = math.hypot(chute, zb); B = np.eye(4); B[:3, 0], B[:3, 1], B[:3, 2] = (0, -math.sin(a), math.cos(a)), (0, math.cos(a), math.sin(a)), (-1, 0, 0); M = X(G, T(x, y, 0), B); c = s.bois if col is None else lin(col); s.pan(M, L, -l / 2, l / 2, tu, modele, creux=0, rel=rel, bout=.02, vague=l < 2, sous=False)
         f.boite('bois', M, (L / 2, .03, 0), (L - .03, .035, l - .04), c * .75, .006, 'xXyYzZ', seul={'y': (0, 1), 'Y': (2,), 'x': (0,)})
         for g in (-1, 1):
             u = x + g * (l / 2 - .12); f.poutre('bois', G, (u, y - chute - .02, .0), (u, y - chute - .02, zb - .06), .08, -.05, .05, c, .01, haut=(0, 1, 0), ferme=True, bouts=(False, True), seul=(0, 1)); f.poutre('bois', G, (u, y - chute - .36, .03), (u, y - chute - .04, zb * .5), .07, -.03, .03, c * .9, .01, haut=(1, 0, 0), ferme=True, seul=(0, 1)); f.boite('bois', G, (u, y - chute - .2, .02), (.09, .42, .05), c, .01, 'xXyZ', seul=(0,))
@@ -215,6 +217,9 @@ class Maison:
     def lampe(s, G, x, y, z, h=.3, l=.13, col='#b08038', force=1.):   # lampe pendue et sa plaque qui eclaire
         f = s.f; f.tube('fer', G, [(x, y + h, z), (x, y, z)], .006, FER, 4, 3, seul=(0,)); f.tour_('laiton', X(G, T(x, 0, z)), [(.02, y + .01), (.06, y - .03), (.15, y - .16)], col, 8, 6, seul=(0,)); s.plaque(G, x, y - .17, z, l, l, force)
     def plaque(s, G, x, y, z, a, b, force=1.): bl = s.Z['blanc']; P = [[[x - a, y, z - b], [x + a, y, z - b]], [[x - a, y, z + b], [x + a, y, z + b]]]; s.f.nappe('lampe', G, P, np.full((2, 2, 3), (0, -1., 0)), np.broadcast_to([bl[0] + .01, bl[3] + .01], (2, 2, 2)), lin('#ffc98a') * force, 4, seul=(0, 1))
+    def unie(s):   # le verre des lampes lit le petit carre uni de la planche d'images : au hasard, il montrait un morceau d'enseigne
+        bl = s.Z['blanc']; a = s.f.m.get('lampe')
+        if a: a['u'] = [np.full((len(u), 2), (bl[0] + .01, bl[3] + .01)) for u in a['u']]
     def etagere(s, G, x, y, z, l, p, col='#7a4c2a', ep=.035, seul=(0, 1)): s.f.boite('bois', G, (x, y - ep / 2, z), (l, ep, p), lin(col), .006, 'xXyYZ', 8, seul=seul)
     def image(s, G, zone, x0, y0, x1, y1, z, col='#ffffff', dens=6, seul=None, mat='boutique', u=(0, 1)): a, b, c, d = s.Z[zone]; a, c = a + (c - a) * u[0], a + (c - a) * u[1]; s.f.nappe(mat, G, [[[x0, y0, z], [x1, y0, z]], [[x0, y1, z], [x1, y1, z]]], np.full((2, 2, 3), (0, 0, 1.)), [[[a, b], [c, b]], [[a, d], [c, d]]], lin(col), dens, seul=seul, mini=(0, 0, 0))
     def porte(s, G, x, y, l, h, col, z=-.2, vitre=.5, vantaux=1, carreaux=(2, 2), poignee=1, mat='boispeint', panneau=True, imposte=0.):   # cadre, panneau en bas, petits carreaux en haut ; vitre : part vitree
@@ -267,6 +272,9 @@ class Maison:
         if style == 'potence': f.poutre('bois', Q, (0, yb + .03, zm), (0, yb + .03, z1), .09, -.05, .05, s.bois, .01, ferme=True, haut=(1, 0, 0)); f.poutre('bois', Q, (0, yb + .62, zm + .02), (0, yb + .06, zm + .62), .07, -.04, .04, s.bois, .01, ferme=True, haut=(1, 0, 0))
     # ------------------------------------------------------------ murs, colombages, flancs
     def P(s, G, a, b, l=.17, e=.0, n=2, bt=False, seul=None, col=None, z0=-.05, mat='bois', bis=.022, tordu=.006): s.f.poutre(mat, G, (*a, 0), (*b, 0), l, z0, .055 + e, (s.bois if col is None else lin(col)) * (.82 + .36 * s.r()), bis, tordu, n, bouts=(bt, bt), seul=seul)
+    def bout(s, G, x, y, l, z, sg):   # ferme, cote rue, le bout de la derniere poutre posee, sinon le mur clair se voit dans son creux ; garde la carte de lumiere de la poutre
+        ca = len(s.f.cartes) - 1; q = s.f.cartes[ca]; v = sg * .001; pr = [(.0, l / 2), (z - .022, l / 2), (z, l / 2 - .022)]   # meme coupe que la poutre, chanfrein compris
+        s.f.nappe('bois', G, [[[x + v, y + g * a, z_] for z_, a in pr] for g in (-1, 1)], np.full((2, 3, 3), (sg * 1., 0, 0)), [[[z_, l / 2 + g * a] for z_, a in pr] for g in (-1, 1)], s.bois * .8, carte=ca, L=[[[.5 if sg < 0 else q.w - .5, q.h / 2]] * 3] * 2, seul=(0,), lod=(([0, 1], [0, 1, 2], None), None, None), mini=(0, 0, 0))
     def flancs(s, mat, col, colombage=False, fen=(), av=.16, bas='pierre', cbas=None, lw=.8, wh=1.3, genre=None, k0=0, dens=None, cadre=None, trait=None, bfen=(), entoure=None):
         """les deux murs de cote et la cour. fen : (face, etage, place) des fenetres des cotes ; genre(G, x, ya, lw, wh, face, etage) ajoute ce que la maison veut autour"""
         f, d, w, h, y0 = s.f, s.d, s.w, s.h, s.y0; cb = lin(PI) * .75 if cbas is None else lin(cbas)
@@ -278,7 +286,7 @@ class Maison:
                     s.baie(G, x, y + h * .3, lw, wh, mat, lin(col) * .92, cadre=cadre, prof=.14, loin=False, rideau='voile' if s.r() < .7 else 'brise', allume=(i, k) == (3, 1)); genre and genre(G, x, y + h * .3, lw, wh, i, k)
                 f.coulure(G, ga, dr, y + h - .1, .8, .5)
                 if colombage:
-                    s.P(G, (ga, y + .1), (dr, y + .1), .23, .02, 3); s.P(G, (ga, y + h - .1), (dr, y + h - .1), .21, .015, 3); po = [ga + .1, *[-d / 2 + j * d / 4 for j in range(1, 4)], dr - .1]; po = [p for p in po if all(abs(p - x) > lw / 2 + .1 for x in x_)]; [s.P(G, (x, y + .2), (x, y + h - .2), .18, .005) for x in po]
+                    [(s.P(G, (ga, v), (dr, v), l_, e_, 3), s.bout(G, ga if i == 1 else dr, v, l_, .055 + e_, -1 if i == 1 else 1)) for v, l_, e_ in ((y + .1, .23, .02), (y + h - .1, .21, .015))]; po = [ga + .1, *[-d / 2 + j * d / 4 for j in range(1, 4)], dr - .1]; po = [p for p in po if all(abs(p - x) > lw / 2 + .1 for x in x_)]; [s.P(G, (x, y + .2), (x, y + h - .2), .18, .005) for x in po]
                     a_, b_ = (ga + .2, ga + d / 4 - .1) if i == 1 else (dr - .2, dr - d / 4 + .1); s.P(G, (a_, y + .22), (b_, y + h - .22), .13, -.012)
                 elif trait is not None: f.poutre('pierre', G, (ga, y + .08, 0), (dr, y + .08, 0), .16, -.02, .05, trait, .025)
         G = s.face(2); f.plan(bas, G, -w / 2, 0, w / 2, y0, 0, cb, [(-.55, .1, .55, 2.25)], pas=99); f.plan('boispeint', G, -.55, .1, .55, 2.25, -.1, s.bois * .8); f.creux(bas, G, -.55, .1, .55, 2.25, 0, .12, cb); B = w / s.t; xs = [-w / 2 + (j + .5) * B for j in range(s.t)]; l2 = min(.9, B * .4)
@@ -299,7 +307,9 @@ class Maison:
         """toit parallele a la rue, pied adouci (coyau) du cote de la rue ; rend la hauteur du versant selon z"""
         f, H, e, w, d = s.f, s.H, s.e, s.w, s.d; f.niv = s.n0; hz = d / 2; a = math.atan2(e, hz); zc = hz - .62; yc = H + e * (1 - zc / hz); za, zb = -w / 2 - deb, w / 2 + deb; ze, ye = hz + av + bas, H + .04; b = math.atan2(yc - ye, ze - zc); up = .02
         s.pan(s.versant(1, H + e + up, 0, a), math.hypot(zc, e * zc / hz) + .06, za, zb, tu, modele, vague=False, bout=0, rel=rel); M = s.versant(1, yc + up, zc, b); L = math.hypot(ze - zc, yc - ye); s.pan(M, L, za, zb, tu, modele, creux=0, rel=rel); s.dessous(M, L, za, zb, .5, 13, col_bois); s.gouttiere(X(s.F, RY(-math.pi / 2)), ze + .06, ye - .02, -zb, -za)
-        f.niv = min(2, s.n0 + 1); L2 = math.hypot(hz, e) + .3; s.pan(s.versant(-1, H + e + up, 0, a), L2, za, zb, tu, modele, rel=rel * 1.45); f.niv = s.n0; s.faitage(s.F, (za, H + e + up + .03, 0), (zb, H + e + up + .03, 0), tu)
+        f.niv = min(2, s.n0 + 1); L2 = math.hypot(hz, e) + .3; M = s.versant(-1, H + e + up, 0, a); ca, lu, _ = s.pan(M, L2, za, zb, tu, modele, rel=rel * 1.45)
+        f.nappe('bois', M, [[[u, y, za], [u, y, zb]] for u, y in ((L2 - .45, 0), (L2 + .018, .045))], np.full((2, 2, 3), (0, -1., 0)), [[[za, u], [zb, u]] for u in (0, .47)], s.bois * .3, carte=ca, L=[[lu(min(u, L2), za), lu(min(u, L2), zb)] for u in (L2 - .45, L2 + .02)], mini=(0, 0, 0)); f.niv = s.n0;   # dessous du debord arriere, sur la meme carte de lumiere
+        s.faitage(s.F, (za, H + e + up + .03, 0), (zb, H + e + up + .03, 0), tu)
         for i, g in ((1, -1), (3, 1)):   # pignons des cotes
             G = s.G[i]; pt = [(-g * hz, H), (0, H + e - .06), (g * zc, yc - .06), (g * (hz + av), H)]; f.facette(mat, G, pt, 0, col, duv=(i, 0)); [s.P(X(G, T(0, 0, deb - .07)), p, q, .2, -.03, 1, col=col_bois) for p, q in ((pt[0], pt[1]), (pt[1], pt[2]), (pt[2], (g * ze, ye)))]
         return lambda z: H + e * (1 - z / hz)

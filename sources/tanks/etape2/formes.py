@@ -1,8 +1,9 @@
 """Formes solides : l'immeuble fini compare a la vraie geometrie de la maquette (formes.mjs), jamais a saillies.json, qui est arrondi a 25 cm.
 node formes.mjs <dossier> V2,V3   puis   python formes.py <dossier> V2,V3 [image]      Sort en erreur si une forme depasse. image : ecrit <dossier>/formes/<id>_<vue>.png (rouge : depasse, bleu : manque)
 Chaque immeuble est regarde des 4 cotes et du dessus, par cases de 5 cm : dans chaque case, jusqu'ou la matiere avance.
-Seuils de FICHE-VILLE.md : murs au sol 2 cm ; relief 8 cm entre 0,40 et 1,60 m, 20 cm ailleurs ; 30 cm sur les toits et au-dessus de 15 m ; balcon, auvent, enseigne de la maquette manquant ou deplace : 10 cm. Les avances se comptent depuis le mur de la maquette, etage en avancee compris."""
-import sys, os, json, math, numpy as np; from scipy.ndimage import maximum_filter, minimum_filter, label; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from forge import lit_glb; import limites
+Seuils de FICHE-VILLE.md : murs au sol 2 cm ; relief 8 cm entre 0,40 et 1,60 m, 20 cm ailleurs ; 30 cm sur les toits et au-dessus de 15 m ; balcon, auvent, enseigne de la maquette manquant ou deplace : 10 cm.
+Aussi : aucune paire de faces paralleles a moins de 3 mm qui se recouvrent et se voient d'une chaussee (demande bpy) ; aucun store traverse par une autre piece ; verre des lampes pris dans une zone unie. Les jours dans les toits : toits.py. Les avances se comptent depuis le mur de la maquette, etage en avancee compris."""
+import sys, os, json, math, numpy as np; from scipy.ndimage import maximum_filter, minimum_filter, label; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from forge import lit_glb, voisines; import limites
 PLAN = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../maquette/plan.json'))); CASE = .05; VIDE = -99.
 # exceptions ecrites : {immeuble: [(nom, [x0, y0, z0, x1, y1, z1] dans le repere du monde)]}. Seulement apres avoir refait conduite/saillies.json et relance conduite/controles.mjs (poulie de V6, de M4)
 EXCEPTIONS = {}
@@ -14,6 +15,15 @@ def fini(S, n):   # triangles du niveau 0 et de ses exemplaires, dans le monde
         for d in D[a:a + nb]:
             for t in C.get(m, []): t = t.copy(); t[..., 1] += d[19] * np.sin(np.clip(t[..., 0], 0, 1) * math.pi); out.append(t @ d[:12].reshape(4, 3)[:3] + d[9:12])
     return np.concatenate(out).astype(float)
+def tout(S, n, k=0):
+    """tous les triangles d'un niveau dans le monde, avec leur sens et leur famille (numero de FAM dans scene.py) : ceux que le jeu dessine, vitres comprises (elles sont dans le fichier du niveau 2)"""
+    P, F = [], []; aj = lambda a, M=None, pli=0: (lambda t: (P.append(t if M is None else (t + np.stack([0 * t[..., 0], pli * np.sin(np.clip(t[..., 0], 0, 1) * math.pi), 0 * t[..., 0]], -1)) @ M[:3] + M[3]), F.append((a['f'][a['i'][:, 0], 0] * 255 + .5).astype(int) % 64 if a['f'].size else np.full(len(t), -1))))(a['p'][a['i'].reshape(-1, 3)].astype(float))
+    for m, a, *_ in lit_glb(f'{S}/{n}_{k}.glb'): aj(a)
+    for m, a, *_ in lit_glb(f'{S}/{n}_2.glb') if k < 2 else (): m.split('@')[0] == 'verre' and aj(a)
+    G = json.load(open(f'{S}/lots.json'))['lots'][n]; D = np.fromfile(f'{S}/{n}.bin', '<f4').reshape(-1, 24).astype(float); C = {}
+    for m, a, *_ in lit_glb(f'{S}/communs.glb'): q, j, _ = m.split('.'); C.setdefault(q, []).append(a) if int(j) == k else 0
+    for m, (a, nb) in G['modeles'].items(): [aj(c, d[:12].reshape(4, 3), d[19]) for d in D[a:a + nb] for c in C.get(m, [])]
+    return np.concatenate(P), np.concatenate(F)
 def points(T, pas=CASE * .8):   # semis regulier sur chaque triangle, plus serre qu'une case
     m = np.ceil(np.linalg.norm(T - np.roll(T, 1, 1), axis=2).max(1) / pas).clip(1).astype(int); out = []
     for k in np.unique(m):
@@ -47,6 +57,43 @@ def compare(b, A, B, exc=()):
                 r = m[j, i] if nom == 'depasse' else pres[j, i]; e = (a[j, i] - np.maximum(r, plan if vue < 4 else 0)).max() if nom == 'depasse' else (M[j, i] - np.maximum(r, plan if vue < 4 else 0)).max(); F.append((nom, vue, e, len(j) * CASE ** 2, (i.mean() - W // 2) * CASE, (j.mean() - (W // 2 if vue == 4 else 0)) * CASE))
         K[f'c{vue}'] = (a, dep, man)
     return F, K
+def face_a_face(b, P, F, ecart=.003, mini=5e-5, plaque=None):
+    """paires de faces paralleles, tournees du meme cote, a moins de 3 mm l'une de l'autre, qui se recouvrent de plus d'un demi centimetre carre et que l'on voit d'une chaussee : elles clignotent en dents de scie.
+    plaque=(murs, bois), familles : a la place, mur plaque devant une poutre a moins de 4,8 mm (tache claire au coin ; le mortier de V1, voulu, deborde de 5 mm ou plus)"""
+    import bpy; from mathutils.bvhtree import BVHTree; from mathutils import Vector; from visible import Visible
+    O = np.array([b['x'], 0, b['z']]); P = P - O; out = [q for q in voisines(P, ecart, mini) if abs(q[3]) < ecart - 2e-5] if plaque is None else [q for q in voisines(P, .0048, mini) if (F[q[0]] in plaque[0] and F[q[1]] in plaque[1] and q[3] < -2e-5) or (F[q[1]] in plaque[0] and F[q[0]] in plaque[1] and q[3] > 2e-5)]
+    if not out: return []
+    n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); n /= np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]; H = limites.hauteur(b)[0]; r = .35; q = b['orientation'] % 180 != 0; w, p_ = (b['profondeur'], b['largeur']) if q else (b['largeur'], b['profondeur']); W = Visible(b['id']).corps([(b['x'] - w / 2 + r, 0, b['z'] - p_ / 2 + r, b['x'] + w / 2 - r, H - .3, b['z'] + p_ / 2 - r)]); B = BVHTree.FromPolygons(P.reshape(-1, 3).tolist(), np.arange(len(P) * 3).reshape(-1, 3).tolist(), epsilon=0.); vus = []
+    for i, j, a, e, c in out:
+        D = W.libres(c + O); D = D[D @ n[i] > .05]
+        for d in D[::max(1, len(D) // 16)]:
+            if B.ray_cast(Vector(c + n[i] * .004 + d * .002), Vector(d), 60)[0] is None: vus.append((F[i], F[j], a, c + O, abs(e), n[i])); break
+    return vus
+def stores(b, P, F, FAM, jeu=.12):
+    """un store fait partie des formes solides : sa toile ne traverse aucune autre piece au-dela de 12 cm devant la facade (la, elle est seulement accrochee). Rend les endroits ou elle est percee"""
+    import bpy; from mathutils.bvhtree import BVHTree
+    L = local(b, P.reshape(-1, 3)).reshape(-1, 3, 3); d = b['profondeur'] / 2; t = (F == FAM.index('toile')) & (L[..., 1].max(1) < b['h_rdc']) & (L[..., 2].max(1) > d); o = ~np.isin(F, [FAM.index(q) for q in ('toile', 'fer', 'verre', 'divers')]) & (L[..., 2].max(1) > d + jeu) & (L[..., 1].min(1) < b['h_rdc']); out = []
+    if not t.any() or not o.any(): return out
+    A, B, G = L[t], L[o], F[o]; mk = lambda q: BVHTree.FromPolygons(q.reshape(-1, 3).tolist(), np.arange(len(q) * 3).reshape(-1, 3).tolist(), epsilon=0.)
+    for i, j in mk(A).overlap(mk(B)):
+        for U, V in ((A[i], B[j]), (B[j], A[i])):   # chaque bord de l'un contre la face de l'autre
+            n = np.cross(V[1] - V[0], V[2] - V[0]); h = (U - V[0]) @ n
+            for k in range(3):
+                a, c = h[k], h[(k + 1) % 3]
+                if a * c < 0: q = U[k] + (U[(k + 1) % 3] - U[k]) * a / (a - c); s = [np.cross(V[(m + 1) % 3] - V[m], q - V[m]) @ n for m in range(3)]; min(s) >= 0 and q[2] > d + jeu and out.append((FAM[G[j]], q.round(2).tolist()))
+    return out
+def lampes(S, n):
+    """le verre d'une lampe lit une zone unie de la planche d'images : sinon on y voit un morceau d'enseigne. Rend les triangles fautifs et leur ecart de couleur sur 255"""
+    from PIL import Image
+    FAM = json.load(open(f'{S}/lots.json'))['familles']; I = None; out = []
+    for m, a, *_ in lit_glb(f'{S}/{n}_0.glb'):
+        k = np.where((a['f'][a['i'].reshape(-1, 3)[:, 0], 0] * 255 + .5).astype(int) % 64 == FAM.index('lampe'))[0] if a['f'].size else []
+        if len(k) and I is None: I = np.asarray(Image.open(f'{S}/mat/divers_c.png').convert('RGB')).astype(float)
+        for t in k:
+            u = a['u'][a['i'].reshape(-1, 3)[t]] % 1; H, W = I.shape[:2]; x0, y0 = np.floor(u.min(0) * [W, H]).astype(int); x1, y1 = np.ceil(u.max(0) * [W, H]).astype(int) + 1
+            z = [np.ptp(Q[max(0, a_):b_, max(0, x0):x1], axis=(0, 1)).max() for Q, a_, b_ in ((I, y0, y1),)]; z[0] > 3 and out.append((round(float(z[0])), local(b_de(n), a['p'][a['i'].reshape(-1, 3)[t]].mean(0)[None])[0].round(2).tolist()))
+    return out
+def b_de(n): return next(q for q in PLAN['immeubles'] if q['id'] == n)
 VUES = ('devant', 'droite', 'derriere', 'gauche', 'dessus')
 def local(b, P): c, s = math.cos(math.radians(b['orientation'])), math.sin(math.radians(b['orientation'])); x, z = P[:, 0] - b['x'], P[:, 2] - b['z']; return np.stack([c * x - s * z, P[:, 1], s * x + c * z], 1)
 def hors(P, n):   # retire les gravats du plan, dessines a part dans la maquette, et les exceptions ecrites
@@ -59,6 +106,12 @@ if __name__ == '__main__':
     for n in L:
         b = next(q for q in p['immeubles'] if q['id'] == n); F, K = compare(b, local(b, hors(points(fini(S, n)), n)), local(b, points(np.fromfile(f'{S}/formes/{n}.bin', '<f4').reshape(-1, 3, 3).astype(float)))); faux += len(F); bas = int(sum(f[0] == 'mur' or f[1] < 4 and f[5] < 4 for f in F)); J[n] = dict(fautes=len(F), sous_4m=bas, exceptions=[q[0] for q in EXCEPTIONS.get(n, [])]); json.dump(J, open(RES, 'w'))
         print(n, 'murs au sol :', ', '.join(f'{VUES[v]} {K[v] * 100:+.1f} cm' for v in range(4) if v in K), '; exceptions', [q[0] for q in EXCEPTIONS.get(n, [])], ';', len(F), 'fautes, dont', bas, 'sous 4 m', 'NON' if F else 'oui')
+        FAM = json.load(open(f'{S}/lots.json'))['familles']; fa = [face_a_face(b, *tout(S, n, k)) for k in range(3)]; pq = [face_a_face(b, *tout(S, n, k), plaque=([FAM.index('enduit'), FAM.index('brique')], [FAM.index('bois')])) for k in range(3)]; st = stores(b, *tout(S, n, 0), FAM); la = lampes(S, n); J[n].update(faces=[len(q) for q in fa], plaques=[len(q) for q in pq], stores=len(st), lampes=len(la)); json.dump(J, open(RES, 'w')); faux += sum(J[n]['faces']) + sum(J[n]['plaques']) + len(st) + len(la)
+        print('   faces confondues vues de la rue, par niveau :', J[n]['faces'], ', cm2 :', [round(sum(v[2] for v in q) * 1e4) for q in fa], '; store perce :', len(st), 'fois ; verre de lampe pas uni :', len(la), 'triangles', '; mur devant une poutre, par niveau :', J[n]['plaques'], 'cm2', [round(sum(v[2] for v in q) * 1e4) for q in pq], 'NON' if sum(J[n]['faces']) + sum(J[n]['plaques']) + len(st) + len(la) else 'oui')
+        for q, k in [(v, k) for k in range(3) for v in sorted(fa[k], key=lambda v: -v[2])[:8]]: print('     niveau', k, ':', FAM[q[0]], 'contre', FAM[q[1]], round(q[2] * 1e4, 1), 'cm2, ecart', round(q[4] * 1000, 1), 'mm, a', local(b, q[3][None])[0].round(2).tolist())
+        for q in sorted(pq[0], key=lambda v: -v[2])[:6]: print('     mur devant une poutre :', round(q[2] * 1e4, 1), 'cm2, ecart', round(q[4] * 1000, 1), 'mm, a', local(b, q[3][None])[0].round(2).tolist())
+        for q in st[:4]: print('     store traverse par', *q)
+        for q in la[:4]: print('     lampe : ecart de couleur', *q)
         for f in sorted(F, key=lambda f: -f[3])[:30]: print('  ', f[0], 'vu de', VUES[f[1]], ':', round(f[2] * 100), 'cm sur', round(f[3], 2), 'm2, a', round(f[4], 2), 'm du milieu,', 'z' if f[1] == 4 else 'hauteur', round(f[5], 2))
         if 'image' in sys.argv:
             from PIL import Image

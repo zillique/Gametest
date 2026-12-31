@@ -77,7 +77,7 @@ def construit(f, b, Z, enseigne=None):
     for q in range(5): f.boite('bois', G, (-.4 + q * .85, 2.86, -1.7), (.16, .18, 2.7), CH, .02, 'xXy', 5, seul=(0, 1))   # poutres du plafond
     # appentis de tuiles, lanterne
     for x in (xp[0], xp[2]): s.appentis(G, x, 1.78, y0 - .42, .84, .4, s.toit * 1.05, col=CH)
-    x = -.92; f.tube('fer', G, [(x, 2.35, 0), (x, 2.42, .1), (x, 2.33, .13)], .012, FER, 5, 4, seul=(0, 1)); f.boite('lampe', G, (x, 2.14, .12), (.1, .2, .1), lin('#ffc27a') * .35, .01, 'xXZ', 6, seul=(0, 1)); f.boite('fer', G, (x, 2.27, .12), (.16, .05, .14), FER, .02, 'xXyYZ', 6, seul=(0, 1)); f.boite('fer', G, (x, 2.02, .12), (.13, .03, .13), FER, .01, 'xXyYZ', 6, seul=(0, 1)); [f.boite('fer', G, (x + a * .055, 2.14, .12 + c * .055), (.014, .24, .014), FER, .002, 'xXZ', 6, seul=(0,)) for a in (-1, 1) for c in (-1, 1)]
+    x = -.92; f.tube('fer', G, [(x, 2.35, 0), (x, 2.42, .1), (x, 2.33, .13)], .012, FER, 5, 4, seul=(0, 1)); f.boite('lampe', G, (x, 2.14, .12), (.1, .2, .1), lin('#ffc27a') * .35, .01, 'xXZ', 6, seul=(0, 1)); s.unie(); f.boite('fer', G, (x, 2.27, .12), (.16, .05, .14), FER, .02, 'xXyYZ', 6, seul=(0, 1)); f.boite('fer', G, (x, 2.02, .12), (.13, .03, .13), FER, .01, 'xXyYZ', 6, seul=(0, 1)); [f.boite('fer', G, (x + a * .055, 2.14, .12 + c * .055), (.014, .24, .014), FER, .002, 'xXZ', 6, seul=(0,)) for a in (-1, 1) for c in (-1, 1)]
     # ------------------------------------------------------------ pignons a marches et toit
     yy = H + e * .2; trou = [(-.4, yy, .4, yy + 1.1)]
     for i in (0, 2):

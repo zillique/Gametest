@@ -75,6 +75,13 @@ export function fabrique({ couleurs, reliefs, infos, familles, lumieres, reflets
           if (vFondu < 1.) { float g = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); if (vFondu > 0. ? g >= vFondu : g < -vFondu) discard; }   // dure 0,3 s, jamais fige ; les deux parts se completent : aucun point n'appartient aux deux niveaux
         #endif
         lA = textureLod(tLumieres, vec3(vL, vPage * 3.), 0.); lB = textureLod(tLumieres, vec3(vL, vPage * 3. + 1.), 0.); lN = textureLod(tLumieres, vec3(vL, vPage * 3. + 2.), 0.).rgb; lN *= lN * uMaxNeon * uNeon;   // la lumiere des neons est rangee a part : elle peut baisser, clignoter ou s'eteindre
+        #ifdef VILLE   // un dos des vieilles maisons, dessine seulement si ville.js le demande (dessous de toit, revers de tuile, bout de poutre ouvert) : avant, il n'etait pas dessine et on voyait le ciel a travers. Bois sombre, sans aucun autre calcul. Les objets minces (rideau, fer, zinc, pots) gardent leur aspect des deux cotes
+          if (!gl_FrontFacing && (fam <= F_BRIQUE || fam == F_PLATRE || fam == F_BETON)) { gl_FragColor = vec4(vec3(.11, .08, .06) * RECIPROCAL_PI * min(lA.rgb * lA.rgb * uMax, vec3(1.5)), 1.);
+            #include <tonemapping_fragment>
+            #include <colorspace_fragment>
+            #include <fog_fragment>
+            return; }
+        #endif
         tN = vec3(.5, .5, 1.); gMouille = gFlaque = gEau = gAutour = gRouille = gArete = 0.; float grain = .5; vec4 F0 = uFam[fam]; int co = int(max(F0.x, 0.)); vec4 K = uCouche[co]; gU = K.z > .5 ? vU * vec2(K.y, -K.y) : vU; vec2 dx = dFdx(gU), dy = dFdy(gU);
         vec4 tC = textureGrad(tCouleurs, vec3(gU, float(co)), dx, dy); if (F0.x < 0.) tC = vec4(1.); else { if (K.z > .5) tN = textureGrad(tReliefs, vec3(gU, float(co)), dx, dy).rgb;
         #ifdef VILLE
