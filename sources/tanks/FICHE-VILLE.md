@@ -37,7 +37,8 @@ Les quatre modèles ont été acceptés avant ce contrôle et ne le passent pas 
 
 | Famille | Immeubles |
 |---|---|
-| Pignon à gradins | V2 brique, V8 enduit jaune, M1 damier, Y10 bandes de brique et de pierre |
+| Pignon en cloche | V8, seul de la ville |
+| Pignon à gradins | V2 brique, M1 damier, Y10 bandes de brique et de pierre |
 | Colombages, pignon sur rue | V1 croix, V6 droits et serrés, Y9 courbes, Z4 bardage et briques en épi, M2 en éventail, M6 courtes croix et vigne |
 | Colombages, toit parallèle à la rue | V3 losanges, V7 cadran, Z1 bas de pierre, Z5 pierre apparente, M4 presque nu, M7 four et poutres larges |
 | Tourelle | V4 enduite, Z3 pans de bois, M5 pierre et lierre |
@@ -124,7 +125,7 @@ Modèle V1. Matières en plus : aucune photo, une planche de petites choses. V1,
 | **V5** Café du Puits | V1 | -9,25 ; 21,4 | 6,8 × 8,5, 2 | orange, turquoise, crème | **arcades** de pierre au rez-de-chaussée ; toit à croupe ; volets verts à lames ; tables de café derrière les arcs ; fer forgé plat aux fenêtres ; aucun colombage | arcade et pilier, volet à lames, garde-corps plat |
 | **V6** Potier | V1 | -8,45 ; 28,05 | 6,3 × 8,5, 3 | crème, rouge, rouge | Colombages **droits et serrés**, rouge foncé sur blanc, deux travées seulement ; pignon très pointu à bardeaux de bois ; poulie de grenier ; pots en terre et four de potier | poutraison serrée, bardeau, poulie, pots |
 | **V7** Horloger | V1 | -7,45 ; 34,8 | 7 × 8,5, 2 | corail, brun foncé, jaune | Toit parallèle à la rue, **grand cadran d'horloge** à la place de la fenêtre du milieu ; lucarnes à fronton arrondi et œil-de-bœuf ; croix de Saint-André noires seulement sous les fenêtres, poteaux droits ailleurs ; devanture étroite à montres (V3, en face, est à losanges) | cadran, croix de Saint-André, lucarne à fronton arrondi, œil-de-bœuf, devanture étroite |
-| **V8** Luthier | V1 | -6,05 ; 41,7 | 6,6 × 8,5, 3 | jaune, crème, vert | Pignon à gradins **enduit de jaune** à bandeaux blancs, sans brique visible (V2 est en brique) ; grande fenêtre cintrée d'atelier ; violon en fer ; glycine | bandeau, fenêtre cintrée, glycine |
+| **V8** Luthier | V1 | -6,05 ; 41,7 | 6,6 × 8,5, 3 | jaune, crème, vert | Pignon **en cloche**, courbe et bordé de blanc (V2 est à gradins), à moins de 30 cm du volume de la maquette ; enduit jaune à bandeaux blancs ; **étages tous différents** : une grande baie cintrée d'atelier, puis deux fenêtres larges et un violon dans une niche, puis cinq petits arcs à colonnettes ; porte à droite, une seule vitrine ; glycine sur le mur nu | pignon courbe, baie d'atelier, niche, colonnette, glycine |
 
 Ceinture est, sud et intérieur :
 

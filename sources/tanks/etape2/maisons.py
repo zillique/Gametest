@@ -99,7 +99,7 @@ class Maison:
             ouv = .35 + .45 * r(); u = np.linspace(0, 1, 10); xs = x + g * (lw / 2 - u * lw / 2 * (1 - ouv) - .02); zz = zi + .028 * np.sin(u * 18 + r() * 6); P = np.array([[[x_ + (0 if yy > 0 else g * .05 * uu), yb, z_] for x_, z_, uu in zip(xs, zz, u)] for yb, yy in ((ya + .03, 0), (y1 - .03 if genre != 'brise' or allume else ya + wh * .52, 1))])
             f.nappe('rideau_allume' if allume else 'rideau', G, P, np.array([[[-.8 * math.cos(uu * 18), 0, 1] for uu in u]] * 2), np.array([[[a + (c_ - a) * uu, b_ + (d_ - b_) * yy] for uu in u] for yy in (0, 1)]), lin('#ffca7a') if allume else lin('#fffaf0') * .85, 5, lod=(([0, 1], list(range(10)), None), ([0, 1], [0, 5, 9], None), ([0, 1], [0, 9], (0, 0, 1))), seul=None if allume else (0, 1))
         if genre == 'brise' and not allume: f.tube('laiton', G, [(x0 + .05, ya + wh * .52, zi + .01), (x1 - .05, ya + wh * .52, zi + .01)], .008, '#b08038', 5, 4, seul=(0,))
-    def baie(s, G, x, ya, lw, wh, mat='enduit', col=None, cadre=None, prof=.2, battants=2, carreaux=(1, 3), imposte=0., allume=False, rideau='voile', gros=.075, petit=.028, vitrail=None, loin=True, ep=.07, piece=True):
+    def baie(s, G, x, ya, lw, wh, mat='enduit', col=None, cadre=None, prof=.2, battants=2, carreaux=(1, 3), imposte=0., allume=False, rideau='voile', gros=.075, petit=.028, vitrail=None, loin=True, ep=.07, piece=True, ton=None):
         """fenetre complete dans un trou deja perce : cotes du trou, cadre, battants, petits bois, vitre, rideau, piece. imposte : part du haut separee par une traverse"""
         f, r = s.f, s.r; y1, x0, x1, z = ya + wh, x - lw / 2, x + lw / 2, -prof; cr = s.cr if cadre is None else lin(cadre); g = gros; pb = dict(dens=6) if loin else dict(dens=6, seul=(0,)); col = s.mur * .93 if col is None else col; se = None if loin else (0, 1)
         f.creux(mat, G, x0, ya, x1, y1, 0, prof + .02, col); P = lambda a, b, l, e=.06, bi=.01, **k: f.poutre('boispeint', G, (*a, z), (*b, z), l, 0, e, cr, bi, **k)
@@ -115,7 +115,7 @@ class Maison:
             s.vitre(G, a, ya + g, b, yh - g * .7, z + .012)
             if vitrail: a_, b_, c_, d_ = s.Z['plombs']; hz = min(1., (yh - ya) / (b - a) * .5); f.nappe('boutique', G, [[[a, ya + g, z + .02], [b, ya + g, z + .02]], [[a, yh - g * .7, z + .02], [b, yh - g * .7, z + .02]]], np.full((2, 2, 3), (0, 0, 1.)), [[[a_, b_], [a_ + (c_ - a_) * .52, b_]], [[a_, b_ + (d_ - b_) * hz], [a_ + (c_ - a_) * .52, b_ + (d_ - b_) * hz]]], lin('#8a8a90'), 6, seul=(0,))
         zi = z - .06; s.rideaux(G, x, x0, x1, ya, y1, zi, allume, rideau, lw)
-        if piece: f.nappe('piece', G, [[[x0, ya, zi - .06], [x1, ya, zi - .06]], [[x0, y1, zi - .06], [x1, y1, zi - .06]]], np.full((2, 2, 3), (0, 0, 1.)), [[[-lw / 2, 0], [lw / 2, 0]], [[-lw / 2, wh], [lw / 2, wh]]], np.array([1. if allume else 0., r(), r()]), 3)
+        if piece: f.nappe('piece', G, [[[x0, ya, zi - .06], [x1, ya, zi - .06]], [[x0, y1, zi - .06], [x1, y1, zi - .06]]], np.full((2, 2, 3), (0, 0, 1.)), [[[-lw / 2, 0], [lw / 2, 0]], [[-lw / 2, wh], [lw / 2, wh]]], np.array([1. if allume else 0., r(), [r(), ton][ton is not None]]), 3)   # ton : couleur de la lampe (matiere.js, F_PIECE) ; .72 jaune chaud
         f.coulure(G, x0 - .08, x1 + .08, ya - .06, 1.1, 1.)
     def volets(s, G, x, cy, lw, hh, genre, col, angles=(.05, .05), part=.44, ferrures=True, cotes=(-1, 1)):   # genre : modele d'exemplaire, 42 x 140 cm avant mise a la taille
         l = lw * part

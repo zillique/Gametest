@@ -126,16 +126,17 @@ def bouquet(n, x0, y0, genre, w=150, h=150):
     pose(n, im, x0, y0, w, h)
 bouquet('tulipes', 342, 778, 'tulipe'); bouquet('roses', 494, 778, 'rose'); bouquet('tournesols', 646, 778, 'tournesol')
 # glycine : grappe qui pend, et rameau de feuilles
-im, d = vide(80, 190)
-for i in range(330):
-    t = R.random() ** .8; r = (34 * (1 - t) ** .7 + 3) * K; a = R.random() * 6.28; q = r * R.random() ** .5; x, y = 40 * K + math.cos(a) * q, (6 + t * 178) * K + math.sin(a) * 4 * K; e = R.uniform(4, 6.5) * K; c = fonce([(150, 118, 206), (178, 146, 226), (206, 182, 240), (120, 90, 180)][R.integers(4)], .72 + .4 * (i / 330)); d.pieslice([x - e, y - e, x + e, y + e], 180 + R.normal(0, 25), 360 + R.normal(0, 25), fill=c); d.ellipse([x - e * .45, y - e * .2, x + e * .45, y + e * .7], fill=fonce(c, .8))
+im, d = vide(80, 190); d.line([(40 * K, 0), (40 * K, 180 * K)], fill=(124, 150, 84, 255), width=2 * K)
+for i in range(21):   # etages de fleurs, du haut (ouvertes, claires) a la pointe (boutons fonces)
+    t = i / 20; la = min(1, .35 + t * 4.5) * (1 - t) ** .75 * 1.2; r = (31 * la + 2) * K; m = max(1, round(7 * la)); e = (8.2 - 3.6 * t) * K; c0 = np.array([214, 190, 250]) * (1 - t) + np.array([128, 88, 200]) * t
+    for j in sorted(range(m), key=lambda j: -abs(j - (m - 1) / 2)): x = 40 * K + (0 if m == 1 else (j / (m - 1) * 2 - 1)) * r + R.normal(0, K); y = (9 + t * 168) * K + abs(x - 40 * K) * .16; c = fonce(c0, R.uniform(.86, 1.12)); d.ellipse([x - e, y - e * .95, x + e, y + e * .6], fill=c, outline=fonce(c, .74), width=2); d.ellipse([x - e * .55, y - e * .05, x + e * .55, y + e], fill=fonce(c, .72)); d.ellipse([x - e * .22, y - e * .5, x + e * .22, y - e * .05], fill=(250, 240, 190, 255))
 pose('glycine', im, 798, 798, 80, 190)
 im, d = vide(142, 142)
-for k in range(5):
-    a = 1.2 + k * 1.2566; x0, y0 = 71 * K, 71 * K; L = 62 * K
-    for t in np.linspace(.2, 1, 6):
-        for s in (-1, 1): feuille(d, x0 + math.cos(a) * L * t, y0 - math.sin(a) * L * t, a + s * 1.0, 22 * K, 5.4 * K, fonce((104, 142, 56), R.uniform(.62, 1.2)))
-    feuille(d, x0 + math.cos(a) * L, y0 - math.sin(a) * L, a, 20 * K, 5 * K, fonce((128, 160, 70), 1))
+for k in range(4):   # quatre feuilles composees, folioles separees
+    a = .8 + k * 1.571; x0, y0 = 71 * K, 71 * K; L = 50 * K; d.line([(x0, y0), (x0 + math.cos(a) * L, y0 - math.sin(a) * L)], fill=(150, 160, 86, 255), width=2 * K)
+    for t in (.3, .62, .94):
+        for s in (-1, 1): feuille(d, x0 + math.cos(a) * L * t, y0 - math.sin(a) * L * t, a + s * .95, 27 * K, 7.4 * K, fonce((136, 178, 74), R.uniform(.72, 1.2)))
+    feuille(d, x0 + math.cos(a) * L, y0 - math.sin(a) * L, a, 25 * K, 7 * K, fonce((160, 196, 92), 1))
 pose('rameau', im, 880, 798, 142, 142)
 # plombs d'un vitrail en losanges ; ardoise du cafe
 im, d = vide(80, 80)
