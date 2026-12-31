@@ -132,3 +132,8 @@
 - Ces neuf bruits et eux seuls. Aucune voix dans le jeu : ni chef de char, ni messages radio.
 - Branchés dans l'essai de conduite : moteur, chenilles, tourelle, tir, rechargement, explosion à l'impact, tir au loin. En attente de la destruction et de l'ennemi : mur qui tombe, choc lourd.
 - Contrôle : au toucher de « Jouer » les sons partent ; à l'arrêt chenilles et tourelle à 0 ; le tir est suivi d'une explosion si l'obus touche, et de la culasse qui finit quand le canon est prêt (5 s) ; bouton « Son » ; silence page cachée ; 0 erreur ; la conduite ne change pas.
+
+## Demande 20 (31/12/2026)
+« Q31 oui. Termine le jeu de tank, en priorité »
+- « Q31 oui » : l'essai du MetaHuman en entier est mis de côté jusqu'à ce qu'un projet en ait besoin.
+- Le jeu de tanks passe avant tout autre chantier. Deux travaux de front : la ville (rue pilote, puis les autres quartiers) et le combat (`FICHE-COMBAT.md`), dans des dossiers séparés.
