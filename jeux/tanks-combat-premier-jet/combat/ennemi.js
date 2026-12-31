@@ -9,8 +9,10 @@ export function vise(s, o, h, u = 0, v = 0) { const q = o.P.etat, d = Math.hypot
 export const aligne = (s, p) => { const { d } = sensCanon(s), o = oeil(s), a = tour(Math.atan2(d[0], d[2]) - Math.atan2(p[0] - o[0], p[2] - o[2])), e = Math.asin(d[1]) - Math.atan2(p[1] - o[1], Math.hypot(p[0] - o[0], p[2] - o[2])); return Math.hypot(a, e); };
 
 export function creeEnnemi({ A, C, t, joueur, hasard, niveau, commun }) {
-  const s = t.P.etat, K = creeConducteur(A, C, t, { pousse: e => e.poussable, lourd: commun.lourd }), e = { t, conduite: 'patrouille', depuis: 0, vu: 0, vue: 0, connu: null, K }; let n = t.id * 5, u = 0, v = 0, tirVu = -99, gene = 0, degage = 0, vain = 0, perdu = 0, abri = null;
-  const change = (c, T) => { if (c === e.conduite || T - e.depuis < 1.5) return false; e.conduite = c; e.depuis = T; K.stop(); abri = null; if (c !== 'attaque' && commun.tireur === t.id) commun.tireur = null; return true; };
+  const s = t.P.etat, K = creeConducteur(A, C, t, { pousse: e => e.poussable, lourd: commun.lourd }), e = { t, conduite: 'patrouille', depuis: 0, vu: 0, vue: 0, connu: null, K }; let n = t.id * 5, u = 0, v = 0, tirVu = -99, gene = 0, degage = 0, vain = 0, perdu = 0, abri = null, ecarte = 0;
+  const change = (c, T) => { if (c === e.conduite || T - e.depuis < 1.5) return false; e.conduite = c; e.depuis = T; K.stop(); abri = null; ecarte = 0; if (c !== 'attaque' && commun.tireur === t.id) commun.tireur = null; return true; };
+  // une place proche, a l'ecart du joueur, sans passer devant lui ; de preference derriere ou devant soi, sans demi-tour
+  const ailleurs = q => { let m = 1e9, r = null; const ux = q.x - s.x, uz = q.z - s.z, l = Math.hypot(ux, uz) || 1; for (const b of C.G) { const x = b.x - s.x, z = b.z - s.z, p = Math.hypot(x, z), o = Math.hypot(b.x - q.x, b.z - q.z); if (p < 6 || p > 32 || o < 14 || o > 38) continue; const c = p + Math.max(0, (x * ux + z * uz) / l / p) * 30 + 6 * Math.abs(Math.sin(Math.atan2(x, z) - s.cap)) + hasard() * 8; if (c < m) { m = c; r = b; } } return r; };
   const ecart = () => { const a = hasard() * 6.283, r = Math.sqrt(hasard()); u = Math.cos(a) * r; v = Math.sin(a) * r; }; ecart();
   e.entend = (x, z, T) => { if (Math.hypot(x - s.x, z - s.z) < 80 && !e.vu) { e.connu = { x, z, t: T }; if (e.conduite === 'patrouille') K.stop(); } };
   e.commande = (T, dt) => { n++; const q = joueur.P.etat, mort = joueur.vie <= 0;
@@ -22,7 +24,8 @@ export function creeEnnemi({ A, C, t, joueur, hasard, niveau, commun }) {
     // ou rouler. Canon arrete par un mur ou une statue : on roule encore 2 s pour le degager, au lieu d'attendre sur place
     gene = s.canonBloque ? gene + 1 : Math.max(0, gene - 1); if (gene >= 30) { gene = 0; degage = n + 120; }
     let allure = 8; if (e.conduite === 'patrouille') { if (!K.but || K.arrive) { let b = null; if (e.connu && T - e.connu.t < 40) { b = C.pres(e.connu.x, e.connu.z); e.connu = null; } if (!b || Math.hypot(b.x - s.x, b.z - s.z) < 6) for (let i = 0; i < 8; i++) { b = C.G[hasard() * C.G.length | 0]; if (Math.hypot(b.x - s.x, b.z - s.z) > 30) break; } K.va(b); } }
-    else if (e.conduite === 'attaque') { if (n % 60 === 0 || !K.but) K.va(C.pres(q.x, q.z)); allure = !e.vu ? 6 : d < 45 && n >= degage ? 0 : 8; } else allure = 11;
+    else if (e.conduite === 'attaque') { // pres du joueur, ou mal place : il va ailleurs, a 14-38 m de lui. Avant, il changeait de place en roulant vers le joueur et finissait colle a lui, canon contre canon, sans pouvoir ni tourner ni reculer
+      if (d < 11 || n < degage) { if (!ecarte || K.arrive || !K.but || n > ecarte) { const b = ailleurs(q); if (b) { K.va(b); ecarte = n + 360; } } } else if (n > ecarte && (n % 60 === 0 || !K.but)) { ecarte = 0; K.va(C.pres(q.x, q.z)); } allure = !e.vu ? 6 : d < 45 && d >= 11 && n >= degage ? 0 : 8; } else allure = 11;
     const c = allure ? K.commande(allure) : (K.repos(), { avance: Math.abs(s.v) > .3 ? -Math.sign(s.v) : 0, tourne: 0 });
     // ou viser. Personne a moins de 60 m : canon dans l'axe
     let point = [s.x + Math.sin(s.cap) * 50, s.y + 1.9, s.z + Math.cos(s.cap) * 50], tir = false; if (!mort && d < 60 && e.vu && !(allure && K.peine)) {   // tank bloque : le canon revient dans l'axe, sinon il reste accroche a l'obstacle

@@ -8,6 +8,7 @@ const suit = u => { if (vus.has(u)) return; vus.add(u); const t3 = u.startsWith(
   copie(u, t3 ? t : t.replaceAll("'/three/", "'../three/")); };
 fs.mkdirSync(out, { recursive: true }); suit({ combat: 'combat/jeu.js', rue: 'rue/rue.js' }[page] || 'conduite/essai.js');
 for (const u of ['maquette/plan.json', 'conduite/saillies.json', 'conduite/groupes.json', 'tank/CREDITS.md', ...fs.readdirSync(path.join(src, 'conduite/sons')).map(x => 'conduite/sons/' + x), ...fs.readdirSync(path.join(src, 'tank/livre')).map(x => 'tank/livre/' + x)]) copie(u, fs.readFileSync(path.join(src, u)));
+if (page === 'combat') copie('combat/eau.webp', fs.readFileSync(path.join(src, 'combat/eau.webp')));   // carte de l'eau toute faite : combat/peins-eau.cjs
 if (page === 'rue') { suit('conduite/pilote.js');   // le pilote sert a outils/essai_carte_rue.py
   const L = path.resolve(process.env.LIVRE || path.join(src, 'etape2/livre')), l = fs.readdirSync(L).filter(x => /\.(json|glb|bin|webp|ktx2)$/.test(x)), G = JSON.parse(fs.readFileSync(path.join(L, 'lots.json'))); for (let p = 0; p < (G.pages ?? 1); p++) for (const k of 'abn') if (!l.includes(`page_${p}_${k}_512.ktx2`)) throw new Error(`il manque page_${p}_${k}_512.ktx2 : lancer rue/demi.mjs`);
   for (const x of l) copie('etape2/livre/' + x, fs.readFileSync(path.join(L, x))); for (const u of ['rue/depart.json', 'rue/photos.json', 'rue/photos.webp', 'etape2/obstacles_rue.json']) copie(u, fs.readFileSync(path.join(src, u))); }
