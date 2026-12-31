@@ -83,5 +83,17 @@
     "moteur": "Three.js"
    }
   ]
+ },
+ {
+  "titre": "Voix de synthèse",
+  "texte": "La même phrase dite par sept modèles de voix, pour comparer à l'oreille.",
+  "credits": "scenes/voix-essais/credits.txt",
+  "pages": [
+   {
+    "dossier": "scenes/voix-essais",
+    "nom": "Voix à comparer",
+    "moteur": "Page d'écoute"
+   }
+  ]
  }
 ]

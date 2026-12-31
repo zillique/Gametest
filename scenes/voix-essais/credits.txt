@@ -1,0 +1,8 @@
+Voix fabriquées par des modèles de synthèse, le 30/12/2026. Aucune ne copie une vraie personne.
+Qwen3-TTS 0.6B (Alibaba, équipe Qwen) : Apache 2.0
+Chatterbox (Resemble AI) : MIT. Chaque son porte une marque inaudible
+F5-TTS (SWivid) : code MIT, modèle CC BY-NC 4.0, usage non commercial
+Bark (Suno) : MIT
+StyleTTS 2 : code MIT
+Kokoro-82M (hexgrad) : Apache 2.0
+Piper, voix « gilles » : CC0. Cette voix artificielle a servi de modèle à Chatterbox et F5-TTS

@@ -69,3 +69,4 @@
 
 ## Sons (30/12/2026)
 Branchés dans l'essai de conduite et publiés (`jeux/tanks-essai-conduite`). Neuf bruits choisis par le commanditaire, aucune voix (demandes 18 et 19). Contrôle indépendant passé : deux défauts trouvés (saturation au tir, tir fantôme), corrigés et gardés par `outils/controle_sons.cjs`. Bande-son d'une vidéo : `conduite/bande-son.cjs`. À faire : brancher « mur qui tombe » et « choc lourd » avec la destruction et l'ennemi. Jamais essayé sur un vrai téléphone.
+Avis du commanditaire sur la vidéo de 20 s (31/12/2026) : « les sons de la videos sont parfaits ». Sons acceptés, ne plus les changer.
