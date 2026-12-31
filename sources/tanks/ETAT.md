@@ -78,3 +78,4 @@ Avis du commanditaire sur la vidéo de 20 s (31/12/2026) : « les sons de la vid
 - 31/12/2026 : lumière allégée de V2 à V7 acceptée (« Q29 oui »). Reste à ramener le premier affichage de 16,37 à 15 Mo, et à inscrire l'exception dans `limites.py` après le retour des corrections en cours.
 - 31/12/2026 : rue pilote jugée sur l'aperçu vidéo de 20 s (question : couleurs, détails, ambiance) : « Q30 très bien ». Elle sert de modèle aux autres quartiers, une fois les six défauts de forme corrigés et recontrôlés.
 - 31/12/2026 : priorité au jeu de tanks (demande 20). `FICHE-COMBAT.md` écrite (ennemi, dégâts, destruction, radar), relecture par un agent neuf en cours. Se fait dans `combat/`, sur la maquette, pendant que la ville avance dans `etape2/`.
+- 31/12/2026 : fiche de combat relue par un agent neuf (17 points, tous intégrés). Première partie, les règles sans image, lancée dans `combat/`.
