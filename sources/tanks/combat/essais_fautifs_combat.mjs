@@ -19,7 +19,7 @@ const F = [
   ['ennemi-trop-fort', 'combat/partie.js', 'normal: { vie: 130', 'normal: { vie: 10', 'parties normal 1001 3', 'victoires'],
   ['ennemi-au-hasard', 'combat/partie.js', 'hasard: alea, niveau', 'hasard: Math.random, niveau', 'graine 204 1', 'jouees deux fois'],
   ['objets-jamais-remis', 'combat/partie.js', 'M.remet();', 'void 0;', 'graine 204 1', 'jouees deux fois'],
-  ['objet-reste-solide', 'combat/partie.js', 'function casse(s, par, sens) { M.retire(s);', 'function casse(s, par, sens) {', 'casse', 'encore solide'],
+  ['objet-reste-solide', 'combat/partie.js', 'function casse(s, par, sens, t = null) { M.retire(s);', 'function casse(s, par, sens, t = null) {', 'casse', 'encore solide'],
   ['epave-trop-vite', 'combat/partie.js', 'k = POUSSE * PAS, dx', 'k = 2 * POUSSE * PAS, dx', 'epaves 3 12', 'poussees : vitesse'],
   ['epave-dans-le-mur', 'combat/partie.js', 'if (l.some(o => !o.bas && distanceA(o, x, z) < .02)) { ok = false; break; }', '', 'mur', 'epave dans le mur'],
   ['epave-clouee', 'combat/partie.js', 'if (!ok) continue; E.x = e.x', 'continue; E.x = e.x', 'mur', 'n avancent pas'],
