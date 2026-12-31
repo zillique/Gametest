@@ -121,6 +121,7 @@
 - Répond à : « acceptes-tu la lumière allégée, montrée sur les trois images, pour toute la ville ? »
 - L'accord porte sur le réglage montré : écart sous 3 sur 255, 46 % des points gardés sur A1 et 64 % sur R1. Il ne porte pas sur la réduction plus forte (32 % et 51 %) : pour celle-là, il faut lui redemander avec des images.
 - Contrôle, à chaque lot : part des points gardés notée ; à 6 m, points de l'image changés de plus de 8 sur 255 : 7,8 % au plus, la valeur de R1. Un lot qui dépasse reçoit un réglage plus serré, jamais un seuil plus large.
+  - Exception accordée le 31/12/2026, réponse mot pour mot : « Q29 oui ». Question posée : accepter la lumière allégée des six maisons V2 à V7 (V2 10,26 ; V3 10,04 ; V4 9,94 ; V5 9,17 ; V6 11,04 ; V7 10,98 %). Elle ne vaut que pour ces six maisons, 11,04 % au plus ; ailleurs la limite reste 7,8 %.
 
 ## Demande 18 (30/12/2026)
 « tu peux déjà regarder pour les effets sonores de roulement de tank, de tir, explosions etc » (coquilles corrigées)
