@@ -6,7 +6,7 @@ ici = os.path.dirname(os.path.abspath(__file__)); p = json.load(open(ici + '/../
 FEUILLES = ('divers',); ECLAT = {'rideau_allume': 1.2, 'lampe': 20., 'caisson': 8., 'neon': 30.}; NEONS = ('caisson', 'neon')
 # familles : numero range dans la couleur (0 a 63, + 64 si la teinte vient de l'exemplaire) ; trois matieres de rendu pour toute la ville
 FAM = ['enduit', 'bois', 'boispeint', 'tuiles', 'terre', 'pierre', 'brique', 'paves', 'dalles', 'fer', 'fonte', 'zinc', 'laiton', 'toile', 'divers', 'rideau', 'acier', 'enseigne', 'lampe', 'rideau_allume', 'piece', 'verre', 'beton', 'tole', 'carreaux', 'affiche', 'article', 'caisson', 'neon', 'plastique', 'laque', 'vitrage', 'platre', 'papier', 'image', 'boue', 'boutique']; MEME = {'pain': 'rideau', 'decal': 'image'}   # 64 familles au plus ; le pain partage les reglages du rideau
-GROUPE = {'toile': 'feuilles', 'divers': 'feuilles', 'affiche': 'feuilles', 'image': 'feuilles', 'decal': 'feuilles', 'boutique': 'feuilles', 'verre': 'verre'}; PAGE = 1024; communs.prepare(Z); 'R1' in FINIS and gravats.prepare(f'{S}/mat/brique_c.png'); DEB = json.load(open(f'{S}/contexte/morceaux.json')); TAS = [g for g in DEB['gravats'] if g['immeuble'] == 'R1']; 'R1' in FINIS and gravats.decolle(TAS, DEB['epars'], sol=ruelle.sol(p, TAS)); json.dump([[round(float(v), 3) for v in q] for l in [*(t['morceaux'] for t in TAS), DEB['epars']] for q in l if q[1] > -5], open(f'{S}/morceaux_rue.json', 'w')); PLACES = {}; pages = []; AFF, RUI, BOU = (np.asarray(Image.open(f'{S}/mat/{n}_c.png').convert('RGB'), float) / 255 for n in ('affiches', 'ruines', 'boutiques')); PAP = [(RUI[i // 4 * 256:i // 4 * 256 + 256, i % 4 * 256:i % 4 * 256 + 256] ** 2.2).mean((0, 1)) * .8 for i in range(9)]
+GROUPE = {'toile': 'feuilles', 'divers': 'feuilles', 'affiche': 'feuilles', 'image': 'feuilles', 'decal': 'feuilles', 'boutique': 'feuilles', 'verre': 'verre'}; PAGE = 1024; communs.prepare(Z); RUINES = [n for n in FINIS if n[0] == 'R']; RUINES and gravats.prepare(f'{S}/mat/brique_c.png'); DEB = json.load(open(f'{S}/contexte/morceaux.json')); TAS = [g for g in DEB['gravats'] if g['immeuble'] == 'R1']; 'R1' in FINIS and gravats.decolle(TAS, DEB['epars'], sol=ruelle.sol(p, TAS)); TAS2 = [g for g in DEB['gravats'] if g['immeuble'] in RUINES and g['immeuble'] != 'R1']; [gravats.decolle([t], [], sol=ruelle.sol(p, [t])) for t in TAS2]; [q.__setitem__(1, -9.) for t in TAS2 for q in t['morceaux'] if math.hypot(q[0] - t['x'], q[2] - t['z']) + math.hypot(q[3], q[5]) / 2 > t['r'] + (.55 if t['immeuble'] == 'R2' else .47) and max(q[3:6]) > (.25 if t['immeuble'] == 'R2' else .12)]; json.dump([[round(float(v), 3) for v in q] for l in [*(t['morceaux'] for t in TAS + TAS2), DEB['epars']] for q in l if q[1] > -5], open(f'{S}/morceaux_rue.json', 'w')); PLACES = {}; pages = []; DOS = [n for n in FINIS if n[0] == 'V' or n in RUINES and n != 'R1']; AFF, RUI, BOU = (np.asarray(Image.open(f'{S}/mat/{n}_c.png').convert('RGB'), float) / 255 for n in ('affiches', 'ruines', 'boutiques')); PAP = [(RUI[i // 4 * 256:i // 4 * 256 + 256, i % 4 * 256:i % 4 * 256 + 256] ** 2.2).mean((0, 1)) * .8 for i in range(9)]
 def teinte_vue(a, AFF=AFF):   # couleur moyenne de l'image sous chaque triangle, pour que la lumiere renvoyee ait la bonne couleur
     I = a['i']; q = (a['u'][I] * 1024).clip(0, 1023).astype(int); mn, mx = q.min(1), q.max(1) + 1; m = np.array([(AFF[y0:y1:3, x0:x1:3] ** 2.2).mean((0, 1)) for (x0, y0), (x1, y1) in zip(mn, mx)]); return a['p'][I].reshape(-1, 3), np.arange(I.size).reshape(-1, 3), a['c'][I].reshape(-1, 3) * np.repeat(m, 3, 0)
 def groupes(t):
@@ -24,7 +24,7 @@ def tranches(g, n):   # un maillage par page de lumiere : 'ville', puis 'ville@1
     return out
 nt = lambda t: sum(len(a['i']) for a in t.values())
 def lot(nom, fab, niveaux=(0, 1, 2)):
-    F3 = [fab(k) for k in niveaux]; f = F3[0]; vit = None; [(q.ecarte(), q.ecarte_poses()) for q in F3 if nom[0] == 'V']; f.range(PAGE, PAGE); U = f.unites(); np.savez(f'{S}/unites_{nom}.npz', r=np.array([[u[k] for k in ('x', 'y', 'w', 'h', 'bloc')] for u in U]), P=np.array([u['cartes'][0].P.reshape(-1, 3).mean(0) for u in U]), N=np.array([norme(u['cartes'][0].N.reshape(-1, 3).mean(0)) for u in U]), bas=np.array([min(c.P[..., 1].min() for c in u['cartes']) for u in U]), nc=np.array([len(u['cartes']) for u in U]))
+    F3 = [fab(k) for k in niveaux]; f = F3[0]; vit = None; [(q.ecarte(), q.ecarte_poses()) for q in F3 if nom in DOS]; f.range(PAGE, PAGE); U = f.unites(); np.savez(f'{S}/unites_{nom}.npz', r=np.array([[u[k] for k in ('x', 'y', 'w', 'h', 'bloc')] for u in U]), P=np.array([u['cartes'][0].P.reshape(-1, 3).mean(0) for u in U]), N=np.array([norme(u['cartes'][0].N.reshape(-1, 3).mean(0)) for u in U]), bas=np.array([min(c.P[..., 1].min() for c in u['cartes']) for u in U]), nc=np.array([len(u['cartes']) for u in U]))
     ch = np.load(f'{S}/choix_{nom}.npz') if DEMI and os.path.exists(f'{S}/choix_{nom}.npz') else None; r_ = np.load(f'{S}/unites_{nom}.npz')['r']
     if ch is not None and not ('r' in ch and np.array_equal(ch['r'], r_)): print(nom, 'choix de lumiere reduite perime (forme changee) : lumiere entiere, refaire demi.py'); ch = None
     if ch is not None: ch = ch['wh']
@@ -43,7 +43,7 @@ def lot(nom, fab, niveaux=(0, 1, 2)):
         if vit and k == niveaux[-1]: g.update(vit)   # les vitres ne changent pas de niveau
         ecrit_glb(f'{S}/{nom}_{k}.glb', g, nom); no = {}
         for b in q.poses: no[b['nom']] = no.get(b['nom'], 0) + 1
-        det = {n: c * nt(MODELES[n]['niveaux'][k]) for n, c in no.items()}; to_ = nt(g) + sum(det.values()) + (nt(vit) if vit and k != niveaux[-1] else 0); PLACES.setdefault(nom, dict(triangles=[], page=pg))['triangles'].append(to_); print(nom, 'niveau', k, ':', to_, 'triangles ; propres', {m: len(a['i']) for m, a in t.items()}, '; exemplaires', det)
+        det = {n: c * nt(MODELES[n]['niveaux'][k]) for n, c in no.items()}; to_ = nt(g) + sum(det.values()) + (nt(vit) if vit and k != niveaux[-1] else 0); PLACES.setdefault(nom, dict(triangles=[], page=pg, **({'dos': True} if nom in DOS else {})))['triangles'].append(to_); print(nom, 'niveau', k, ':', to_, 'triangles ; propres', {m: len(a['i']) for m, a in t.items()}, '; exemplaires', det)
     rel = f.releve(dys, PAGE, pgs); off = 0; mo = {}; open(f'{S}/{nom}.bin', 'wb').write(b''.join(a.tobytes() for a in rel.values()))
     for n, a in rel.items(): mo[n] = [off, len(a)]; off += len(a)
     P = np.concatenate([c.P.reshape(-1, 3) for c in f.cartes]); N = np.concatenate([c.N.reshape(-1, 3) for c in f.cartes]); xy = np.concatenate([np.stack(np.meshgrid(np.arange(c.w) + c.x, np.arange(c.h) + c.y), 2).reshape(-1, 2) for c in f.cartes]); k = np.concatenate([np.full(c.w * c.h, i) for i, c in enumerate(f.cartes)])
@@ -72,6 +72,11 @@ def garde(z, restes):   # memes fichiers, moins les triangles refaits
     for me in J['meshes']:
         for q in me['primitives']: a = J['accessors'][q['indices']]; o = J['bufferViews'][a['bufferView']]['byteOffset']; t = restes[k].astype('<u4').tobytes(); D_[o:o + len(t)] = t; a['count'] = restes[k].size; k += 1
     j = json.dumps(J).encode(); j += b' ' * (-len(j) % 4); open(f'{S}/contexte/{z}_net.glb', 'wb').write(struct.pack('<III', 0x46546C67, 2, 28 + len(j) + len(D_)) + struct.pack('<II', len(j), 0x4E4F534A) + j + struct.pack('<II', len(D_), 0x004E4942) + bytes(D_))
+CASS = json.load(open(f'{ici}/cassables_rue.json'))['objets'] if TAS2 else []; vus = {}   # camionnette et lampadaires bientot cassables : toujours dessines, mais sans ombre fixe
+def cassable(m, q):   # triangles d'un objet cassable de la rue des ruines ; le sol dessous reste
+    k = np.zeros(len(q), bool)
+    for o in CASS if m.startswith(('mur_', 'metal_', 'verre_')) else (): b = np.array(o['boite']); j = ((q >= b[:3]) & (q <= b[3:])).all((1, 2)) & (q[..., 1].max(1) > .14); vus[o['num']] = vus.get(o['num'], 0) + int(j.sum()); k |= j
+    return k
 EPS = 1e-3; td = [t for t in p['trottoirs'] if t['quartier'] == 'detruite' and not t.get('ceinture')]
 def ruines_refaites(m, q):   # rue des ruines : sol, trottoirs, bordures et rails redessines par ruelle.py
     x, y, z = q[..., 0], q[..., 1], q[..., 2]; zone = ((x > ruelle.X0 - EPS) & (x < ruelle.X1 + EPS) & (z > ruelle.Z0 - EPS) & (z < ruelle.Z1 + EPS)).all(1)
@@ -91,9 +96,9 @@ for z in ('place', 'nord', 'est', 'sud', 'ouest', 'coin-ne', 'coin-se', 'coin-so
         restes.append(I); tot += len(I); col = a['c'] * 1.
         if 'u' in a and m.startswith('sol'): t = sol['ceinture' if m.startswith('solc') else 'sol']; u = a['u']; col = lin_ = t[np.clip((u[:, 1] * 1023).astype(int), 0, 1023), np.clip((u[:, 0] * 1023).astype(int), 0, 1023)] ** 2.2
         if m.startswith('rayon'): continue
-        em = m.startswith(('lumiere', 'enseigne_')); formes.append((P, I, col * .9, ex * (.9 if em else 0), m.startswith('feuille'), em and m.endswith('_neons')))
+        em = m.startswith(('lumiere', 'enseigne_')); formes.append((P, I[~cassable(m, P[I])], col * .9, ex * (.9 if em else 0), m.startswith('feuille'), em and m.endswith('_neons')))
     garde(z, restes)
-print('maquette autour', tot, 'triangles')
+print('maquette autour', tot, 'triangles', '; cassables hors des ombres', vus); assert len(vus) == len(CASS) and all(v > 30 for v in vus.values()), 'un objet cassable a bouge : refaire cassables_rue.json'
 a, h = math.radians(p['soleil']['azimut_ouest_du_sud']), math.radians(p['soleil']['hauteur']); D.update(soleil=np.array([-math.sin(a) * math.cos(h), math.sin(h), math.cos(a) * math.cos(h)]), force=p['soleil']['force'], couleur=lin(p['soleil']['couleur']), nb_formes=len(formes), lots=np.array(lots))
 for i, (P, I, C, e, fe, ne) in enumerate(formes): D.update({f'p{i}': P.astype(np.float32), f'i{i}': I.astype(np.int32), f'c{i}': C.astype(np.float32), f'e{i}': e, f'f{i}': fe, f'n{i}': ne})
 np.savez(f'{S}/scene.npz', **D)

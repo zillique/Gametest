@@ -1,0 +1,107 @@
+"""R3, cinema au coin effondre : memes volumes, memes etages par travee (4, 3 et 1 niveaux) et memes couleurs que plan.json et la maquette. construit(forge, immeuble, zones des images, enseignes)
+Facade bleu gris a pilastres creme, coin arrache en escalier, mansarde crevee ; en bas la salle ouverte : ecran dechire, rangees de fauteuils rouges, deux auvents a ampoules qui pendent."""
+import math, numpy as np
+from forge import T, RX, RY, RZ, X, lin, norme
+from outils_ruine import *
+def construit(f, b, Z, enseignes, debris=None):
+    s = Ruine(f, b, Z); c, F, G, B, q, r, u_, bo, yy, xb, zf, za, l, h, h0 = s.c, s.F, s.G, s.B, s.q, s.r, s.u, s.bo, s.yy, s.xb, s.zf, s.za, s.l, s.h, s.h0; zr = -s.d / 2
+    mur, cre, acc, toit = lin(c['mur']) * .96, lin(c['menuiserie']) * .92, lin(c['accent']), lin(c['toit']); rouge, or_, ivoire = lin('#b3202a'), lin('#c79a3a'), lin('#efe4c8'); lw, wh = .46 * l, .52 * h
+    trou = lambda i, k: ((xb[i] + xb[i + 1]) / 2 - lw / 2, yy(k) + h * .28, (xb[i] + xb[i + 1]) / 2 + lw / 2, yy(k) + h * .28 + wh)
+    # ------------------------------------------------------------ facade : bas ouvert, deux travees de fenetres, puis le coin casse en escalier
+    s.pan(G, xb[0], 0, xb[2], yy(1), mur, trous=[(xb[0] + .44, .62, xb[1] - .44, h0 - .7), (xb[1] + .44, .0, xb[2] - .44, h0 - .7)], d=0, dos=ivoire, us=3)
+    s.pan(G, xb[0], yy(1), xb[1], yy(3), mur, trous=[trou(0, 1), trou(0, 2)], dos=ivoire, us=3); s.pan(G, xb[0], yy(3), xb[1], yy(4), mur, trous=[trou(0, 3)], d=.62, h=1, ligne=s.crete(xb[0], xb[1], [13.9, 14.0, 13.95, 13.85, 13.8, 13.6, 13.6]), dos=ivoire)
+    s.pan(G, xb[1], yy(1), xb[2], yy(3), mur, trous=[trou(1, 1), trou(1, 2)], d=.6, h=1, ligne=s.crete(xb[1], xb[2], [12.2, 11.4, 10.7, 10.4, 10.35, 10.1, 10.1]), dos=ivoire, us=3); s.harpe(xb[0] - .04, 0, yy(3), [.53, .43, .31, .58, .35, .28, .35, .51, .41, .45, .52, .47]); s.harpe(xb[2] + .06, yy(1), yy(2), [.45, .5, .45, .4])
+    for i, k, ca, vo, to in ((0, 1, 0, None, 0), (0, 2, 2, acc, -.05), (0, 3, 1, acc, .2), (1, 1, 3, acc, 0), (1, 2, 1, None, 0)): s.fenetre(G, *trou(i, k), cre, '#8a4a34', vo, to, casse=ca)
+    for x, y1, n in ((xb[0] + .17, yy(4) - .1, 3), (xb[1], yy(3) + .55, 3), (xb[1] + l - .98, yy(2) + .7, 0)):   # pilastres creme, trois cannelures : du bandeau au toit
+        if n: bo('pierre', G, x, (yy(1) + .42 + y1) / 2, .035, .3, y1 - yy(1) - .42, .07, cre, .012, 'xXyYZ', (0, 1, 2)); [bo('pierre', G, x + t * .09, (yy(1) + .6 + y1) / 2, .085, .05, y1 - yy(1) - .8, .03, cre * 1.06, .008, 'xXYZ', (0, 1)) for t in (-1, 0, 1)]; bo('pierre', G, x, y1 + .02, .06, .4, .16, .14, cre, .02)
+    for i, k in ((0, 2), (0, 3), (1, 2)): a, e = xb[i] + (.34 if i == 0 else .17), xb[i + 1] - (.17 if i == 0 else .75); bo('pierre', G, (a + e) / 2, yy(k) + .02, .05, e - a, .22, .16, cre, .02); f.coulure(G, a, e, yy(k) - .1, .8, 1.1)
+    bo('pierre', G, xb[1] + .42, h0 - .02, .06, 2 * l - .9, .2, .14, cre, .02, 'xXyYZ'); f.coulure(G, xb[0], xb[2] - .1, h0 - .14, .7, 1.2)
+    # vitrine et entree : allege orange, chassis tordus, deux battants dont un est tombe
+    bo('boispeint', G, (xb[0] + xb[1]) / 2, .32, .02, l - .9, .56, .05, acc, .012); [bo('boispeint', G, (xb[0] + xb[1]) / 2 + t * .58, .32, .05, .46, .36, .02, acc * 1.2, .006, 'xXyYZ', (0,)) for t in (-1, 0, 1)]; bo('pierre', G, (xb[0] + xb[1]) / 2, .66, -.12, l - .88, .08, .36, cre, .015)
+    x0, x1, y0, y1 = xb[0] + .44, xb[1] - .44, .7, h0 - .7
+    for p, t in (((x0 + .03, y0), (x0 + .03, y1)), ((x1 - .03, y1), (x1 - .03, y0)), ((x0, y1 - .04), (x1, y1 - .04)), ((x0 + .6, y1), (x0 + .66, y0 + .9))): f.poutre('fer', G, (*p, -.2), (*t, -.2), .06, -.03, .03, rouge * .8, .008, ferme=True, seul=(0, 1))
+    for co in ([(x0 + .06, y0), (x0 + .5, y0), (x0 + .2, y0 + .5), (x0 + .06, y0 + 1.1)], [(x1 - .06, y0), (x1 - .06, y0 + .7), (x1 - .5, y0 + .15), (x1 - .7, y0)], [(x1 - .06, y1 - .08), (x1 - .06, y1 - .7), (x1 - .4, y1 - .08)]): f.facette('verre', G, co, -.19, '#ffffff', 5)
+    x0, x1 = xb[1] + .44, xb[2] - .44; [f.poutre('boispeint', G, (*p, -.2), (*t, -.2), .09, -.05, .05, rouge, .012, ferme=True) for p, t in (((x0 + .045, 0), (x0 + .045, y1)), ((x1 - .045, y1), (x1 - .045, 0)), ((x0, y1 - .5), (x1, y1 - .5)), ((x0, y1 - .045), (x1, y1 - .045)))]
+    def battant(M): [bo('boispeint', M, *p, .012 * n, *t, .045, rouge, .008, 'xXyYzZ', (0, 1)) for n, (p, t) in enumerate((((-.36, 1.1), (.1, 2.2)), ((.36, 1.1), (.1, 2.2)), ((0, .2), (.64, .36)), ((0, 2.15), (.64, .1))))]; f.tube('laiton', M, [(.28, .9, .03), (.28, .95, .09), (.28, 1.4, .09), (.28, 1.45, .03)], .016, or_, 5, 6, seul=(0,)); f.facette('verre', M, [(-.3, .4), (.3, .4), (.1, .8), (-.12, .7), (-.3, 1.5)], .0, '#ffffff', 5)
+    battant(X(G, T(x1 - .08, .1, -.22), RY(1.15), T(-.42, 0, 0)))
+    # ------------------------------------------------------------ enseigne, a la place de celle de la maquette
+    e = enseignes[0]; S = X(G, T(e['u'], e['y'], .14)); L_, H_ = e['l'], e['h']; bo('tole', S, 0, 0, 0, L_, H_, .06, rouge * 1.1, .012, 'xXyYZ'); [bo('laque', S, 0, v * (H_ / 2 - .035), .04, L_ - .02, .05, .03, ivoire, .008, 'yYZ', (0, 1)) for v in (-1, 1)]; [bo('laque', S, v * (L_ / 2 - .035), 0, .04, .05, H_ - .1, .03, ivoire, .008, 'xXZ', (0, 1)) for v in (-1, 1)]
+    s.lettres(S, 'CINÉMA', -1.72, -.28, .46, .6, ivoire * 1.1, .1, .07, {4: (-.12, 0, -.02), 5: (.32, .02, -.06)}); f.coulure(S, -1.9, 1.9, .1, .5, .9)
+    # ------------------------------------------------------------ deux morceaux de marquise a ampoules : ils pendent la ou la maquette a ses stores
+    for i in (0, 1):
+        xc = (xb[i] + xb[i + 1]) / 2
+        for n, (x, la, y, z, t) in enumerate(((xc - .28, 1.2, 2.65, .5, .5), (xc + .62, .52, 2.44, .47, 1.))):
+            Q = X(G, T(x, y, z), RX(t), RZ(-.03)); bo('tole', Q, 0, 0, -.02, la, .1, 1.04, ivoire * .9, .01, 'xXyYzZ'); bo('tole', Q, 0, .05, .5, la, .27, .06, rouge * 1.1, .012, 'xXyYzZ'); [bo('laque', Q, 0, .05 + v * .115, .535, la, .035, .03, or_ * 1.2, .006, 'yYZ', (0,)) for v in (-1, 1)]
+            m = 7 if n == 0 else 3; [f.tour_('laque', X(Q, T((j + .5 - m / 2) * la / m, .05, .535), RX(math.pi / 2)), [(.045, 0), (.038, .035), (0, .055)], '#fff0b8' if (i * 3 + j) % 4 else '#5a4a34', 6, 9, seul=(0,)) for j in range(m)]; [bo('laque', Q, (j - 1) * la / 3.2, -.056, -.05, .05, .014, .9, or_, .003, 'xXyZ', (0,)) for j in range(3)]
+        f.tube('fer', F, [(xc - .7, 3.35, zf + .02), (xc - .72, 2.95, zf + .42), (xc - .7, 2.62, zf + .75)], .014, FER, 4, 4, seul=(0, 1)); s.fer(F, (xc + .32, 2.62, zf + .3), (.2, .5, .8), .5)
+    # ------------------------------------------------------------ flanc ouest : grand mur aveugle, pignon de la mansarde, vieille affiche peinte
+    M = s.MO(xb[0] - .12); pig = [(zf, yy(4) + .16), (4.18, yy(4) + .16), (4.18, 12.9), (3.78, 12.9), (3.78, 13.35), (3.4, 13.35), (3.4, 13.9), (2.98, 13.9), (2.98, 14.42), (2.56, 14.42), (2.56, 14.9), (2.2, 14.9), (2.2, 14.45), (2.08, 14.45), (2.08, 13.75), (2.17, 13.75), (2.17, 13.2), (2.05, 13.2), (2.05, 12.86), (1.1, 12.86), (1.1, 12.76), (.4, 12.76), (.4, 12.88), (za, 12.88)]
+    s.pan(M, za, 0, zf, yy(4), mur * .97, E=.34, h=.18, hm=.05, dos=ivoire, us=0, g=0, d=0); s.pan(s.MO(xb[0]), za, yy(4) + .02, zf, yy(4) + .14, mur * .97, E=.2, h=.3, dos=ivoire, us=0, ligne=pig); [s.use(M, u_(za, zf), y, 0, ra, .95) for y, ra in ((1.6, .7), (4.6, .9), (8.8, 1.1), (11.6, .8), (12.7, .6))]; bo('pierre', M, (za + zf) / 2, yy(1), .03, zf - za, .3, .06, cre, .02); f.coulure(M, za, zf, yy(1) - .15, .9, 1.2); f.coulure(M, za, zf, yy(4), .0, 0)
+    xa, ya = 2.35, 6.55; an = np.linspace(0, 2 * math.pi, 19)[:-1]; f.facette('platre', M, [(xa - 1.25, ya - 1.52), (xa + 1.25, ya - 1.52), (xa + 1.25, ya + 1.52), (xa - 1.25, ya + 1.52)], .006, lin('#1f5f9a') * .9, tol=TO)
+    for ra, co, z in ((.82, '#f6d878', .012), (.62, '#ee7440', .018)): f.facette('platre', M, np.c_[xa + ra * np.cos(an), ya + .25 + ra * np.sin(an)], z, lin(co) * .95, tol=(0, .03, .12))
+    for m, (y, co) in enumerate(((-.12, '#1b4f86'), (-.55, '#2a86a8'), (-1.0, '#58b4b4'))): w_ = np.linspace(-1.25, 1.25, 13); f.facette('platre', M, np.vstack([[xa - 1.25, ya - 1.52], [xa + 1.25, ya - 1.52], np.c_[xa + w_, ya + y + .09 * np.sin(w_ * 5 + m * 2)][::-1]]), .024 + .006 * m, lin(co) * .95, tol=(0, .03, .12))
+    [bo('boispeint', M, xa + v * 1.3, ya, .025, .1, 3.24, .05, cre, .01, 'xXyYZ', (0, 1)) for v in (-1, 1)]; [bo('boispeint', M, xa, ya + v * 1.57, .03, 2.5, .1, .05, cre, .01, 'yYZ', (0, 1)) for v in (-1, 1)]
+    # ------------------------------------------------------------ mur du fond, plein, un papier par piece
+    for i in range(3):
+        yt = yy(s.N[i]); bas = [mur * .8, rouge * .7, rouge * .7][i]; s.pan(B, xb[i], .1, xb[i + 1], yy(1), bas if i == 0 else rouge * .55, E=.22, us=1); s.N[i] > 1 and s.pan(B, xb[i], yy(1), xb[i + 1], yt, ivoire, E=.22, h=1, ligne=s.crete(xb[i], xb[i + 1], [[14.4, 14.15, 14.35, 14.3, 14.3, 14.0, 13.5], [11.4, 11.35, 11.1, 10.75, 10.9, 11.2, 11.3], [0]][i]), dos=mur * .9, us=2, g=None, d=0 if i < 2 else None)
+    s.pan(B, xb[2], yy(1), xb[3], yy(1) + .12, ivoire, E=.22, h=.95, hm=.1, dos=mur * .9, d=0)
+    for i, k, m in ((0, 1, 1), (0, 2, 5), (0, 3, 2), (1, 1, 4), (1, 2, 7)): s.papier(B, xb[i] + .02, yy(k) + .24, xb[i + 1] - .02, yy(k + 1) - .3, .007, m, haut=.3 if k < 3 else .7); bo('boispeint', B, (xb[i] + xb[i + 1]) / 2, yy(k) + .17, .02, l - .04, .14, .03, cre * .8, .008, 'YZ', (0, 1))
+    # ------------------------------------------------------------ planchers
+    for i, k, o in ((0, 1, {}), (0, 2, {}), (0, 3, {}), (1, 1, {}), (1, 2, {})): s.plancher(i, k, 0, 0, droit=True, z1=zf - .35)
+    s.plancher(0, 4, .55, .35, True); s.plancher(1, 3, 1.1, .5, True); s.plancher(2, 1, 1.5, .95, True, plafond='#c79a5a', x1=xb[3] - .16)
+    # ------------------------------------------------------------ murs que l'on voit de l'est : les pieces disparues y ont laisse leurs papiers
+    for x, k, m, z1, am in ((xb[2], 1, 5, zf - .35, .25), (xb[2], 2, 3, za + 3.5, .55), (xb[1], 3, 2, za + 3.4, .6)):
+        der = (x, k) != (xb[2], 1); M, g, (a, e) = s.refend(x + .12, k, 1, z1, am, mur * .9 + .03, E=.24, haut=.18 if der else None, y1=yy(k + 1) + .1 if der else None, us=0); s.papier(M, a + am + .1, yy(k) + .3, e - .02, yy(k + 1) - .28, .008, m, g=.45, haut=.5 if der else .25, taches=2)
+        bo('boispeint', M, (a + am + e) / 2, yy(k) + .2, .02, e - a - am, .16, .03, cre * .85, .008, 'xXyYZ', (0, 1)); bo('bois', M, (a + e) / 2 + .1, yy(k) - .02, .05, e - a - .3, .14, .12, BOIS, .01, seul=(0, 1)); [s.barre('bois', M, (a + .5 + t * .52, yy(k) - .03, .02), (a + .5 + t * .52 + u_(-.05, .05), yy(k) - .03 - u_(0, .08), u_(.15, .6)), .11, lin(BOIS) * u_(.8, 1.2), (0, 1) if t % 2 else (0,), .15) for t in range(int((e - a - .5) / .52))]
+    M = s.ME(xb[2] + .12); s.porte(M, -1.25, yy(1) + .12, '#3f6a60', ouv=.7); s.tableau(M, -2.35, yy(1) + 1.75, .7, .55, 0, .12); s.radiateur(M, -3.35, yy(1) + .12, 8)
+    s.cheminee(M, -1.3, yy(2) + .12); s.tableau(M, -1.3, yy(2) + 1.75, .62, .78, 1, -.07); f.tube('zinc', M, [(-.45, yy(2) + .1, .06), (-.45, yy(2) + 1.4, .06), (-.6, yy(2) + 1.7, .06), (-.6, yy(2) + 2.6, .06)], .05, INOX, 7, 5)
+    M = s.ME(xb[1] + .12); s.porte(M, -.95, yy(3) + .12, '#b08a5a'); s.tableau(M, -2.0, yy(3) + 1.7, .5, .66, 5, .05); bo('pierre', M, -2.0, yy(3) + .85, .18, .5, .14, .36, '#f2ede0', .04)
+    for k in (1, 2): D = s.ME(xb[1] - .06); s.pan(D, -(zf - .35), yy(k) + .1, -za, yy(k + 1) - .1, ivoire * .9, E=.12, dos=ivoire * .8, us=0)   # refends caches derriere la facade
+    # ------------------------------------------------------------ bloc arriere
+    s.arriere(0, mur * .92, .8, ((-1, 0), (1, yy(2))), fen='#8a4a34'); s.arriere(1, mur * .88, .7, ((1, yy(1)),), fen='#8a4a34'); s.arriere(2, mur * .85, .6, ((1, 0),))
+    bo('boispeint', s.MO(xb[0]), -2.4, 7.4, .01, 1.0, 1.45, .05, '#8a4a34', .01); bo('pierre', s.MO(xb[0]), -2.4, 6.62, .05, 1.25, .1, .14, cre); f.coulure(s.MO(xb[0]), -3, -1.8, 6.56, 1., 1.2); f.tube('zinc', s.MO(xb[0]), [(-.35, 9.5, .08), (-.35, 5, .08), (-.36, 1.95, .1), (-.3, 1.75, .14)], .055, lin(INOX) * .7, 7, 4)
+    # ------------------------------------------------------------ mansarde crevee : chevrons a nu, ardoises bleues qui restent, faitage
+    y4 = yy(4); vx = np.array([0, 2.6, -2.]) / math.hypot(2.6, 2); no = np.array([0, 2., 2.6]) / math.hypot(2.6, 2); P = np.eye(4); P[:3, 0] = 1, 0, 0; P[:3, 1] = vx; P[:3, 2] = no; P[:3, 3] = 0, y4, zf - .3; R_ = X(F, P); LR = math.hypot(2.6, 2)
+    for m in range(7): x = -s.w / 2 + .3 + m * l * 1.05 / 6; k_ = [1, 1, 1, .98, 1, .62, 1][m]; f.poutre('bois', R_, (x, -.05, 0), (x + .02 * (m % 2), LR * k_, 0), .13, -.08, .07, lin(BOIS) * u_(.8, 1.2), .012, ferme=True, bouts=(True, True))
+    s.barre('bois', F, (-s.w / 2 + .1, y4 + 2.6, zf - 2.3), (-s.w / 2 + l * 1.1, y4 + 2.58, zf - 2.3), .18, BOIS, (0, 1, 2)); s.barre('bois', F, (-s.w / 2 + .1, y4 + .06, zf - .34), (xb[1] - .3, y4 + .06, zf - .34), .17, BOIS, (0, 1)); [s.barre('bois', F, (x, y4 + .1, zf - 2.35), (x, y4 + 2.5, zf - 2.33), .14, BOIS, (0, 1)) for x in (-2.75, -1.3)]
+    n = 12; ha = LR / n
+    for j in range(n):
+        for m in range(10):
+            x = -s.w / 2 + .08 + (m + .5 * (j % 2)) * .28; y = j * ha; creve = ((x + 2.05) / .95) ** 2 + ((y - 2.1) / 1.35) ** 2 < 1 + .35 * (r() - .5) or r() < .06 or x + .27 > xb[1] + .1; t = u_(-.05, .05) if r() < .2 else 0; g = toit * u_(.75, 1.2); Q = X(R_, T(x + .135, y + ha, .115), RZ(t), RX(.06)); v = f.facette('pierre', Q, [(-.133, -ha * 1.18), (.133, -ha * 1.18), (.133, .02), (-.133, .02)], .02, g, seul=() if creve else (0, 1))
+        y = j * ha
+        if j % 2 == 0: [f.poutre('bois', R_, (a_, y + .02, .1), (e_, y + .02, .1), .05, -.02, .015, SAPIN, .005, seul=(0,)) for a_, e_ in ((-s.w / 2 + .1, -2.7 + .2 * r()), (-1.55 - .2 * r(), xb[1] - .1))]
+    for co in ([(-3.87, 0), (-1.25, 0), (-1.3, .8), (-1.7, .95), (-2.1, .85), (-2.8, 1.0), (-3.0, 1.9), (-2.75, 3.0), (-3.87, 3.27)],): f.facette('pierre', R_, co, .13, toit, seul=(2,))
+    f.tube('zinc', F, [(-s.w / 2 + .02, y4 + .1, zf - .1), (-2.6, y4 + .09, zf - .1), (-1.7, y4 + .02, zf - .09)], .07, lin(INOX) * .8, 6, 5, tour=(.0, 1))
+    # ------------------------------------------------------------ la salle : ecran dechire, rideaux, fauteuils
+    sx0, sx1, sy0, sy1 = xb[1] + .5, xb[3] - .55, .75, 3.1; f.facette('toile', B, [(sx0 - .06, sy0 - .06), (sx1 + .06, sy0 - .06), (sx1 + .06, sy1 + .06), (sx0 - .06, sy1 + .06)], .05, '#241d1c', seul=(0, 1, 2)); a, b_, c_, d_ = Z['tableau3']; e_ = (d_ - b_) * .2; b_ += e_; d_ -= e_ * .6
+    uv = lambda p: np.c_[a + (p[:, 0] - sx0) / (sx1 - sx0) * (c_ - a), b_ + (p[:, 1] - sy0) / (sy1 - sy0) * (d_ - b_)]
+    dech = np.array([[2.3, sy1], [2.18, 2.7], [2.32, 2.5], [2.02, 2.15], [2.12, 1.95], [1.75, 1.62], [1.9, 1.5], [1.6, 1.2], [1.66, 1.0], [1.5, sy0]]); f.facette('image', B, np.vstack([[sx0, sy0], dech[::-1] - [.03, 0], [sx0, sy1]]), .075, '#fff6e4', seul=(0, 1, 2), uv=uv, tol=TO); f.facette('image', B, np.vstack([[[sx1, sy1]], dech + np.array([[.05 + .035 * m + .06 * (m % 2), 0] for m in range(10)]), [[sx1, sy0]]]), .085, '#fff6e4', seul=(0, 1, 2), uv=uv, tol=TO)
+    f.nappe('toile', B, [[[2.12 - v * .5 + w * (.5 - .2 * v), 2.05 - v * 1.05 - .1 * w, .1 + .32 * math.sin(v * 2.6) * (1 - .5 * w)] for w in (0, .5, 1)] for v in np.linspace(0, 1, 5)], [[[0, .4, 1.]] * 3] * 5, [[[w * .5, v] for w in (0, .5, 1)] for v in np.linspace(0, 1, 5)], '#f3ead6', 8, seul=(0, 1))   # le pan qui retombe
+    for x, la, v in ((sx0 - .22, .5, 1), (sx1 + .2, .5, -1)):   # rideaux rouges de part et d'autre
+        t = np.linspace(0, 1, 9); f.nappe('toile', B, [[[x + (w - .5) * la * (1 - .25 * math.sin(y * 2.2)), .14 + 3.15 * (1 - y), .13 + .05 * math.sin(w * 25)] for w in t] for y in (0, .5, 1)], [[[-.8 * math.cos(w * 25), 0, 1] for w in t]] * 3, [[[w * .6, y * 3] for w in t] for y in (0, .5, 1)], rouge * 1.05, 8, seul=(0, 1, 2), lod=(None, None, ([0, 2], [0, 8], (0, 0, 1))))
+    def fauteuil(M, plie=0., vieux=1.):
+        ro = rouge * 1.25 * vieux; bo('toile', X(M, T(0, .74, -.2), RX(-.16 - plie)), 0, 0, 0, .5, .6, .1, ro, .035, 'xXyYzZ'); bo('toile', X(M, T(0, .45, .02), RX(-1.0 if plie == 0 else .05)), 0, 0, .04, .46, .1, .4, ro * .9, .03, 'xXyYzZ', (0, 1)); [bo('fonte', M, v * .275, .33, .0, .045, .62, .42, '#3a2a26', .012, 'xXyYzZ', (0, 1)) for v in (-1, 1)]; [bo('bois', M, v * .275, .655, .02, .065, .035, .4, '#a8683c', .008, 'xXyYZ', (0,)) for v in (-1, 1)]
+    for j, (z, xs) in enumerate(((1.25, np.arange(-.75, 3.5, .59)), (2.05, np.arange(.45, 3.5, .59)), (2.85, np.arange(.7, 3.5, .59)), (3.65, np.arange(1.62, 3.5, .59)))):
+        for m, x in enumerate(xs):
+            if (j, m) in ((0, 3), (2, 1)): continue
+            t = {(1, 1): .22, (2, 3): -.3, (3, 2): .18}.get((j, m), 0); fauteuil(X(F, T(x, .1, z), RY(math.pi + u_(-.04, .04)), RZ(t * .4), RX(t)), .4 if (j + m) % 5 == 4 else 0., u_(.75, 1.1))
+    fauteuil(X(F, T(1.0, .3, 3.3), RY(2.2), RX(-1.35)))   # un fauteuil arrache, sur le dos
+    bo('beton', F, xb[2] - .08, h0 / 2, zf - .3, .3, h0 - .1, .3, ivoire * .9, .02, 'xXyYzZ'); bo('beton', F, xb[2] - .08, h0 / 2, za + 1.6, .28, h0 - .1, .28, ivoire * .8, .02, 'xXyYzZ')
+    M = s.MO(xb[3] - .16); s.pan(M, za, .1, za + 3.45, yy(1), rouge * .6, E=.28, d=.3, h=.35, hm=.1, dos=mur * .8, us=1); [bo('laiton', M, z, 2.2, .06, .16, .3, .12, or_, .02, seul=(0, 1)) for z in (1.0, 2.6)]; bo('boispeint', M, za + 1.6, 1.05, .02, 3.1, .1, .04, or_ * .8, .01, seul=(0, 1))
+    # hall : caisse vitree rouge, affiches encadrees
+    M = X(F, T(-3.0, .1, .75), RY(.12)); bo('laque', M, 0, .5, 0, 1.15, 1.0, .8, rouge, .03); bo('bois', M, 0, 1.03, .04, 1.25, .07, .95, '#a8683c', .02); bo('laque', M, 0, 2.2, 0, 1.2, .22, .85, or_, .03); [bo('laque', M, v * .55, 1.55, .36, .06, 1.1, .06, ivoire, .01, seul=(0, 1)) for v in (-1, 1)]; f.facette('verre', M, [(-.5, 1.1), (.5, 1.1), (.5, 1.5), (.1, 1.35), (-.2, 2.0), (-.5, 2.05)], .37, '#ffffff', 5)
+    for n, x in ((0, -1.75), (2, -1.0)): s.image('affiche', B, f'affiche{n}', x - .3, 1.15, x + .3, 2.05, .03, '#e8dcc8', (0, 1))
+    # cabine de projection derriere la fenetre du premier : projecteur, bobines, film qui pend dehors jusqu'a la marquise
+    M = X(F, T(.05, yy(1) + .1, zf - 1.15)); bo('fonte', M, 0, 1.12, -.1, .36, .5, .8, '#33403c', .03); f.tube('fonte', M, [(0, 1.15, .3), (0, 1.17, .52)], .09, '#2a2a28', 10, 8, seul=(0, 1)); s.pieds(M, .2, .3, .9, lin(FER), .06); [f.tour_('zinc', X(M, T(.0, y, z), RZ(math.pi / 2)), [(0, -.05), (.3, -.05), (.3, .05), (0, .05)], INOX, 14, 6) for y, z in ((1.62, .2), (1.6, -.42))]
+    f.tube('plastique', F, [(.12, yy(1) + 1.5, zf - .9), (.2, yy(1) + 1.0, zf - .4), (.22, yy(1) + .86, zf + .02), (.3, yy(1) + .3, zf + .13), (.16, yy(1) - .2, zf + .17), (.34, 3.05, zf + .12)], .014, '#2a201c', 4, 6, seul=(0, 1))
+    # logement du haut
+    s.armoire(X(F, T(-3.3, yy(3) + .1, za + .4)), '#8a5230'); s.lit(X(F, T(-2.1, yy(3) + .1, za + 1.2), RY(.1)), '#c9a03a'); M = X(F, T(-2.9, yy(2) + .1, za + .4)); s.armoire(M, '#3f7f74')
+    t = np.linspace(0, 1, 9); x0, y0, x1, y1 = trou(0, 2); a, b_, c_, d_ = Z['rideau']; f.nappe('rideau', G, [[[x0 + .05 + (.52 - .1 * v) * w, y1 - .06 - v * 1.35 * (1 - .15 * abs(math.sin(w * 7))), -.12 + .03 * math.sin(w * 19) + .2 * v * v] for w in t] for v in (0, .5, 1)], [[[-.7 * math.cos(w * 19), .1, 1] for w in t]] * 3, [[[a + (c_ - a) * w * .6, d_ + (b_ - d_) * v] for w in t] for v in (0, .5, 1)], cre, 6, seul=(0, 1))
+    # balcon de la maquette : dalle penchee, garde-corps tordu
+    xc, y = (xb[0] + xb[1]) / 2, yy(2); Q = X(G, T(xc, y + .1, .5), RZ(-.07)); bo('pierre', Q, 0, 0, 0, l * .8, .16, 1., cre, .02, 'xXyYZ'); [bo('pierre', G, xc + v * .75, y - .12, .16, .16, .34, .3, cre * .9, .03, seul=(0, 1)) for v in (-1, 1)]; H2 = .92
+    f.tube('fer', Q, [(-l * .39, H2, -.45), (-l * .39, H2, .45), (-.35, H2 - .02, .47), (.3, H2 - .14, .52), (.62, H2 - .42, .5)], .024, FER, 5, 6, seul=(0, 1, 2)); f.tube('fer', Q, [(-l * .39, .16, -.45), (-l * .39, .16, .45), (.95, .16, .45)], .018, FER, 5, 6, seul=(0, 1)); [f.tube('fer', Q, [(x, .08, .45), (x + .02, .5, .46 + .05 * math.sin(m)), (x + .06 * (m > 6), H2 - (0 if x < -.3 else (x + .3) * .42) - .01, .46)], .012, FER, 4, 5, seul=(0, 1) if m % 2 else (0,)) for m, x in enumerate(np.linspace(-l * .37, .55, 10))]; [f.tube('fer', Q, [(-l * .39, .08, z), (-l * .39, H2, z)], .012, FER, 4, 5, seul=(0,)) for z in (-.25, -.05, .15)]
+    # ce qui pend au bord du plafond de la salle
+    a = xb[2]; s.rampant(F, np.array((a + .3 * l, yy(1), zf - 1.5)), np.array((a + .6 * l, yy(1) - 1.2, zf + .5)), .2, -.1, .1, lin(BOIS) * 1.2); f.tour_('laiton', X(F, T(2.7, yy(1) - 1.0, 1.7), RZ(.15)), [(.02, .5), (.05, .3), (.34, .12), (.3, 0), (0, -.04)], or_ * 1.2, 12, 8); f.tube('fer', F, [(2.63, yy(1) - .55, 1.7), (2.66, yy(1) - .1, 1.7)], .01, FER, 4, 3, seul=(0,))
+    # sol : moquette bordeaux dans la salle, damier dans le hall
+    for x0, x1, m, co in ((xb[0], xb[1], 'carreaux', '#d8cfae'), (xb[1], xb[3], 'toile', '#6a1f24')): li = s.casse((x0, zf - .1), (x1, zf - .1), .3 if x0 == xb[0] else .5, (0, -1), .25); S_ = X(F, T(0, .1, 0), UP); f.facette(m if m == 'carreaux' else 'enduit', S_, np.vstack([[x0, za], [x1, za], li[::-1]]) * [1, -1], 0, co, tol=TO); f.tranche('beton', S_, li * [1, -1], -.1, 0, lin(BETON) * .7, seul=(0, 1), tol=TO)
+    s.gravats(debris, ['#b9b0a2', c['mur'], '#c4bbab', '#b0a798', '#efe4c8', '#9a2a30'])

@@ -37,8 +37,8 @@ def carte(P, vue, W, H):   # vue 0 a 3 : devant (+z), droite (+x), derriere, gau
 def avance(v, plan, n):
     h, e = np.histogram(v, np.arange(plan - .3, plan + .305, .005)); g = np.convolve(h, np.ones(4), 'valid'); k = np.where(g > .1 * n)[0]; return e[k[-1] + 3] if len(k) else plan   # 4 pas : 2 cm d'epaisseur
 def rond(r): r = round(r / CASE); a = np.arange(-r, r + 1); return a[:, None] ** 2 + a[None] ** 2 <= r * r + .5
-def compare(b, A, B, exc=()):
-    """A : points finis, B : points de la maquette, dans le repere de l'immeuble. Rend la liste des fautes"""
+def compare(b, A, B, exc=(), T_=None):
+    """A : points finis, B : points de la maquette, dans le repere de l'immeuble. T_ : points finis, gravats compris. Un mur debout derriere un tas compte pour « manque » (sans lui, le tas retire emporte aussi le pied du mur, et le controle le croit absent). Rend la liste des fautes"""
     d, w = b['profondeur'] / 2, b['largeur'] / 2; mur = limites.hauteur(b)[0]; W = 2 * int((max(w, d) + 6) / CASE); H = int((max(A[:, 1].max(), B[:, 1].max()) + 1) / CASE); F = []; K = {}
     for vue in range(5):
         a, m = carte(A, vue, W, H), carte(B, vue, W, H); y = (np.arange(len(a)) + .5)[:, None] * CASE * np.ones(W); plan = (d, w, d, w, 0)[vue]
@@ -48,7 +48,7 @@ def compare(b, A, B, exc=()):
         zone = (y > 15) | (y > mur - .3) if vue < 4 else np.ones_like(a, bool); dep = np.zeros_like(a, bool)
         for z, tol in ((zone, .3), (~zone & (y >= .4) & (y <= 1.6), .08), (~zone & ((y < .4) | (y > 1.6)), .2)):
             if z.any(): dep |= z & (a > maximum_filter(m, footprint=rond(max(tol, .1)), mode='constant', cval=VIDE) + tol + .005) & (a > (plan + tol if vue < 4 else mur - 1))
-        M = minimum_filter(m, footprint=rond(.1), mode='constant', cval=VIDE); pres = maximum_filter(a, footprint=rond(.25 if vue < 4 else .3), mode='constant', cval=VIDE); man = (M > plan + .25) & (pres < M - .1 - .2 * zone) if vue < 4 else (M > mur - 1) & (pres < M - .3)
+        M = minimum_filter(m, footprint=rond(.1), mode='constant', cval=VIDE); pres = maximum_filter(a if T_ is None else carte(T_, vue, W, H), footprint=rond(.25 if vue < 4 else .3), mode='constant', cval=VIDE); man = (M > plan + .25) & (pres < M - .1 - .2 * zone) if vue < 4 else (M > mur - 1) & (pres < M - .3)
         for nom, q in (('depasse', dep), ('manque', man)):
             L, n = label(q, np.ones((3, 3)))
             for k in range(1, n + 1):
@@ -104,7 +104,7 @@ def hors(P, n):   # retire les gravats du plan, dessines a part dans la maquette
 if __name__ == '__main__':
     S, L = sys.argv[1], sys.argv[2].split(','); p = PLAN; faux = 0; RES = f'{S}/formes/resultat.json'; J = json.load(open(RES)) if os.path.exists(RES) else {}; os.makedirs(f'{S}/formes', exist_ok=True)
     for n in L:
-        b = next(q for q in p['immeubles'] if q['id'] == n); F, K = compare(b, local(b, hors(points(fini(S, n)), n)), local(b, points(np.fromfile(f'{S}/formes/{n}.bin', '<f4').reshape(-1, 3, 3).astype(float)))); faux += len(F); bas = int(sum(f[0] == 'mur' or f[1] < 4 and f[5] < 4 for f in F)); J[n] = dict(fautes=len(F), sous_4m=bas, exceptions=[q[0] for q in EXCEPTIONS.get(n, [])]); json.dump(J, open(RES, 'w'))
+        b = next(q for q in p['immeubles'] if q['id'] == n); F, K = compare(b, local(b, hors(points(fini(S, n)), n)), local(b, points(np.fromfile(f'{S}/formes/{n}.bin', '<f4').reshape(-1, 3, 3).astype(float))), T_=local(b, points(fini(S, n)))); faux += len(F); bas = int(sum(f[0] == 'mur' or f[1] < 4 and f[5] < 4 for f in F)); J[n] = dict(fautes=len(F), sous_4m=bas, exceptions=[q[0] for q in EXCEPTIONS.get(n, [])]); json.dump(J, open(RES, 'w'))
         print(n, 'murs au sol :', ', '.join(f'{VUES[v]} {K[v] * 100:+.1f} cm' for v in range(4) if v in K), '; exceptions', [q[0] for q in EXCEPTIONS.get(n, [])], ';', len(F), 'fautes, dont', bas, 'sous 4 m', 'NON' if F else 'oui')
         FAM = json.load(open(f'{S}/lots.json'))['familles']; fa = [face_a_face(b, *tout(S, n, k)) for k in range(3)]; pq = [face_a_face(b, *tout(S, n, k), plaque=([FAM.index('enduit'), FAM.index('brique')], [FAM.index('bois')])) for k in range(3)]; st = stores(b, *tout(S, n, 0), FAM); la = lampes(S, n); J[n].update(faces=[len(q) for q in fa], plaques=[len(q) for q in pq], stores=len(st), lampes=len(la)); json.dump(J, open(RES, 'w')); faux += sum(J[n]['faces']) + sum(J[n]['plaques']) + len(st) + len(la)
         print('   faces confondues vues de la rue, par niveau :', J[n]['faces'], ', cm2 :', [round(sum(v[2] for v in q) * 1e4) for q in fa], '; store perce :', len(st), 'fois ; verre de lampe pas uni :', len(la), 'triangles', '; mur devant une poutre, par niveau :', J[n]['plaques'], 'cm2', [round(sum(v[2] for v in q) * 1e4) for q in pq], 'NON' if sum(J[n]['faces']) + sum(J[n]['plaques']) + len(st) + len(la) else 'oui')
