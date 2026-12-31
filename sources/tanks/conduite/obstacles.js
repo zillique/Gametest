@@ -49,7 +49,7 @@ export function creeMonde(p, saillies, groupes = null) {
 
   // le canon et l'arriere de la tourelle sont arretes par ce qui pend assez bas, sauf les feuillages et le tissu leger
   for (const [x0, y0, z0, x1, y1, z1, f] of saillies) if (f < 2) pend(f ? 'feuillage' : 'saillie', x0, y0, z0, x1, y1, z1);
-  const basses = pendus.filter(o => o.y0 < 4.3 && !/feuillage|linge|fanions|cable/.test(o.nom)).map(o => { const a = (o.x1 - o.x0) / 2, b = (o.z1 - o.z0) / 2; return { nom: o.nom, x: (o.x0 + o.x1) / 2, z: (o.z0 + o.z1) / 2, type: 'boite', a, b, ux: 1, uz: 0, r: Math.hypot(a, b), h: o.y1, bas: o.y0 }; });
+  const basses = pendus.filter(o => o.y0 < 4.3 && !/feuillage|linge|fanions|cable/.test(o.nom)).map(o => { const a = (o.x1 - o.x0) / 2, b = (o.z1 - o.z0) / 2; return { nom: o.nom, x: (o.x0 + o.x1) / 2, z: (o.z0 + o.z1) / 2, type: 'boite', a, b, ux: 1, uz: 0, r: Math.hypot(a, b), h: o.y1, bas: o.y0, de: o }; });
 
   const pieds = saillies.filter(s => s[6] === 2).map(([x0, , z0, x1, y1, z1]) => ({ nom: 'relief de facade', x: (x0 + x1) / 2, z: (z0 + z1) / 2, type: 'boite', a: Math.max(.01, (x1 - x0) / 2), b: Math.max(.01, (z1 - z0) / 2), ux: 1, uz: 0, r: Math.hypot(x1 - x0, z1 - z0) / 2 + .01, h: y1, pied: 1 }));
 
@@ -97,7 +97,12 @@ export function creeMonde(p, saillies, groupes = null) {
       if (a > b || b < 0) continue; if (a < 0) a = 0; if (a < m) m = a; } return m; }; }
   // un point est-il a moins de m d'un solide ou d'une chose qui pend (m : 1,2 au plus)
   const colle = ([x, y, z], m) => { for (const s of autour(x, z, m)) if (!s.bas && y < s.h + m && distanceA(s, x, z) < m) return true; for (let i = Math.floor((x - m) / Q); i <= Math.floor((x + m) / Q); i++) for (let j = Math.floor((z - m) / Q); j <= Math.floor((z + m) / Q); j++) for (const s of casesP.get(cle(i, j)) || []) if (!s.camera && x > s.x0 - m && x < s.x1 + m && y > s.y0 - m && y < s.y1 + m && z > s.z0 - m && z < s.z1 + m) return true; return false; };
+  // combat : un objet casse n'existe plus pour personne au meme instant (autour, rayon, pinceau, colle), avec ce qui pend de lui (s.lies : bras de lampadaire, auvent d'etal). remet() rend tout, dans l'ordre d'origine
+  const intacts = new Map(), ote = (l, s) => { const i = l ? l.indexOf(s) : -1; if (i < 0) return; if (!intacts.has(l)) intacts.set(l, l.slice()); l.splice(i, 1); };
+  const oteDe = (cs, t, s, x0, z0, x1, z1) => { for (let i = Math.floor(x0 / t); i <= Math.floor(x1 / t); i++) for (let j = Math.floor(z0 / t); j <= Math.floor(z1 / t); j++) ote(cs.get(cle(i, j)), s); };
+  const retire = s => { for (const o of [s, ...(s.lies || [])]) if (o.x0 === undefined) { ote(solides, o); ote(basses, o); ote(pieds, o); oteDe(cases, C, o, o.x - o.r, o.z - o.r, o.x + o.r, o.z + o.r); } else { ote(pendus, o); oteDe(casesP, Q, o, o.x0, o.z0, o.x1, o.z1); } };
+  const remet = () => { for (const [l, v] of intacts) { l.length = 0; for (const s of v) l.push(s); } intacts.clear(); };
   const fils = (x, z) => (casesP.get(cle(Math.floor(x / Q), Math.floor(z / Q))) || []).filter(s => /cable|fanions/.test(s.nom));
   const liste = () => { const n = {}; for (const s of solides) { const k = ims[s.nom] ? 'immeuble' : s.nom.replace(/^(gravats) .*/, '$1').replace(/^(taxi|berline|petite|camionnette) .*/, 'voiture $1'); (n[k] ||= []).push(s.h); } return Object.entries(n).map(([k, l]) => `${k} : ${l.length}, hauteur ${Math.min(...l).toFixed(1)}${Math.max(...l) - Math.min(...l) > .05 ? ' a ' + Math.max(...l).toFixed(1) : ''} m`); };
-  return { plan: p, groupes, solides, pendus, basses, pieds, autour, hauteur, rayon, pinceau, fils, colle, liste };
+  return { plan: p, groupes, solides, pendus, basses, pieds, autour, hauteur, rayon, pinceau, fils, colle, liste, retire, remet };
 }

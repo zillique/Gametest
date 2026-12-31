@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><base href="combat/"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Combat de tanks, premier jet</title><link rel="icon" href="data:,">
+<style>
+:root{--h:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--g:env(safe-area-inset-left,0px);--d:env(safe-area-inset-right,0px)}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d2126;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font:15px/1.35 system-ui,sans-serif;color:#fff7e6}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+.plaque{position:fixed;background:#14181cb8;border-radius:10px;padding:8px 12px}
+#etat{left:calc(12px + var(--g));top:calc(12px + var(--h));font-variant-numeric:tabular-nums}#etat b{font-size:22px}
+#haut{position:fixed;right:calc(12px + var(--d));top:calc(12px + var(--h));display:flex;gap:8px;align-items:flex-start}
+button{font:600 15px system-ui,sans-serif;color:#fff7e6;background:#14181cc8;border:1px solid #fff7e640;border-radius:10px;padding:10px 14px;min-height:44px;touch-action:none}
+#direct{display:none;right:calc(12px + var(--d));top:calc(66px + var(--h));max-width:min(430px,calc(100vw - 48px));max-height:calc(100vh - 110px);overflow:auto;font-size:13px;background:#14181cee;z-index:3}#direct.ouvert{display:block}#direct ul{margin:4px 0 8px;padding-left:18px}
+#viseur,#canon{position:fixed;left:50%;top:50%;pointer-events:none}#viseur{width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #0009}
+#canon{width:26px;height:26px;margin:-15px;border:2px solid #ffd23f;border-radius:50%;box-shadow:0 0 0 1px #0008,inset 0 0 0 1px #0008}#canon.pret{border-color:#7dff9a}#canon.bloque{border-color:#ff5d4d;border-style:dashed}
+#charge{position:fixed;left:50%;bottom:calc(18px + var(--b));width:150px;margin-left:-75px;height:7px;border-radius:4px;background:#14181cb8;overflow:hidden}#charge i{display:block;height:100%;width:100%;background:#ffd23f;transform-origin:left}
+.doigt{display:none}.tactile .doigt{display:block}
+#tirer,#viser{position:fixed;border-radius:50%;padding:0;font-size:14px}#tirer{width:88px;height:88px;right:calc(22px + var(--d));bottom:calc(30px + var(--b));background:#b5381fd0}#viser{width:72px;height:72px;right:calc(122px + var(--d));bottom:calc(22px + var(--b))}.appuye{outline:3px solid #ffd23f}
+#manette{position:fixed;display:none;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;background:#fff2;border:2px solid #fff6;pointer-events:none}#manette i{position:absolute;left:36px;top:36px;width:52px;height:52px;border-radius:50%;background:#fff9}
+#accueil{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#1d2126d8;z-index:5;text-align:center;touch-action:none}#accueil div{max-width:560px;padding:20px}#accueil h1{font-size:26px;margin:0 0 10px}#accueil button{font-size:18px;margin-top:14px;padding:12px 26px;background:#b5381f}
+@media (orientation:portrait){#haut{flex-direction:column;align-items:flex-end}#direct{top:calc(118px + var(--h))}#charge{left:calc(18px + var(--g));margin:0}}
+#charge{left:50%;bottom:auto;top:calc(50% + 46px);width:110px;margin-left:-55px;height:6px}
+#vie{position:fixed;left:50%;top:calc(50% + 56px);width:110px;margin-left:-55px;height:6px;border-radius:4px;background:#14181cb8;overflow:hidden}#vie i{display:block;height:100%;background:#7dff9a;transform-origin:left}#vie.moyen i{background:#ffb43f}#vie.bas i{background:#ff5d4d}
+#alerte{position:fixed;left:50%;top:calc(50% + 68px);transform:translateX(-50%);font-weight:600;font-size:14px;color:#ffb43f;text-shadow:0 1px 3px #000;white-space:nowrap}
+#marque{position:fixed;left:50%;top:calc(50% - 74px);transform:translateX(-50%);font-weight:700;font-size:17px;text-shadow:0 1px 4px #000;opacity:0;white-space:nowrap}
+#fleche{position:fixed;left:50%;top:50%;width:0;height:0;opacity:0;pointer-events:none}#fleche i{position:absolute;left:-17px;top:-122px;border:17px solid transparent;border-top:0;border-bottom:26px solid #ff3b2f;filter:drop-shadow(0 0 3px #000)}
+#radar{inset:auto;position:fixed;left:calc(12px + var(--g));bottom:calc(12px + var(--b));width:176px;height:176px;border-radius:50%;pointer-events:none}
+.tactile #radar{inset:auto;right:calc(10px + var(--d));top:calc(10px + var(--h));width:128px;height:128px}
+#etat{line-height:1.3}#etat b{font-size:20px}#haut{left:calc(12px + var(--g));right:auto;top:calc(104px + var(--h))}#haut button{font-size:14px;padding:6px 11px}
+.niveaux{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#accueil .niveaux button{font-size:15px;padding:8px 16px;background:#14181c}#accueil .niveaux button.choisi{background:#4d5b33;border-color:#fff7e6}
+#bilan{font-size:17px;line-height:1.6}#viseur,#canon,#charge,#vie,#alerte,#marque,#fleche{z-index:1}.repos :is(#viseur,#canon,#charge,#vie,#alerte,#marque,#fleche){display:none!important}
+@media (orientation:portrait){#charge{left:50%;margin-left:-55px}#haut{flex-direction:row}}
+@media (max-height:460px){#accueil h1{font-size:22px}#accueil p{margin:6px 0}#accueil button{margin-top:6px}#haut{top:calc(12px + var(--h));left:calc(200px + var(--g))}}
+</style>
+<script type="importmap">{"imports":{"three":"../three/build/three.module.js","three/addons/":"../three/examples/jsm/"}}</script></head>
+<body class="repos"><div id="viseur"></div><div id="canon"></div><div id="charge"><i></i></div><div id="vie"><i></i></div><div id="alerte"></div><div id="marque"></div><div id="fleche"><i></i></div>
+<div id="etat" class="plaque"><b id="pv">130</b> de vie<br>Ennemis restants : <b id="reste">5</b><br><span id="vit">0</span> km/h, <span id="ips">0</span> images/s</div>
+<div id="haut"><button id="son">Son : oui</button><button id="recommencer">Recommencer</button></div><canvas id="radar" width="352" height="352"></canvas>
+<div id="manette"><i></i></div><button id="viser" class="doigt">Viser</button><button id="tirer" class="doigt">Tirer</button>
+<div id="accueil"><div><h1 id="titre">Combat de tanks</h1><p id="bilan">Détruisez 5 tanks couleur sable. Premier jet, pas fini.</p><p id="aide"></p><p id="attente">Chargement de la ville et des tanks…</p><div class="niveaux" id="niveaux"><button data-n="facile">Facile</button><button data-n="normal">Normal</button><button data-n="difficile">Difficile</button></div><button id="jouer" style="display:none">Jouer</button></div></div>
+<script type="module" src="./jeu.js"></script></body></html>

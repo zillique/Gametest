@@ -28,12 +28,12 @@ export function creeSons(ctx, B, { hasard = Math.random } = {}) {
   };
 }
 // Son de la page : démarre au toucher de « Jouer », se tait quand la page est cachée, bouton « Son ». Une panne de son n'arrête jamais le jeu.
-export function creeSonsPage(bouton) {
+export function creeSonsPage(bouton, dossier) {   // dossier : celui des sons, si la page n'est pas dans conduite/
   let ctx = null, X = null, veut = true, etat = 'attente'; try { veut = localStorage.getItem('tanks-son') !== 'non'; } catch {}
   const montre = () => { bouton.textContent = veut ? 'Son : oui' : 'Son : non'; bouton.setAttribute('aria-pressed', veut); }, regle = () => { if (!ctx) return; veut && !document.hidden ? ctx.resume().catch(() => {}) : ctx.suspend().catch(() => {}); };
   bouton.onclick = () => { veut = !veut; try { localStorage.setItem('tanks-son', veut ? 'oui' : 'non'); } catch {} montre(); if (veut) o.demarre(); regle(); bouton.blur(); }; document.addEventListener('visibilitychange', regle); addEventListener('pointerdown', () => { if (ctx && ctx.state !== 'running') regle(); }, true); montre();
   const o = { get etat() { return etat; }, get ctx() { return ctx; }, get sons() { return X; },
-    async demarre() { if (ctx || !veut) return; try { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {} ctx = new (window.AudioContext || window.webkitAudioContext)(); regle(); X = creeSons(ctx, await chargeSons(ctx)); etat = 'pret'; } catch (e) { etat = 'panne : ' + e.message; console.warn('son', e.message); } },
+    async demarre() { if (ctx || !veut) return; try { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {} ctx = new (window.AudioContext || window.webkitAudioContext)(); regle(); X = creeSons(ctx, await chargeSons(ctx, dossier)); etat = 'pret'; } catch (e) { etat = 'panne : ' + e.message; console.warn('son', e.message); } },
     maj(e, k) { if (!X) return; if (ctx.state === 'running') X.maj(ctx.currentTime, e, k); else X.silence(e); }, recommence() { X?.stop(); } };
   return o;
 }

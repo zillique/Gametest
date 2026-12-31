@@ -48,13 +48,16 @@ export function creePhysique(monde, { x = 0, z = 0, cap = 0, elevMin = () => -8,
   const s = { x, z, cap, v: 0, w: 0, a: 0, y: 0, tang: 0, roul: 0, vy: 0, vt: 0, vr: 0, ctang: 0, croul: 0, vct: 0, vcr: 0, tourelle: cap, elev: 0, avance: [0, 0], dz: [Array(7).fill(0), Array(7).fill(0)], recul: 0, tir: -99, sens: 0, arret: 1, touche: false, canonBloque: false, n: 0 };
   const eMin = q => { const a = (q.tourelle - q.cap) / DEG; return elevMin(a) * DEG; };
 
+  // Branchements du combat, sans effet quand ils ne servent pas. S.mobile : morceau d'un autre tank, que le canon ne traverse jamais, et dont un tube baisse peut toucher la caisse.
+  // monde.effacement : le meme monde sans les objets que le tank va renverser. reglages.quand(s) : dit a quels pas refaire l'effacement, au lieu de tous les 4 pas et a chaque changement de commande.
+  const E = monde.effacement || monde;
   // --- contacts d'une position : caisse, arriere de la tourelle, tube a sa vraie hauteur
   function contacts(q, voisins, quoi = 3) {
-    if (q.passe) quoi &= 1;   // la tourelle revient vers la vue a travers un obstacle : voir retour()
+    if (q.passe && !(voisins = voisins.filter(S => S.mobile || (quoi & 1 && !S.bas))).some(S => S.mobile)) quoi &= 1;   // la tourelle revient vers la vue a travers un obstacle : voir retour()
     const l = [], ux = Math.sin(q.cap), uz = Math.cos(q.cap); let H, T, C;
-    if (quoi & 1) { H = rect(q.x, q.z, ux, uz, G.long, G.large); for (const S of voisins) { if (S.bas) continue; const c = rencontre(H, S); if (c && S.pied && q.foule) c.prof -= .08; if (c && c.prof > 0) { c.S = S; l.push(c); } } }
+    if (quoi & 1) { H = rect(q.x, q.z, ux, uz, G.long, G.large); for (const S of voisins) { if (S.bas && !(S.mobile && S.bas < q.y + 1.45)) continue; const c = rencontre(H, S); if (c && S.pied && q.foule) c.prof -= .08; if (c && c.prof > 0) { c.S = S; l.push(c); } } }
     if (quoi & 2) { const tx = Math.sin(q.tourelle), tz = Math.cos(q.tourelle); T = rect(q.x - tx * 1.75, q.z - tz * 1.75, tx, tz, 1.1, 1.3); const { o, b } = axeCanon(q), dx = b[0] - o[0], dz = b[2] - o[2], L = Math.hypot(dx, dz), hx = dx / L, hz = dz / L, bas = q.y - .05;
-      for (const S of voisins) { let c = S.h > bas + 1.6 && !(S.bas > bas + 2.75) ? rencontre(T, S) : null; if (c) { c.S = S; c.haut = 1; l.push(c); }
+      for (const S of voisins) { if (q.passe && !S.mobile) continue; let c = S.h > bas + 1.6 && !(S.bas > bas + 2.75) ? rencontre(T, S) : null; if (c) { c.S = S; c.haut = 1; l.push(c); }
         let t0 = 0, t1 = 1; const y0 = o[1], y1 = b[1], couvre = (h, sens) => { const e0 = (y0 - h) * sens - G.tube, e1 = (y1 - h) * sens - G.tube; if (Math.min(e0, e1) >= 0) return false; if (e0 >= 0) t0 = Math.max(t0, e0 / (e0 - e1)); else if (e1 >= 0) t1 = Math.min(t1, e0 / (e0 - e1)); return true; };   // morceau du tube a la hauteur de l'objet
         if (!couvre(S.h, 1) || (S.bas && !couvre(S.bas, -1)) || t0 >= t1) continue;
         C = rect(o[0] + dx * (t0 + t1) / 2, o[2] + dz * (t0 + t1) / 2, hx, hz, L * (t1 - t0) / 2 + .02, G.tube); c = rencontre(C, S); if (c) { c.S = S; c.haut = 1; l.push(c); } } }
@@ -78,7 +81,7 @@ export function creePhysique(monde, { x = 0, z = 0, cap = 0, elevMin = () => -8,
   const copie = () => ({ ...s, avance: [...s.avance], dz: s.dz.map(l => [...l]) }); let avant = copie(); const POSE = ['x', 'z', 'cap', 'tourelle', 'elev', 'y', 'tang', 'roul', 'ctang', 'croul'], trace = [], murs = {};
   const ACC = v => G.accel * (1 - G.essouffle * borne(v / G.vmax, 0, 1));
 
-  const prevoir = creeEffacement(monde, G); let vue = null, haute = false, man = null, essaiMan = 0, degage = 0, dernier = -99, fx = { x: 1e9 }, inverse = null, der = 0, tours = 0, deg = false, L = { k: '', x: 0, z: 0, c: 0, t: 0, n: 0, d: 0 }, fait = 0, cle = '';
+  const prevoir = creeEffacement(E, G); let vue = null, haute = false, man = null, essaiMan = 0, degage = 0, dernier = -99, fx = { x: 1e9 }, inverse = null, der = 0, tours = 0, deg = false, L = { k: '', x: 0, z: 0, c: 0, t: 0, n: 0, d: 0 }, fait = 0, cle = '';
 
   // coince, touche tenue : cherche de combien tourner la tourelle (et, s'il le faut, un petit biais de la caisse) pour que le tank reparte de 50 cm dans le sens demande.
   // Rend la suite de poses, toutes libres, ou null. Appele rarement.
@@ -115,7 +118,7 @@ export function creePhysique(monde, { x = 0, z = 0, cap = 0, elevMin = () => -8,
     const V = monde.autour(s.x, s.z, 7.2), q0 = { x: s.x, z: s.z, cap: s.cap };
     retour(d, gaz); s.touche = false; if (s.passe) { vue = null; haute = false; }
     // la tourelle regarde ou va le tank et s'efface devant ce que le canon toucherait ; le tank ne ralentit que si elle n'a pas le temps, et ne s'arrete que si aucune direction ne passe
-    { const n = Math.sign(gaz) + '/' + Math.sign(dir); if (!s.passe && !s.coupe && s.butT !== undefined && (Math.abs(s.v) > .05 || gaz) && !(s.sort > 0)) { if (!vue || n !== cle || s.n % 4 === 0) { cle = n; fait = 0; const o = { but, freine: but === 0 && gaz !== 0, dir, visT: s.butT, visE: s.butE || 0, suit: Math.sign(s.w) * Math.max(0, Math.min(Math.abs(s.w) * 1.2, (s.butV || 0) * Math.sign(s.w))) }, coque = (x, z, cap) => libre({ ...s, x, z, cap }, monde.autour(x, z, 4.2), 1); vue = prevoir(s, { ...o, seul: haute }, coque);
+    { const n = Math.sign(gaz) + '/' + Math.sign(dir); if (!s.passe && !s.coupe && s.butT !== undefined && (Math.abs(s.v) > .05 || gaz) && !(s.sort > 0)) { if (G.quand ? G.quand(s) : !vue || n !== cle || s.n % 4 === 0) { s.prevu = s.n; cle = n; fait = 0; const o = { but, freine: but === 0 && gaz !== 0, dir, visT: s.butT, visE: s.butE || 0, suit: Math.sign(s.w) * Math.max(0, Math.min(Math.abs(s.w) * 1.2, (s.butV || 0) * Math.sign(s.w))) }, coque = (x, z, cap) => libre({ ...s, x, z, cap }, E.autour(x, z, 4.2), 1); vue = prevoir(s, { ...o, seul: haute }, coque);
           if (haute && vue.lam >= .7) haute = false; else if (haute || !vue.passe) { const h = prevoir(s, { ...o, visE: G.elevMax, seul: true }, coque); haute = h.passe; if (haute) { if (s.elev < G.elevMax - .02) h.arret = Math.min(h.arret, vue.arret); h.gene = true; h.but ??= s.butT; h.elev = G.elevMax; vue = h; } } } } else { vue = null; haute = false; }
       s.efface = !!vue?.gene; if (vue && (vue.gene || vue.arret < 1e9) && !(s.fixe > .3)) { let l = Infinity; if (vue.lam < 1) l = Math.max(.6, vue.lam * (Math.abs(v0) + 2), Math.abs(v0) - (vue.lam > .6 ? 0 : vue.lam > .4 ? 3 : G.frein) * d); if (vue.arret < 1e9) l = Math.min(l, Math.max(0, (vue.arret - fait - .1) / .3)); l = Math.max(l, Math.abs(v0) - Math.max(10, Math.abs(v0) / .2) * d); if (Math.abs(s.v) > l) { s.v = Math.sign(s.v) * l; s.a = 0; } } }
     // 3. relief et balancement : s'ils poussaient le canon dans un mur, ils attendent
