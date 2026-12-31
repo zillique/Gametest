@@ -79,6 +79,8 @@
 - Cul-de-lampe de V4 à travers le store (31/12/2026) : le contrôle des formes ne comptait pas les toiles. Contrôle : les stores font partie des formes solides contrôlées.
 - Vitre de la lanterne de V2 qui montre un morceau d'enseigne, « IE » (31/12/2026) : mauvaise zone de l'image commune. Contrôle : gros plan de chaque petit objet à moins de 1 m.
 - Bouts de guirlande qui percent les poutres de V1 et V7 ou finissent contre un volet sans crochet (31/12/2026) : attaches placées sans tenir compte du relief des façades. Contrôle : distance de chaque fanion à la façade d'au moins 3 cm, et un crochet à chaque bout.
+- Attente trop longue avant de jouer, « Q35 jouable en 39 s peut être sur min tel » (31/12/2026) : à chaque ouverture, la page reprenait 18 photos d'ambiance et préparait 14 matières deux fois. Cause : seule la taille téléchargée était surveillée, jamais le temps de préparation. Contrôle : temps partie par partie sur une carte, et nombre de programmes de dessin (28 au lieu de 43 au téléphone).
+- Ombre d'une maison disparue pendant cette correction (31/12/2026) : l'ombre fixe était faite avec les seules maisons vues par la caméra. Contrôle : comparer avant et après depuis quatre endroits, dont un tourné vers une autre rue ; moins de 2 % de points changés de plus de 24 sur 255.
 
 ## Demande 14 (29/12/2026)
 « oui parfait. ne pas oublier, pour alleger que les précalcul seront fait et télécharger sur le guithub pour ne garder en calcu len corus de jeu que ce qui est mobile, comme nous l'avons vu »
