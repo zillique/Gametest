@@ -9,8 +9,10 @@ DEJA = {'V1': (29272, 5982, 1500), 'N1': (23226, 5978, 1262), 'A1': (21659, 5990
 MINI = {'neons': 16}   # points de lumiere par metre sous 15 m ; 12 partout ailleurs, 4 au-dessus
 MODELES = ('V1', 'N1', 'A1', 'R1', 'sol_sud')   # acceptes avant ces controles : leurs ecarts sont affiches, sans refuser le lot
 REDUCTION = ('mixte', 3.)   # lumiere reduite (demi.py), reglage montre au commanditaire et accepte le 30/12/2026 (« Q23 OUI ») : ecart sous 3 sur 255. Ne pas le relever sans son accord
-SERRE = {f'V{i}': .8 for i in range(1, 9)}   # reglage plus severe, lot par lot, quand l'image change plus que celle de R1
+SERRE = {f'V{i}': .8 for i in range(1, 9)} | {'V6': .4, 'V7': .6}   # reglage plus severe, lot par lot, quand l'image change plus que celle de R1
 ECART_6M = 7.8   # part des points de l'image, en %, changes de plus de 8 sur 255 a 6 m : celle de R1
+ECART_6M_ACCEPTE = {f'V{i}': 11.04 for i in range(2, 8)}   # exception accordee par le commanditaire le 31/12/2026 (« Q29 oui ») : ces six maisons seulement, 11,04 % au plus. Ne pas l'elargir sans son accord
+def ecart_permis(n, v): return round(v, 2) <= ECART_6M_ACCEPTE[n] if n in ECART_6M_ACCEPTE else round(v, 1) <= ECART_6M
 def bord(n, quartier, x0, z0, x1, z1):
     """rectangle a partir duquel se compte la distance ; un bord rentre jamais plus loin que le milieu"""
     m = ELOIGNE.get(n, MARGE[quartier]); a, b = max(m, (x0 - x1) / 2), max(m, (z0 - z1) / 2); return [round(float(v), 2) for v in (x0 - a, z0 - b, x1 + a, z1 + b)]

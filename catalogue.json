@@ -1,12 +1,17 @@
 [
  {
   "titre": "Tanks",
-  "texte": "Essais en cours : la ville est encore simplifiée. Premier jet du combat, non fini : détruisez 5 tanks couleur sable. Flèches et souris sur ordinateur, deux pouces sur téléphone.",
+  "texte": "Essais en cours. Combat, premier jet non fini : détruisez 5 tanks couleur sable, dans une ville simplifiée. Rue pilote : la vieille rue pavée est finie, le reste est encore simplifié. Flèches et souris sur ordinateur, deux pouces sur téléphone.",
   "credits": "jeux/tanks-essai-conduite/tank/CREDITS.md",
   "pages": [
    {
     "dossier": "jeux/tanks-combat-premier-jet",
     "nom": "Combat, premier jet",
+    "moteur": "Three.js"
+   },
+   {
+    "dossier": "jeux/tanks-rue-pilote",
+    "nom": "Rue pilote, décor calculé d'avance",
     "moteur": "Three.js"
    },
    {

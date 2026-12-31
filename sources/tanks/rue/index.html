@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Rue pilote</title><link rel="icon" href="data:,">
+<style>
+:root{--h:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--g:env(safe-area-inset-left,0px);--d:env(safe-area-inset-right,0px)}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d2126;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font:15px/1.35 system-ui,sans-serif;color:#fff7e6}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+.plaque{position:fixed;background:#14181cb8;border-radius:10px;padding:8px 12px}
+#etat{left:calc(12px + var(--g));top:calc(12px + var(--h));font-variant-numeric:tabular-nums}#etat b{font-size:22px}
+#haut{position:fixed;right:calc(12px + var(--d));top:calc(12px + var(--h));display:flex;gap:8px;align-items:flex-start}
+button{font:600 15px system-ui,sans-serif;color:#fff7e6;background:#14181cc8;border:1px solid #fff7e640;border-radius:10px;padding:10px 14px;min-height:44px;touch-action:none}
+#viseur,#canon{position:fixed;left:50%;top:50%;pointer-events:none}#viseur{width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #0009}
+#canon{width:26px;height:26px;margin:-15px;border:2px solid #ffd23f;border-radius:50%;box-shadow:0 0 0 1px #0008,inset 0 0 0 1px #0008}#canon.pret{border-color:#7dff9a}#canon.bloque{border-color:#ff5d4d;border-style:dashed}
+#charge{position:fixed;left:50%;bottom:calc(18px + var(--b));width:150px;margin-left:-75px;height:7px;border-radius:4px;background:#14181cb8;overflow:hidden}#charge i{display:block;height:100%;width:100%;background:#ffd23f;transform-origin:left}
+.doigt{display:none}.tactile .doigt{display:block}
+#tirer,#viser{position:fixed;border-radius:50%;padding:0;font-size:14px}#tirer{width:88px;height:88px;right:calc(22px + var(--d));bottom:calc(30px + var(--b));background:#b5381fd0}#viser{width:72px;height:72px;right:calc(122px + var(--d));bottom:calc(22px + var(--b))}.appuye{outline:3px solid #ffd23f}
+#manette{position:fixed;display:none;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;background:#fff2;border:2px solid #fff6;pointer-events:none}#manette i{position:absolute;left:36px;top:36px;width:52px;height:52px;border-radius:50%;background:#fff9}
+#accueil{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#1d2126d8;z-index:5;text-align:center;touch-action:none}#accueil>div{max-width:560px;padding:20px}#accueil h1{font-size:26px;margin:0 0 10px}#accueil button{font-size:18px;margin-top:14px;padding:12px 26px;background:#b5381f}
+@media (orientation:portrait){#haut{flex-direction:column;align-items:flex-end}#charge{left:calc(18px + var(--g));margin:0}}
+#barre{width:min(320px,70vw);height:10px;margin:14px auto 6px;border-radius:5px;background:#fff2;overflow:hidden}#barre i{display:block;height:100%;width:100%;background:#ffd23f;transform:scaleX(0);transform-origin:left}#attente{margin:0;font-variant-numeric:tabular-nums}
+@media (max-height:420px){#accueil>div{padding:8px 20px}#accueil h1{font-size:22px;margin-bottom:4px}#accueil p{margin:6px 0}}
+</style>
+<script>performance.setResourceTimingBufferSize(3000)</script>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script></head>
+<body><div id="viseur"></div><div id="canon"></div><div id="etat" class="plaque"><b id="vit">0</b> km/h<br><span id="ips">0</span> images/s<br><span id="mo">0,0</span> Mo</div>
+<div id="haut"><button id="son">Son : oui</button><button id="recommencer">Recommencer</button></div>
+<div id="charge"><i></i></div>
+<div id="manette"><i></i></div><button id="viser" class="doigt">Viser</button><button id="tirer" class="doigt">Tirer</button>
+<div id="accueil"><div><h1>Rue pilote</h1><p id="aide"></p><div id="barre"><i></i></div><p id="attente">Chargement</p><button id="jouer" style="display:none">Jouer</button></div></div>
+<script type="module" src="./rue.js"></script></body></html>

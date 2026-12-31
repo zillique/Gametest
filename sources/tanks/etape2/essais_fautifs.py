@@ -28,6 +28,14 @@ if SEUL in ('', 'controle'):   # A1 (le modele qui tient la regle de finesse) et
     essai('151 appels', 1, lambda J: J['sauts/appels.json']['pire'].update(ville=151)); essai('formes pas mesurees', 1, lambda J: J['formes/resultat.json'].pop('A2')); essai('une faute de forme', 1, lambda J: J['formes/resultat.json']['A2'].update(fautes=1)); essai('immeuble inconnu du plan', 1, lambda J: J['lots.json']['lots'].update(ZZ9=J['lots.json']['lots']['A2']))
     essai('7,9 % de points changes a 6 m par la reduction', 1, lambda J: J['sauts/reduction.json']['A2'].update(plus8=7.9)); essai('reduction pas regardee a 6 m', 1, lambda J: J['sauts/reduction.json'].pop('A2'))
     for nom, k in (('reduction plus forte, seuil 5', dict(seuil=5.)), ('lumiere refaite depuis la reduction', dict(lumiere=1))): choix(**k); essai(nom, 1, lambda J: None)
+    choix()
+    # exception de la question 29 : V2 a V7 seulement, 11,04 % au plus. On lit la ligne du lot, dans le vrai rapport du controle
+    for n, v, f in (('V4', 11.04, 0), ('V4', 11.1, 1), ('V8', 7.8, 0), ('V8', 7.9, 1), ('V1', 7.9, 1)):
+        J = copy.deepcopy(SAIN); J['lots.json']['lots'][n] = J['lots.json']['lots']['A2']; J['sauts/reduction.json'][n] = dict(plus8=v, vue=f'{n}_6m'); json_ = lambda: [json.dump(j, open(f'{B}/{k}', 'w')) for k, j in J.items()]; json_()
+        for q in ('choix', 'reduit'): shutil.copy(f'{B}/{q}_A2.npz', f'{B}/{q}_{n}.npz')
+        l = [l for l in subprocess.run([sys.executable, '-B', f'{ici}/controle.py', B], capture_output=True, text=True).stdout.split('\n') if l.startswith(f'{n} lumiere reduite')]; dit(f'controle, image a 6 m, {n} a {v} %', f, not l or l[0].split(') ')[-1].split('%')[-1].strip() != 'oui' and not l[0].endswith(' oui'))
+    # premier affichage : un livre plus lourd, puis un livre sans ses petites images de lumiere
+    os.remove(f'{B}/livre'); os.makedirs(f'{B}/livre'); LV = os.path.abspath(f'{PRIS}/livre'); [os.symlink(f'{LV}/{x}', f'{B}/livre/{x}') for x in os.listdir(LV)]; P_ = f'{B}/livre/ciel_doux.webp'; os.remove(P_); open(P_, 'wb').write(os.urandom(4000000)); essai('4 Mo de plus avant de jouer', 1, lambda J: None); os.remove(P_); os.symlink(f'{LV}/ciel_doux.webp', P_); os.remove(f'{B}/livre/page_0_a_512.ktx2'); essai('petite image de lumiere absente', 1, lambda J: None); shutil.rmtree(f'{B}/livre'); os.symlink(LV, f'{B}/livre')
     choix(); os.remove(f'{B}/choix_A2.npz'); essai('lumiere pas reduite', 1, lambda J: None); choix()
     Z = dict(np.load(f'{B}/scene.npz')); Z['A2_P'] = Z['A2_P'] * 1.5; np.savez(f'{B}/scene.npz', **Z); essai('lumiere de 8 points par metre', 1, lambda J: None)
 if SEUL in ('', 'budget'):

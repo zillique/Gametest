@@ -1,0 +1,13 @@
+// Le tir : lueur au bout du canon, fumee, poussiere a l'arrivee. Images rondes toutes faites, meme dessin que la page de conduite (conduite/essai.js, d'ou il ne peut pas etre importe).
+import * as THREE from 'three';
+export function creeTir(scene) {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, '#fff'); g.addColorStop(.35, '#fff9'); g.addColorStop(1, '#fff0'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); const rond = new THREE.CanvasTexture(c);
+  const bille = (couleur, add) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: rond, color: couleur, transparent: true, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending })); s.visible = false; s.renderOrder = 6; scene.add(s); return s; };
+  const lueur = [bille(new THREE.Color(9, 5, 1.8), true), bille(new THREE.Color(2.2, .9, .25), true)], fumee = Array.from({ length: 9 }, () => bille(0xcfc6b8)), eclat = bille(new THREE.Color(7, 4, 1.5), true), poudre = Array.from({ length: 7 }, () => bille(0xb8a78e)), tous = [...lueur, ...fumee, eclat, ...poudre], coup = { t: 99, b: null, d: null, p: null };
+  const f = (s, vu, p, l, o = 1) => { s.visible = vu; if (vu) { s.position.set(...p); s.scale.setScalar(l); s.material.opacity = o; } };
+  return { coup, montre(v) { for (const s of tous) s.visible = v; }, part(t, b, d, p) { Object.assign(coup, { t, b, d, p }); }, remet() { coup.t = 99; coup.b = coup.p = null; },
+    dessine(t) { const k = t - coup.t; if (!coup.b || k < 0 || k >= 2.6) { if (coup.b) { for (const s of tous) s.visible = false; } return; }
+      const a = u => coup.b.map((v, i) => v + coup.d[i] * u), e = Math.max(0, 1 - k / .13); f(lueur[0], e > 0, a(.5), 1.1 + k * 9, e); f(lueur[1], e > 0, a(.8), 3.4 + k * 14, e * .8);
+      fumee.forEach((s, i) => { const h = i * 2.399, q = a(.3 + (1 - Math.exp(-k * 5)) * (.5 + i * .42)), r = (1 - Math.exp(-k * 3)) * .55; q[0] += Math.cos(h) * r; q[1] += Math.sin(h) * r + k * .35; q[2] += Math.sin(h * 1.7) * r; f(s, k < 1.9, q, .5 + 1.5 * (1 - Math.exp(-k * 2.4)), .5 * Math.min(1, k * 16) * Math.max(0, 1 - k / 1.9) ** 1.5); });
+      const u = k - .06, g = Math.max(0, 1 - u / .16); f(eclat, !!coup.p && u > 0 && g > 0, coup.p, 2.4 + u * 10, g); poudre.forEach((s, i) => { const h = i * 2.399, r = 1 - Math.exp(-u * 3.2); f(s, !!coup.p && u > 0 && u < 2.3, coup.p && [coup.p[0] - coup.d[0] * r * 1.6 + Math.cos(h) * r * 1.3, coup.p[1] + .2 + r * (.5 + i % 3 * .5), coup.p[2] - coup.d[2] * r * 1.6 + Math.sin(h) * r * 1.3], .8 + r * 2.6, .55 * Math.max(0, 1 - u / 2.3) ** 1.4); }); } };
+}

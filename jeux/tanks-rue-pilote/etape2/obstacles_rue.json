@@ -1,0 +1,16 @@
+{
+ "note": "Obstacles solides de la rue des ruines que plan.json ne connait pas : centre au sol, tailles en metres (x, y, z), cap en degres",
+ "obstacles": [
+  {
+   "nom": "rails tordus",
+   "x": -30.5,
+   "z": -5.87,
+   "y": 0.0,
+   "lx": 2.5,
+   "ly": 1.35,
+   "lz": 1.1,
+   "cap": 0,
+   "solide": true
+  }
+ ]
+}
