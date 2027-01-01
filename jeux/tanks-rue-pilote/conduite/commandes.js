@@ -28,5 +28,5 @@ export function creeCommandes({ zone, manette, bouton, boutonTir, boutonVisee, c
   for (const n of ['touchstart', 'touchmove', 'gesturestart', 'dblclick']) on(document, n, e => { if (e.cancelable && !e.target.closest?.('button,a')) e.preventDefault(); }, { passive: false });
   cache();
   const a = n => [...tenues].some(c => TOUCHES[c] === n) ? 1 : 0;
-  return { zero, lis() { const tir = !!tirs || clic || !!a('tir') || [...doigts.values()].some(d => d.role === 'tir'); tirs = 0; return stick ? { avance: stick.av, tourne: stick.to, tir } : { avance: a('av') - a('ar'), tourne: a('g') - a('d'), tir }; }, get doigts() { return doigts.size; } };
+  return { zero, lis() { const tir = !!tirs || clic || !!a('tir') || [...doigts.values()].some(d => d.role === 'tir'); tirs = 0; return stick ? { avance: stick.av, tourne: stick.to, tir } : { avance: a('av') - a('ar'), tourne: a('g') - a('d'), tir }; }, get doigts() { return doigts.size; }, get tient() { return viseurs().length > 0; } };
 }

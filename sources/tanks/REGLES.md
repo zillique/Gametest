@@ -150,3 +150,17 @@
 « Q31 oui. Termine le jeu de tank, en priorité »
 - « Q31 oui » : l'essai du MetaHuman en entier est mis de côté jusqu'à ce qu'un projet en ait besoin.
 - Le jeu de tanks passe avant tout autre chantier. Deux travaux de front : la ville (rue pilote, puis les autres quartiers) et le combat (`FICHE-COMBAT.md`), dans des dossiers séparés.
+
+## Demande 25 (01/01/2027)
+« vue libre. et mets une direction assistée pour pouvoir tourner plus rapidement dans les virages car à pleine vitesse j'arrive toujours dans le mur d'en face. C'est un jeu d'arcade, de tir et pas un jeu où on doit apprendre à manœuvrer un tank. Éventuellement, si ce n'est pas trop lourd, fais intervenir aux grandes étapes un agent d'arcade pour qu'il évalue la jouabilité et le côté arcade justement et retour au créateur sur ce qui ne va pas. En gros mini gauntlet loop sur ce côté arcade, jouabilité et plaisir de jeu » (coquilles corrigées)
+- Q42 tranchée : vue libre au démarrage.
+- Direction assistée : `conduite/assiste.js`. Mesure : joueur simulé au clavier seul, pied au plancher, qui appuie trop tôt ou trop tard (`conduite/joueur-arcade.mjs`).
+- À chaque grande étape : un agent « arcade » neuf juge jouabilité et plaisir, puis retour au créateur. Petite boucle, peu de tours.
+
+### Erreur à ne pas refaire
+- « à pleine vitesse j'arrive toujours dans le mur d'en face » (01/01/2027) : le contrôle permettait 14 m d'élan dans un virage, en terrain vide, alors que les rues font environ 8 m de large. Contrôle : le joueur simulé fait les tours dans la vraie ville, au clavier seul ; il doit refuser l'ancienne conduite.
+
+## Demande 26 (01/01/2027)
+« désolé je t'ai dit une erreur, la direction assistée oui, mais cela fonctionne déjà bien, je n'avais pas compris qu'il fallait orienter le point blanc pour me diriger plus facilement. et à bien y réfléchir démarrage plutôt sur vue suit, peut-être plus pratique » (coquilles corrigées)
+- Démarrage sur « Vue : suit » (remplace Q42 ci-dessus). La direction assistée reste.
+- Il faut dire au joueur, dès l'accueil, que le tank va vers le point blanc.

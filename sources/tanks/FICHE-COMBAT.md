@@ -19,7 +19,7 @@ Fait sur la maquette ; la ville finie remplacera le décor ensuite, si elle resp
 
 ## Obus
 - Part de la bouche du canon (`axeCanon`), 300 m/s (r), chute de 9,8 m/s². Trajet avancé par pas de 1/60 s, coupé en segments : jamais de mur ni de tank traversé, à 30 comme à 120 images par seconde. Traînée lumineuse courte. Le repère suit le vrai trajet et le canon corrige la chute seul. Obus et vue traversent câbles, linge, fanions et feuillages.
-- Rechargement 5 s pour le joueur, comme aujourd'hui ; 7 s en facile, 6 en normal, 5 en difficile pour l'ennemi.
+- Rechargement 3 s pour le joueur ; 8 s en facile, 6 en normal, 5,5 en difficile pour l’ennemi (juge arcade, 01/01/2027 ; avant : 5, puis 7, 6 et 5 dans la fiche).
 - Le tir ami n'existe pas entre ennemis : l'obus s'arrête sur eux, sans dégât.
 
 ## Dégâts, les mêmes règles pour les deux camps

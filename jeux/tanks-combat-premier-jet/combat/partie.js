@@ -16,11 +16,11 @@
 // id : 0 pour le joueur, 1 a 5 pour les ennemis. cote : 0 gauche, 1 droite.
 import { PAS } from '../conduite/physique.js'; import { parcours, aDistance } from '../maquette/trajet.js'; import { hasard } from '../maquette/commun.js';
 import { creeArene, CAISSE, arrete } from './monde.js'; import { creeChemins } from './chemins.js'; import { creeObus, avance, prevois, corrige, normale } from './obus.js'; import { creeEnnemi, oeil } from './ennemi.js'; import { creeRadar } from './radar.js'; import { creeCassables, vaRenverser, SEUIL } from './cassables.js'; import { distanceA } from '../conduite/obstacles.js';
-export const MISSION = 5, RECHARGE = 5;
+export const MISSION = 5, RECHARGE = 3;
 // vie du joueur ; recharge de l'ennemi, en s ; visee : ecart au hasard, en degres ; seul : un seul ennemi tire a la fois.
 // Visee et recharge reglees pour les fourchettes de victoire du pilote moyen ; avec les valeurs de depart de la fiche (1,3 degre et 6 s en normal) il perdait 10 parties sur 10
-export const NIVEAUX = { facile: { vie: 160, recharge: 9, visee: 7, seul: true }, normal: { vie: 130, recharge: 8, visee: 5, seul: true }, difficile: { vie: 100, recharge: 7, visee: 4.5, seul: false } };
-const REPARE = 8, MONTRE = 1.1, PAUSE = 10, LENT = .3, RETOUR = 6, LOIN = 60, POUSSE = 5 / 3.6;
+export const NIVEAUX = { facile: { vie: 160, recharge: 8, visee: 7, seul: true }, normal: { vie: 130, recharge: 6, visee: 5, seul: true }, difficile: { vie: 100, recharge: 5.5, visee: 4.5, seul: false } };
+const REPARE = 8, MONTRE = 1.1, PAUSE = 10, LENT = .3, RETOUR = 3, LOIN = 60, POUSSE = 5 / 3.6;
 
 export function creePartie({ monde: M, plan, elevMin, graine = 1, niveau = 'normal', depart = null, vagues = true }) {
   M.remet(); const A = creeArene(M), casses = creeCassables(M), C = creeChemins(A, plan), N = NIVEAUX[niveau]; let tirage = 0; const h = hasard(graine), alea = () => { tirage++; return h(); };
