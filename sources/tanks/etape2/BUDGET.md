@@ -288,4 +288,4 @@ Soit 146 s par million de points avec la carte (30 pour le soleil sur les proces
 | Changement de détail | 1,11 % | 0,96 autour, 0,97 dans l'axe |
 | Images 512 contre 1024 | 1 sur 255 | **0,73 à 2,10, non tenu** : un peu plus flou, clarté égale à 0,23 près ; à faire juger (Q40) |
 
-Les ruines n'ont pas d'image de néons : au pire 0,63 % des points changent de plus de 8 sur 255. Les images sur la carte ne laissent que 0,6 Mo : le lot 3 doit d'abord libérer de la place.
+Les ruines n'ont pas d'image de néons (différence jugée invisible ; le relevé chiffré n'a pas été conservé). Les images sur la carte ne laissent que 0,6 Mo : le lot 3 doit d'abord libérer de la place.

@@ -112,3 +112,4 @@ Avis du commanditaire sur la vidéo de 20 s (31/12/2026) : « les sons de la vid
 - Essai à l'aveugle refait sur le rendu fini, dans la page de jeu : conforme (5 sur 10 au plus, seuil 6).
 - Pages de lumière tardives, rayon de soleil adouci de près : voir « Erreurs à ne pas refaire ». Solde Colab 111,14, aucune carte ouverte.
 - Suite : contrôleur neuf, mise en ligne de la rue, puis lot 3 (néons N2 à N11 et leur sol).
+- Contrôleur neuf : conforme, sauf R4 visible au départ avec une lumière unie (corrigé : sa page revient au départ, 14,94 Mo ; les pages 4 et 5 arrivent en fondu d'une seconde, `uArrive`) et la baignoire de R6 cachée par le mur vert (mineur, à faire avec la lumière du lot 3 : `etape2/r6.py`, la poser penchée sur le haut du mur, saillie de 20 cm au plus). Réserves sans blocage : balcon de R5 peu penché, pas de fronton sur R3. Les sept contrôles de la rue refaits : 0 non tenu. Rue remise en ligne.

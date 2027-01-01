@@ -13,6 +13,7 @@ for (const f of fs.readdirSync(L).filter(f => /^page_\d+_[abn]\.ktx2$/.test(f)).
   const mo = moy[f.at(-6)] ??= [0, 0, 0, 0, 0]; for (let i = 0; i < o.length; i += 4) if (o[i] + o[i + 1] + o[i + 2] > 12) { for (let c = 0; c < 4; c++) mo[c] += o[i + c]; mo[4]++; }
   const png = await sharp(o, { raw: { width: W2, height: H2, channels: 4 } }).png().toBuffer(), r = await encodeToKTX2(new Uint8Array(png), REGLAGE);
   fs.writeFileSync(path.join(S, f.replace('.ktx2', `_${W2}.ktx2`)), r); poids += r.length; n++; if (process.env.VOIR) fs.writeFileSync(path.join(S, f.replace('.ktx2', '.png')), png); }
-for (const k in moy) { const [r, v, b, a, c] = moy[k], W2 = 512, o = Buffer.alloc(W2 * W2 * 4), q = [r, v, b, a].map(x => Math.round(x / c)); for (let i = 0; i < o.length; i++) o[i] = q[i % 4];   // image unie de la clarte moyenne : tient la place des pages loin du depart (depart.json, tard)
+const uni = {}; for (const k in moy) { const [r, v, b, a, c] = moy[k], W2 = 512, o = Buffer.alloc(W2 * W2 * 4), q = uni[k] = [r, v, b, a].map(x => Math.round(x / c)); for (let i = 0; i < o.length; i++) o[i] = q[i % 4];   // image unie de la clarte moyenne : tient la place des pages loin du depart (depart.json, tard)
   const png = await sharp(o, { raw: { width: W2, height: W2, channels: 4 } }).png().toBuffer(), r2 = await encodeToKTX2(new Uint8Array(png), { ...REGLAGE }); fs.writeFileSync(path.join(S, `neutre_${k}_512.ktx2`), r2); poids += r2.length; n++; }
+{ const f = path.join(S, 'lots.json'), g = path.join(L, 'lots.json'), d = JSON.parse(fs.readFileSync(fs.existsSync(f) ? f : g)); d.uni = uni; fs.writeFileSync(f, JSON.stringify(d)); }   // la meme valeur en nombres, pour le fondu vers la vraie lumiere
 console.log(n, 'images,', (poids / 1e6).toFixed(2), 'Mo');
