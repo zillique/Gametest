@@ -1,0 +1,7 @@
+// Triangles, appels et images sur la carte pendant la conduite, camera du jeu, tout le circuit dans les deux sens. TROIS=... [LIVRE=...] node rue/triangles.cjs [pas en m] [tactile]
+const { ouvrir } = require('./serveur.cjs'), [pas = 4, mode] = process.argv.slice(2);
+(async () => { const o = await ouvrir(480, 270, '?fixe&simple&photos=200' + (mode === 'tactile' ? '&tactile' : ''));
+  const r = await o.pg.evaluate(async pas => { const p = essai.laSuite(); let u = 1; while (!essai.fini) { essai.dessine(u += .02); await new Promise(r => setTimeout(r, 5)); } await p; const t = essai.parcours(essai.plan.trajets.circuit), L = []; essai.regarde(null);
+    for (const sens of [0, Math.PI]) for (let d = 0; d < t.longueur; d += pas) { const q = essai.aDistance(t, d); essai.P.place(q.x, q.z, q.cap + sens); essai.C.place(q.cap + sens); for (let i = 0; i < 40; i++) essai.avance(1 / 60, { avance: 0, tourne: 0 }, 1); essai.dessine(); const b = essai.bilan(); L.push([b.triangles, b.appels, Math.round(d), sens ? 'retour' : 'aller', +essai.camera.position.x.toFixed(1), +essai.camera.position.z.toFixed(1)]); }
+    L.sort((a, b) => b[0] - a[0]); const m = essai.memoire(); return { vues: L.length, au_dessus: L.filter(q => q[0] > 6e5).length, pires: L.slice(0, 5), median: L[L.length >> 1][0], memoire: Object.fromEntries(Object.entries(m).map(([k, v]) => [k, +v.toFixed(1)])) }; }, +pas);
+  console.log(JSON.stringify(r, null, 1)); await o.fermer(); process.exit(); })();

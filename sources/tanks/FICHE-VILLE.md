@@ -248,7 +248,7 @@ Un quartier à la fois. Chaque lot suit le même chemin : modèles, contrôle de
 
 | Point | Seuil | Programme |
 |---|---|---|
-| Changement de détail | 1,11 % au plus, tour complet tous les 15° à 31 et 76 m, et dans l'axe de la rue tous les mètres | `tour.cjs`, `axe.cjs` |
+| Changement de détail | 1,11 % au plus, tour complet tous les 15° à la distance de chaque lot (`limites.py` : 25-28 et 50-55 m en général ; A1 72-79 ; R1 29-33 ; ruines 26-29 et 50-55), et dans l'axe de la rue tous les mètres | `tour.cjs`, `axe.cjs` |
 | Images de 512 contre 1024 | quatre vues, écart moyen de 1 sur 255 au plus | `prises.cjs` avec et sans `taille=512` |
 | Lumière réduite | points gardés notés ; à 6 m, 7,8 % au plus des points de l'image changés de plus de 8 sur 255 (valeur de R1) | `demi.py`, `ecart.py`, `controle.py` |
 | Lumière | aucune fuite : regarder chaque joint mur et sol, mur et toit, à 2 m | `prises.cjs` |

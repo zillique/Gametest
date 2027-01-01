@@ -41,7 +41,7 @@ for x, z in pts:
             if not any(abs((g - cap + 180) % 360 - 180) < VUE / 2 for g in V): continue
             q = tout[i]
             if i >= NB + len(OUVRAGES): lo += q[3][0]; continue
-            k = 0 if D[i] < SEUILS[0][1] else 1 if D[i] < SEUILS[1][1] else 2; T[k] += q[3][k]; N[k] += 1; Q[k].add(q[0]['quartier'])
+            SE = seuils(q[0].get('id', '')); k = 0 if D[i] < SE[0][1] else 1 if D[i] < SE[1][1] else 2; T[k] += q[3][k]; N[k] += 1; Q[k].add(q[0]['quartier'])
         ob = 0; types = set()
         for k_, n, q in OB:
             d = math.dist((x, z), q); k = 0 if d < 20 else 1 if d < 50 else 2

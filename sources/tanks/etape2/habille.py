@@ -49,7 +49,7 @@ for lot in [] if sys.argv[2:] == ['pages'] else sys.argv[2:] or [str(q) for q in
     A[..., :3] *= (np.clip(li / fl, .3, 1.15) ** .7)[..., None]
     if len(D[f'{lot}_u']): l_ = A[..., :3] @ [.2126, .7152, .0722]; A[..., :3] *= np.minimum(np.sqrt(l_ ** 2 + .20 ** 2) / np.maximum(l_, .02), 5)[..., None]   # maison ouverte : l'oeil s'habitue au fond des pieces, leurs papiers doivent se lire depuis la rue
     if lot in ('R1', 'sol_ouest'): A *= pied(lot)[..., None]
-    NE = A[..., 4:]; NE = NE * 0 if lot in ('R1', 'sol_ouest') or lot.startswith('debris') else NE   # rue des ruines : les neons de l'autre bout de la place y valent en moyenne 0,5 % de la lumiere du jour (mesure a 400 passages) ; leur image ne pesait que du grain, 0,9 Mo
+    NE = A[..., 4:]; NE = NE * 0 if lot[0] == 'R' or lot == 'sol_ouest' or lot.startswith('debris') else NE   # rue des ruines : les neons de l'autre bout de la place y valent en moyenne 0,5 % de la lumiere du jour (mesure a 400 passages) ; leur image ne pesait que du grain, 0,9 Mo ; R2 a R6 : 0,1 a 1,2 % de la lumiere qui rebondit (01/01/2027)
     ig, so = np.maximum(A[..., :3], 0), np.clip(A[..., 3], 0, 1); mx = MAX; Image.fromarray((np.dstack([np.sqrt(np.clip(NE / MAXN, 0, 1)), np.ones((H, W))]) * 255 + .5).astype(np.uint8)).save(f'{S}/lum_{lot}_n.png')
     P, N, x, y = D[f'{lot}_P'], D[f'{lot}_N'], D[f'{lot}_x'], D[f'{lot}_y']; h = P[:, 0] * 1. + P[:, 2] * 1.; mur = np.abs(N[:, 1]) < .4; sale = np.zeros(len(P)); mou = np.zeros(len(P))
     vert = P[:, 1]; n1, n2 = fbm(h, vert), fbm(h * .3 + 3, vert * .3)
@@ -81,6 +81,7 @@ for lot in [] if sys.argv[2:] == ['pages'] else sys.argv[2:] or [str(q) for q in
 json.dump(J, open(f, 'w'))
 # une seule image par page de 1024 : tous les lots de la page y ont leur bande
 pl = json.load(open(f'{S}/lots.json')); T_ = pl['page']
+AVEC = 0   # les dernieres pages sans aucun neon n'ont pas d'image de neons (4 Mo de moins sur la carte) ; leur nombre de pages AVEC est ecrit dans lots.json
 for g in range(pl.get('pages', 1)):
     for k in 'abn':
         im = Image.new('RGBA', (T_, T_), dict(a=(128, 128, 128, 128), b=(0, 40, 0, 128), n=(0, 0, 0, 255))[k])
@@ -88,3 +89,6 @@ for g in range(pl.get('pages', 1)):
             for j, (pg, y, h) in enumerate(zip(o.get('pages', [o['page']]), o.get('ys', [o['y']]), o.get('hs', [o['h']]))):   # une tranche par page
                 if pg == g: l_ = demi.range_(S, n, k) if os.path.exists(f'{S}/reduit_{n}.npz') else Image.open(f'{S}/lum_{n}_{k}.png'); im.paste(l_.crop((0, j * T_, l_.width, j * T_ + h)), (0, y))
         im.save(f'{S}/page_{g}_{k}.png')
+        if k == 'n' and np.asarray(im)[..., :3].max() > 0: AVEC = g + 1
+for g in range(AVEC, pl.get('pages', 1)): os.remove(f'{S}/page_{g}_n.png')
+pl['neons'] = AVEC; json.dump(pl, open(f'{S}/lots.json', 'w')); print('pages de lumiere', pl.get('pages', 1), ', avec neons', AVEC)

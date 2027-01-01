@@ -274,3 +274,18 @@ Soit 146 s par million de points avec la carte (30 pour le soleil sur les proces
 - **À ajouter** : la recherche des points cachés, environ 1 h 15 sur 2 processeurs, à faire avant.
 - **Ce que l'estimation ne sait pas** : elle suppose que le temps par point reste le même. Une ville finie a beaucoup plus de triangles, donc des rayons un peu plus lents. La mémoire n'a pas été mesurée sur la carte. Il faudra envoyer la ville par quartier, avec les voisins, et garder chaque lot dès qu'il est fini.
 - **Pas encore possible pour la ville entière** : seuls V1, N1, A1, R1 et deux rues sont modelés.
+
+## Après les ruines R2 à R6 (01/01/2027)
+
+| | Limite | Mesuré |
+|---|---|---|
+| Appels, triangles, matières | 150, 600 000, 24 | 56, 563 126, 19 |
+| Images sur la carte | 200 Mo | 199,4 ordinateur, 161,1 téléphone |
+| Avant de jouer | 15 Mo | 14,59 |
+| Tout téléchargé | 150 et 90 Mo | 49,8 et 31,9 |
+| Lumière réduite, ruines à 6 m | 7,8 % | 7,32 au plus (R1) |
+| Lumière réduite, V2 à V7 | 11,04 % | 10,36 au plus |
+| Changement de détail | 1,11 % | 0,96 autour, 0,97 dans l'axe |
+| Images 512 contre 1024 | 1 sur 255 | **0,73 à 2,10, non tenu** : un peu plus flou, clarté égale à 0,23 près ; à faire juger (Q40) |
+
+Les ruines n'ont pas d'image de néons : au pire 0,63 % des points changent de plus de 8 sur 255. Les images sur la carte ne laissent que 0,6 Mo : le lot 3 doit d'abord libérer de la place.

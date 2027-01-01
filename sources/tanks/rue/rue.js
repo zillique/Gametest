@@ -5,7 +5,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { KTX2Lo
 import { chargeTank } from '../tank/tank.js';
 import { creeMonde } from '../conduite/obstacles.js'; import { creePhysique, creeHorloge, axeCanon, PAS } from '../conduite/physique.js'; import { creeCamera, pointCanon } from '../conduite/camera.js'; import { creeCommandes } from '../conduite/commandes.js'; import { creeFondu } from '../conduite/fondu.js'; import { creeSonsPage } from '../conduite/sons.js';
 import { parcours, aDistance } from '../maquette/trajet.js'; import { versSoleil } from '../maquette/commun.js';
-import { fabrique, LUMIERE, COUCHES, OCTO } from '../etape2/matiere.js'; import { Ville, tableau, Agrandit } from '../etape2/ville.js';
+import { fabrique, nomsPages, LUMIERE, COUCHES, OCTO } from '../etape2/matiere.js'; import { Ville, tableau, Agrandit } from '../etape2/ville.js';
 import { construisAutour, LOIN } from './autour.js'; import { creeMasque } from './masque.js'; import { creeTir } from './tir.js'; import { creeFinitions, couleurDirecte } from './finitions.js';
 
 const $ = i => document.getElementById(i), args = new URLSearchParams(location.search), fixe = args.has('fixe'), tactile = args.has('tactile') || matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0 && !matchMedia('(pointer: fine)').matches, simple = args.has('simple') || (tactile && !args.has('beau'));
@@ -34,19 +34,21 @@ R.domElement.addEventListener('webglcontextrestored', () => location.reload());
 // ---- chargement : tout ce qu'il faut pour le premier affichage, en meme temps. La liste des lots charges finement d'entree est dans depart.json, lue aussi par etape2/controle.py
 const ktx = new KTX2Loader().setTranscoderPath('/three/examples/jsm/libs/basis/').detectSupport(R), glb = new GLTFLoader().setKTX2Loader(ktx).setMeshoptDecoder(MeshoptDecoder), photo = n => ktx.loadAsync(`${LIVRE}${n}.ktx2`), TK = '../tank/livre/';
 const [plan, saillies, groupes, reperes, tankInfos, cielM, infos, lots, plus] = await Promise.all(['../maquette/plan.json', '../conduite/saillies.json', '../conduite/groupes.json', TK + 'reperes.json', TK + 'infos.json', LIVRE + 'ciel.json', LIVRE + 'matieres.json', LIVRE + 'lots.json', '../etape2/obstacles_rue.json'].map(json)); plan.rail.bout_tordu = false;
-const RELIEFS = COUCHES.filter(n => infos[n]), PAGES = Array.from({ length: lots.pages ?? 1 }, (_, p) => ['a', 'b', 'n'].map(k => `page_${p}_${k}`)).flat(), NOMS = Object.keys(lots.lots);
+const RELIEFS = COUCHES.filter(n => infos[n]), PAGES = nomsPages(lots), TARD = args.has('cuire') ? [] : PAGES.filter(n => depart.tard.includes(+n.split('_')[1])), NOMS = Object.keys(lots.lots);
 // ciel range en racine carree dans une image legere (comme etape2/essai.js). Celui que l'on voit reste une image : il est pose sur une sphere, sans la grande copie en cube que ferait three
 const ouvreCiel = async n => createImageBitmap(await (await fetch(`${LIVRE}${n}.webp`)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
 const cielDoux = async n => { const i = await ouvreCiel(n), k = document.createElement('canvas'); k.width = i.width; k.height = i.height; const g = k.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0); const p = g.getImageData(0, 0, k.width, k.height).data, d = new Uint16Array(p.length), t = Uint16Array.from({ length: 256 }, (_, v) => THREE.DataUtils.toHalfFloat((v / 255) ** 2 * cielM[n])), un = THREE.DataUtils.toHalfFloat(1), w = k.width * 4; for (let y = 0, h = k.height; y < h; y++) for (let x = 0; x < w; x++) d[(h - 1 - y) * w + x] = x % 4 === 3 ? un : t[p[y * w + x]]; const o = new THREE.DataTexture(d, k.width, k.height, THREE.RGBAFormat, THREE.HalfFloatType); o.magFilter = o.minFilter = THREE.LinearFilter; o.mapping = THREE.EquirectangularReflectionMapping; o.needsUpdate = true; k.width = 1; return o; };
 const partage = { uPrecalcule: { value: 1 }, uNeon: { value: 1 }, uArgile: { value: 0 } }, garde = {}, enMeme = l => Promise.all(l.map(photo));
+// pages de lumiere des quartiers loin du depart (depart.tard) : une image unie, de la clarte moyenne, tient leur place ; la vraie arrive en tete de laSuite
+const pagesDepart = async () => { const unies = {}; return Promise.all(PAGES.map(n => { const k = n.slice(-1); return TARD.includes(n) ? unies[k] ??= photo(`neutre_${k}_512`) : photo(`${n}_512`); })); };
 let ville; const charge = async n => (await glb.loadAsync(`${LIVRE}${n}.glb`)).scene, brut = async n => (await fetch(`${LIVRE}${n}.bin`)).arrayBuffer();
 // les fichiers de formes partent tout de suite ; Ville les relira dans l'ordre
 const finesse0 = n => depart.fins.includes(n) ? 0 : 1, promis = {}; for (const n of NOMS) { promis[n + '.bin'] = brut(n); for (let k = lots.lots[n].triangles.length - 1; k >= Math.min(finesse0(n), lots.lots[n].triangles.length - 1); k--) promis[`${n}_${k}`] = charge(`${n}_${k}`); } promis.communs = charge('communs'); const prend = (n, f) => { const q = promis[n]; delete promis[n]; return q ?? f(); };
-const [ciel, clair, lC, lR, lL, lF, T] = await Promise.all([ouvreCiel('ciel_vu'), cielDoux('ciel_doux'), enMeme(COUCHES.map(n => `${n}_c_512`)), enMeme(RELIEFS.map(n => `${n}_n_256`)), enMeme(PAGES.map(n => `${n}_512`)), enMeme(lots.sondes.map(s => `reflet_${s.nom}_256`)), chargeTank({ glb, ktx, base: TK, reperes, infos: tankInfos, peinture: 'kaki' }), ...Object.values(promis)]);
+const [ciel, clair, lC, lR, lL, lF, T] = await Promise.all([ouvreCiel('ciel_vu'), cielDoux('ciel_doux'), enMeme(COUCHES.map(n => `${n}_c_512`)), enMeme(RELIEFS.map(n => `${n}_n_256`)), pagesDepart(), enMeme(lots.sondes.map(s => `reflet_${s.nom}_256`)), chargeTank({ glb, ktx, base: TK, reperes, infos: tankInfos, peinture: 'kaki' }), ...Object.values(promis)]);
 etape = 1; clearInterval(suivi); montre(); $('attente').textContent = 'Préparation de la rue'; const souffle = () => new Promise(o => setTimeout(o, 20)); await souffle();
 
 // ---- images. Telephone : 512 au plus, les places des images plus grandes ne sont meme pas gardees
-const couleurs = tableau(lC, true, true, tactile ? 0 : 1), reliefs = tableau(lR, true, false, tactile ? 1 : 2), lumieres = tableau(lL, false, false, 1), reflets = tableau(lF, false, false, tactile ? 0 : 1);
+const couleurs = tableau(lC, true, true, tactile ? 0 : 1), reliefs = tableau(lR, true, false, tactile ? 1 : 2), lumieres = Object.assign(tableau(lL, false, false, 1), { avec: lots.neons }), reflets = tableau(lF, false, false, tactile ? 0 : 1);
 const grand = new Agrandit(R, [{ texture: lumieres, noms: PAGES }, { texture: reliefs, vides: tactile ? 1 : 2, noms: RELIEFS.map(n => `${n}_n_${tactile ? 512 : 1024}`) }, ...(tactile ? [] : [{ texture: couleurs, noms: COUCHES.map(n => `${n}_c_1024`) }, { texture: reflets, noms: lots.sondes.map(s => `reflet_${s.nom}_512`) }])]);
 
 // ---- scene
@@ -115,7 +117,7 @@ const canon = $('canon'), vis = $('viseur'), barre = $('charge').firstElementChi
 const recommencer = () => { com.zero(); bruit.recommence(); P.place(DEPART.x, DEPART.z, DEPART.cap); C.place(DEPART.cap); fondu.remet(); tirs.remet(); tir = P.etat.tir; vu = P.entre(1); }; $('recommencer').onclick = e => { recommencer(); e.currentTarget.blur(); };
 
 // ---- la suite, derriere, sans bloquer : lumiere fine, puis les formes fines des lots les plus proches du tank, puis les grandes images. Chaque arrivee se fond en 0,3 s (formes) ou 2 s (images)
-let fini = false; async function laSuite() { const g = grand.commence(photo), reste = NOMS.flatMap(n => ville.lots[n].niveaux.map((l, k) => l ? null : [n, k])).filter(q => q), loin = n => { const b = lots.lots[n].bord, e = P.etat; return b ? Math.hypot(Math.max(b[0] - e.x, 0, e.x - b[2]), Math.max(b[1] - e.z, 0, e.z - b[3])) : 0; };
+let fini = false; async function laSuite() { const g = grand.commence(photo, TARD.map(n => [0, n + '_512', PAGES.indexOf(n)])), reste = NOMS.flatMap(n => ville.lots[n].niveaux.map((l, k) => l ? null : [n, k])).filter(q => q), loin = n => { const b = lots.lots[n].bord, e = P.etat; return b ? Math.hypot(Math.max(b[0] - e.x, 0, e.x - b[2]), Math.max(b[1] - e.z, 0, e.z - b[3])) : 0; };
   while (reste.length) { reste.sort((a, b) => loin(a[0]) - loin(b[0])); const [n, k] = reste.shift(); try { await ville.suite(n, k); } catch (e) { console.warn('forme fine absente, la legere reste', n, k, e.message); } if (!fixe) await new Promise(o => setTimeout(o, 120)); } await g; fini = true; }
 
 // toutes les matieres sont preparees ici, meme celles qui ne servent qu'en fondu ou au tir : aucun a-coup en jeu

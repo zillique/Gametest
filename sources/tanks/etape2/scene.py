@@ -32,7 +32,8 @@ def lot(nom, fab, niveaux=(0, 1, 2)):
     if ch is not None: np.savez(f'{S}/reduit_{nom}.npz', r=np.array([[u[k] for k in ('x', 'y', 'w', 'h', 'bloc', 'x2', 'y2', 'w2', 'h2')] for u in f.red]), H=HT)
     elif os.path.exists(f'{S}/reduit_{nom}.npz'): os.remove(f'{S}/reduit_{nom}.npz')
     pgs, dys, hs = [], [], [min(PAGE, HT - j * PAGE) for j in range(-(-HT // PAGE))]   # un gros immeuble est coupe en tranches d'une page ; la derniere partage sa page avec d'autres
-    for h_ in hs: pg = next((i for i, h in enumerate(pages) if h + h_ <= PAGE), len(pages)); pages.extend([0] * (pg == len(pages))); pgs.append(pg); dys.append(pages[pg]); pages[pg] += h_
+    for h_ in hs:
+        pr = limites.PAGES_PREVUES.get(nom); pr is not None and pages.extend([0] * (pr + 1 - len(pages))); pg = pr if pr is not None and pages[pr] + h_ <= PAGE else next((i for i, h in enumerate(pages) if h + h_ <= PAGE), len(pages)); pages.extend([0] * (pg == len(pages))); pgs.append(pg); dys.append(pages[pg]); pages[pg] += h_
     pg, dy = pgs[0], dys[0]
     for k, q in zip(niveaux, F3):
         assert len(q.cartes) == len(f.cartes) and all(a.P.shape == b.P.shape for a, b in zip(q.cartes, f.cartes)), 'niveaux differents'

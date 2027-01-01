@@ -106,3 +106,9 @@ Avis du commanditaire sur la vidéo de 20 s (31/12/2026) : « les sons de la vid
 - 31/12/2026 : essai à l'aveugle des ruines, agent neuf : CONFORME, aucun couple à 6 ou plus sur 10 (le plus proche R3 et R5 : 5 en gris, 3 en couleur). Poutres et guirlandes signalées comme flottantes : vérifiées sur les vues de côté, elles ont un appui. Lumière lancée sur T4 (session `lot2`, /content/t, journal tout.log).
 - 31/12/2026, réponse à la question 39 (« Acceptez-vous le tank du bas ? », tank allégé, écart 0,173 % de près en mode « beau »), mot pour mot : « Q39 oui ». Tank allégé accepté ; sa silhouette d'ombre à 14 892 triangles aussi. Ne vaut que pour ce tank, le seuil de 0,1 % reste pour les prochains changements.
 - 01/01/2027 : lumière finale de R2 à R6, du sol ouest et des débris calculée (1 284 s sur T4) et rapatriée ; taches sombres disparues. Avec l'allègement ordinaire (3,0) : 9,3 à 13,0 % de points changés à 6 m pour 7,8 permis (R1 10,4, car ses voisins entrent dans l'image), et 8 pages de lumière pour 6 permises. Essai à 0,8 relancé sur une seconde carte, la première ayant été fermée par Google.
+
+## 01/01/2027 : lot 2, ruines R2 à R6
+- Lumière définitive, habillage et réduction faits (trois cartes T4). Tous les contrôles tenus, sauf 512 contre 1024 (Q40, à faire juger). Chiffres : fin de `etape2/BUDGET.md`.
+- Essai à l'aveugle refait sur le rendu fini, dans la page de jeu : conforme (5 sur 10 au plus, seuil 6).
+- Pages de lumière tardives, rayon de soleil adouci de près : voir « Erreurs à ne pas refaire ». Solde Colab 111,14, aucune carte ouverte.
+- Suite : contrôleur neuf, mise en ligne de la rue, puis lot 3 (néons N2 à N11 et leur sol).

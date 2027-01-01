@@ -55,7 +55,8 @@ else: print('livre absent : poids', ok(False, 'livre absent'))
 # changement de niveau, camera immobile : tour complet tous les 15 degres (tour.cjs) ; on garde le pire
 T = lis(f'{S}/sauts/tour.json', {})
 for lot, o in LOTS.items():
-    for dist in (31, 76)[:len(o['triangles']) - 1]:
+    for dist in essais(lot)[:len(o['triangles']) - 1]:
+        dist = f'{dist:g}'
         m = T.get(f'{lot}_{dist}', {}).get('mesures')
         if not m: print(lot, 'changement de detail a', dist, 'm : pas mesure', ok(False, f'changement de detail a {dist} m pas mesure', lot)); continue
         w = max(m, key=lambda q: q['plus8']); print(lot, 'changement de detail a', dist, 'm :', len(m), 'cotes, pire', w['plus8'], '% a', w['angle'], 'degres ; de plus de 16 :', max(q['plus16'] for q in m), '%', ok(w['plus8'] <= 1.11, f'{lot} changement de detail a {dist} m'))

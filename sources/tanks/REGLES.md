@@ -49,6 +49,10 @@
 
 ## Erreurs à ne pas refaire
 (une ligne par erreur : l'erreur, sa cause, le contrôle qui la trouve, la date)
+- **Premier affichage à 15,70 Mo pour 15 (01/01/2027).** Chaque quartier ajoute des pages de lumière au départ, même celles qu'on ne voit pas. Contrôle : `node rue/controles.cjs premier` à chaque nouveau quartier. Remède : `tard` dans `rue/depart.json` (une image unie de 225 octets en attendant), jamais pour une page visible au départ.
+- **Rayon de soleil de R5 à bords droits en travers du ciel (01/01/2027).** Vu de loin il est beau ; à 9 m ses bords coupent le ciel, et la page d'essai ne le dessine pas. Contrôle : essai à l'aveugle fait dans la page de jeu, pas dans la page d'essai. Remède : il s'efface entre 20 et 9 m (`rue/autour.js`).
+- **Pointillés noirs pris pour un défaut de la ville (01/01/2027).** Ils suivent les arêtes dans la version téléphone dessinée sans carte ; sur une T4, aucun. Trois réparations essayées pour rien. Contrôle : tout défaut fin vu sans carte se vérifie d'abord sur une carte.
+- **Morceaux absents une fois, cause non trouvée (01/01/2027).** Un chargement sur T4, version téléphone : l'enseigne du tailleur, des meubles et R4 entier (vu de face de R5) manquaient. Non revu sur 16 chargements identiques (images égales à 1 sur 255 près), ni en jeu. À surveiller : comparer les images de deux chargements à chaque passage sur carte.
 - **Carte Colab fermée par Google pendant un calcul (01/01/2027).** Le second allègement de la lumière des ruines est perdu, la lumière elle-même était déjà rapatriée. Cause probable, non prouvée : 28 minutes sans aucun appel à la carte, alors que les 90 minutes précédentes, relevées toutes les 3 minutes, avaient tenu. Contrôle : un relevé au plus toutes les 3 minutes tant que la carte travaille, et chaque résultat rapatrié dès qu'il est écrit, jamais seulement à la fin.
 - Ombres trop bleues (29/12/2026) : ciel très bleu utilisé tel quel comme éclairage. Contrôle : un trottoir clair à l'ombre garde sa couleur.
 - Deux arbres dans des immeubles (29/12/2026) : objets jamais contrôlés contre les murs. Contrôle : `maquette/controles.mjs`, 0 objet traversé.

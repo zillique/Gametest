@@ -8,7 +8,7 @@
   "V7",
   "sol_sud"
  ],
- "total": 14.03,
+ "total": 14.54,
  "fixes": {
   "conduite/camera.js": 4041,
   "conduite/commandes.js": 2128,
@@ -20,9 +20,9 @@
   "conduite/physique.js": 12161,
   "conduite/saillies.json": 88159,
   "conduite/sons.js": 3121,
-  "etape2/matiere.js": 11912,
+  "etape2/matiere.js": 12109,
   "etape2/obstacles_rue.json": 217,
-  "etape2/ville.js": 6560,
+  "etape2/ville.js": 6882,
   "maquette/boucle.js": 4029,
   "maquette/ceinture.js": 5736,
   "maquette/commun.js": 2018,
@@ -33,14 +33,14 @@
   "maquette/plan.json": 13859,
   "maquette/sol.js": 5023,
   "maquette/trajet.js": 1448,
-  "rue/autour.js": 6634,
-  "rue/depart.json": 916,
+  "rue/autour.js": 6619,
+  "rue/depart.json": 946,
   "rue/finitions.js": 933,
   "rue/index.html": 1676,
   "rue/masque.js": 1557,
   "rue/photos.json": 203,
-  "rue/photos.webp": 380112,
-  "rue/rue.js": 12454,
+  "rue/photos.webp": 380166,
+  "rue/rue.js": 12640,
   "rue/tir.js": 1277,
   "tank/degats.js": 3656,
   "tank/feu.js": 7939,
@@ -52,7 +52,7 @@
   "tank/livre/tank-loin.glb": 111850,
   "tank/livre/tank.glb": 4604143,
   "tank/matiere.js": 7102,
-  "tank/tank.js": 8282,
+  "tank/tank.js": 8416,
   "tank/train.mjs": 2346,
   "three/build/three.core.js": 298078,
   "three/build/three.module.js": 134784,
@@ -77,5 +77,10 @@
   "three/examples/jsm/utils/BufferGeometryUtils.js": 9579,
   "three/examples/jsm/utils/SkeletonUtils.js": 3201,
   "three/examples/jsm/utils/WorkerPool.js": 1064
- }
+ },
+ "tard": [
+  4,
+  5,
+  6
+ ]
 }
