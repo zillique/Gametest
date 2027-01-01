@@ -104,10 +104,10 @@ class Neon:
         N = np.array([np.c_[no * (1 if i < 2 else .7 if i == 2 else .2), np.full(n + 1, (0, .1, .7, 1)[i])] for i in range(4)]); u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c0, axis=0), axis=1))]; o = s.q.random(2) * 5; c4 = [c * (k + 1) + v for c in range(4) for v in (0, k)] + [n]; c5 = sorted({c * (k + 1) + v for c in range(4) for v in (0, k // 2, k)} | {n})
         f.nappe(mat, M, P, N, np.array([np.c_[u + o[0], np.full(n + 1, z + o[1])] for z, _ in an]), col, dens, lod=(None, ([0, 1, 3], c5, None), ([0, 1, 3], c4, None)), mini=(0, 0, 0)); f.facette(mat, M, contour_rond(l - 2 * bord, h - 2 * bord, max(ra - bord, .02), k), e, col, dens, duv=tuple(o), tol=(0, .05, .12))
     # ------------------------------------------------------------ petites pieces de facade, a la place exacte de la maquette
-    def clims(s, saute=lambda q: False, dx=lambda q: 0.):
+    def clims(s, saute=lambda q: False, dx=lambda q: 0., dy=lambda q: 0., dz=lambda q: 0., teinte=lambda q: '#d8d4cc', e=lambda q: 1.):   # dz : pose sur des equerres plus longues, devant un garde-corps
         for q in s.M['clims']:
             if saute(q) or abs(q[3]) > .1: continue
-            x, y = q[0] + dx(q), q[1]; f = s.f; f.pose('clim', X(s.G, T(x, y, .03)), s.var('#d8d4cc', .07)); sg = 1 if s.r() < .5 else -1; f.tube('plastique', s.G, [(x + .34, y - .1, .12), (x + .46, y - .12, .1), (x + .49, y - .28, .05), (x + .49, y - .7, .035)], .022, '#e6e0d0', 5, 3, seul=(0, 1)); f.coulure(s.G, x - .3, x + .3, y - .27, 1.2, 1.1)
+            x, y, z = q[0] + dx(q), q[1] + dy(q), dz(q); f = s.f; f.pose('clim', X(s.G, T(x, y, .03 + z), ECH(e(q), 1, 1)), s.var(teinte(q), .07)); z and [s.b('fer', s.G, x + v, y - .285, z / 2 + .02, .035, .03, z + .06, '#4a4650', .004, 'xX', 4, (0, 1)) for v in (-.28, .28)]; sg = 1 if s.r() < .5 else -1; f.tube('plastique', s.G, [(x + .34 * e(q), y - .1, .12 + z), (x + .34 * e(q) + .12, y - .12, .1 + z), (x + .34 * e(q) + .15, y - .28, .05 + z), (x + .34 * e(q) + .15, y - (.7 if z < .1 else .34), .035 + z * (z < .1))], .022, '#e6e0d0', 5, 3, seul=(0, 1)); f.coulure(s.G, x - .3, x + .3, y - .27, 1.2, 1.1)
     def toile(s, G, x, l, ya, yb, za, zb, col, tombe=.11, m=4, creux=.03, feston=.02, dens=7):   # petit auvent de toile tendu sur deux bras
         U = np.linspace(0, 1, m + 1); P = np.array([[[x + (u - .5) * l, ya + (yb - ya) * v - creux * math.sin(v * math.pi) - .012 * abs(math.sin(u * 6.28)), za + (zb - za) * v] for u in U] for v in (0, .5, 1)] + [[[x + (u - .5) * l, yb - tombe - feston * abs(math.sin(u * 12.6)), zb + .006] for u in U]]); N = np.full(P.shape, (0, .9, .45)); N[3] = 0, .1, 1; s.f.nappe('toile', G, P, N, np.stack([P[..., 0], P[..., 2] + P[..., 1]], 2), col, dens, lod=(None, ([0, 2, 3], [0, m], None), ([0, 2, 3], [0, m], None)), mini=(0, 0, 0))
         for sg in (-1, 1): s.f.tube('fer', G, [(x + sg * (l / 2 - .03), yb, zb - .01), (x + sg * (l / 2 - .03), yb - .22, .02)], .009, GRIS, 4, 3, seul=(0,))
@@ -126,13 +126,13 @@ class Neon:
     def cadre(s, Q, l, hh, z, col, ra=.017):
         e = .07; a, b_ = l / 2 - e, hh / 2 - e; k = min(.09, hh * .1); pts = [(-a + k, -b_, z), (a - k, -b_, z), (a - k * .3, -b_ + k * .3, z), (a, -b_ + k, z), (a, b_ - k, z), (a - k * .3, b_ - k * .3, z), (a - k, b_, z), (-a + k, b_, z), (-a + k * .3, b_ - k * .3, z), (-a, b_ - k, z), (-a, -b_ + k, z), (-a + k * .3, -b_ + k * .3, z), (-a + k, -b_, z)]; s.f.tube('neon', Q, pts, ra, col, 5, 2)
         for x, y in [(x, sg * b_) for x in np.linspace(-a * .8, a * .8, max(2, round(l / 1.2))) for sg in (-1, 1)]: s.b('plastique', Q, x, y, z - .02, .028, .028, .05, '#d8dce0', .004, 'xXyY', 6, (0,))
-    def bandeau(s, e, dy=0., l=None, h=None, z=.06, G=None, col_cadre=None, tubes=True, ep=.2):
+    def bandeau(s, e, dy=0., l=None, h=None, z=.06, G=None, col_cadre=None, tubes=True, ep=.2, fil=.2, fx=.4):
         f, Z = s.f, s.Z; G = s.G if G is None else G; u, y, l, hh = e['u'], e['y'] + dy, l or e['l'], h or e['h']; co, fo = lin(e['couleur']), lin(e['fond']); cc = s.cad * .8 if col_cadre is None else lin(col_cadre); Q = X(G, T(u, y, z)); za = ep - .035; f.boite('laque', Q, (0, 0, za / 2), (l + .14, hh + .14, za), fo * .75 + .01, .02, 'xXyY', 8)
         for sg in (-1, 1): f.poutre('laque', Q, (-l / 2 - .07, sg * (hh / 2 + .035), .06), (l / 2 + .07, sg * (hh / 2 + .035), .06), .07, 0, za - .04, cc, .012, dens=8); f.poutre('laque', Q, (sg * (l / 2 + .035), -hh / 2 - .07, .06), (sg * (l / 2 + .035), hh / 2 + .07, .06), .07, 0, za - .04, cc, .012, dens=8)
         m = 4; z_ = Z['ens_' + e['texte']]
         for k in range(m): s.face('caissonb', Q, -l / 2 + l * k / m, -hh / 2, -l / 2 + l * (k + 1) / m, hh / 2, za, [z_[0] + (z_[2] - z_[0]) * k / m, z_[1], z_[0] + (z_[2] - z_[0]) * (k + 1) / m, z_[3]], '#ffffff', 8)
         clair = co.sum() > .6; ct = co if clair else fo; s.cadre(Q, l, hh, za + .012, ct * .9 + .05); tubes and clair and tube_lettre(f, Q, Z['lettres_' + e['texte']], l, hh, za + .008, co * .85 + .1, .0135)
-        for sg in (-1, 1): s.cable(G, s.pend((u + sg * (l / 2 - .3), y + hh / 2 + .05, z + .06), (u + sg * (l / 2 - .3) + .4, y + hh / 2 + .3, .03), .08), seul=(0,))
+        for sg in (-1, 1): s.cable(G, s.pend((u + sg * (l / 2 - .3), y + hh / 2 + .05, z + .06), (u + sg * (l / 2 - .3) + (fx[sg > 0] if isinstance(fx, tuple) else fx), y + hh / 2 + fil, .012 if z < .5 else z - .04), .04), seul=(0,))
         f.coulure(G, u - l / 2, u + l / 2, y - hh / 2 - .08, .6, .9)
     def drapeau(s, e, zc, l=None, dy=0., du=0., bras=None, G=None, tubes=True, tirant=True, zmur=0.):
         f, Z = s.f, s.Z; G = s.G if G is None else G; u, y, l, hh = e['u'] + du, e['y'] + dy, l or e['l'], e['h']; co, fo = lin(e['couleur']), lin(e['fond']); Q = X(G, T(u, y, zc)); ep = .26; z_ = Z['ens_' + e['texte']]; f.boite('laque', Q, (0, 0, 0), (ep, hh + .1, l + .1), co * .72, .02, 'yYZz', 8); m = max(2, round(hh / 2.2)); cla = co.sum() > .6
@@ -181,11 +181,20 @@ class Neon:
             hp = .28 if pagode and i != 2 else .8; G = s.G4[i]; l = d if i % 2 else w; m = mat if i == 0 or avant is None else 'beton'; f.plan(m, G, -l / 2, H, l / 2, H + hp, 0, col, duv=(i * 2.1, .4), dens=dens if i == 0 else 2); f.plan('beton', X(G, T(0, 0, -.2), RY(math.pi)), -l / 2 + .2, H + .06, l / 2 - .2, H + hp, 0, col * .85, dens=2); f.poutre('zinc', G, (-l / 2 - .03, H + hp, -.1), (l / 2 + .03, H + hp, -.1), .28, -.02, .035, ZINC, .003, 0, 2, haut=(0, 1, 0), bouts=(i == 0, i == 0), dens=5)
         if pagode: [s.b('beton', F, sg * (w / 2 - .1), H + .55, -d / 4 - .1, .2, .56, d / 2 - .2, col * .85, .01, 'xXYZz', 2) for sg in (-1, 1)]
         f.coulure(s.G, -w / 2, w / 2, H + hp - .03 if pagode else H + .77, .55, 1.)
-    def machines(s, saute=lambda x, z: False):
-        for x, y, z in s.M['machines']: saute(x, z) or s.b('tole', s.F, x, s.H + .46, z, 1.1, .8, .8, s.var('#c9c2b4', .1), .02, 'xXYZz', 3, (0, 1))
+    def machines(s, saute=lambda x, z: False, sens=1):
+        P = []
+        for x, y, z in s.M['machines'][::sens]:   # la maquette les pose au hasard, parfois l'une dans l'autre : la deuxieme se range contre la premiere
+            if saute(x, z): continue
+            for _ in range(3):
+                for a, c in P:
+                    i, j = 1.1 - abs(x - a), .8 - abs(z - c)
+                    if min(i, j) > .03: x, z = (x + (1 if x > a else -1) * i, z) if i < j else (x, z + (1 if z > c else -1) * j)
+            P.append((x, z)); s.b('tole', s.F, x, s.H + .46, z, 1.1, .8, .8, s.var('#c9c2b4', .1), .02, 'xXYZz', 3, (0, 1))
     def antennes(s, bouge=lambda x: x, base=0.):
         for i, (x, hh, z) in enumerate(s.M['antennes']):
-            f, F, H = s.f, s.F, s.H; x = bouge(x); f.tube('fer', F, [(x, H + .05 + base, z), (x, H + hh, z)], .022, GRIS, 5, 3, seul=None); [f.tube('zinc', F, [(x - .6 + k * .1, H + 2 + k * .28, z), (x + .6 - k * .1, H + 2 + k * .28, z)], .01, ZINC, 4, 2, seul=(0, 1)) for k in range(4)]; f.tube('zinc', F, [(x, H + 1.9, z + .03), (x, H + 2.95, z + .03)], .011, ZINC, 4, 2, seul=(0,)); s.cable(F, [(x + .03, H + hh * .7, z), (x + .05, H + hh * .4, z - .02), (x + .03, H + .5, z - .03), (x + .2, H + .07, z - .15)], .007)
+            f, F, H = s.f, s.F, s.H; x = bouge(x); ba = base(x) if callable(base) else base; f.tube('fer', F, [(x, H + .05 + ba, z), (x, H + hh, z)], .022, GRIS, 5, 3, seul=None); [f.tube('zinc', F, [(x - .6 + k * .1, H + 2 + k * .28, z), (x + .6 - k * .1, H + 2 + k * .28, z)], .01, ZINC, 4, 2, seul=(0, 1)) for k in range(4)]; f.tube('zinc', F, [(x, H + 1.9, z + .03), (x, H + 2.95, z + .03)], .011, ZINC, 4, 2, seul=(0,)); s.cable(F, [(x + .03, H + hh * .7, z), (x + .05, H + hh * .4, z - .02), (x + .03, H + .5 + ba * .5, z - .03), (x + .2, H + .07 + ba, z - .15)], .007)
+    def accroche(s, x, y, x0, x1):   # cable de la rue qui arrive devant une baie : une barre scellee de part et d'autre, et son anneau
+        s.b('fer', s.G, (x0 + x1) / 2, y, .03, x1 - x0, .07, .05, '#4a4650', .006, 'xXyYZ', 5, (0, 1)); [s.b('zinc', s.G, v, y, .02, .12, .16, .04, ZINC, .006, 'xXyYZ', 5, (0,)) for v in (x0 + .06, x1 - .06)]; s.anneau('zinc', X(s.G, T(x, y, .05)), [(.06, 0), (.06, .02), (.03, .02), (.03, 0)], ZINC, 8, 6, (0,))
     def citerne(s, genre, col, chapeau, pieds=None):   # rayon 1,15 m, cuve de 1,70 m sur quatre pieds de 90 cm
         f, F = s.f, s.F; z, y = s.d / 2 - 2, s.H + .06; y1 = s.H + .9; C = X(F, T(0, y1, z)); pi = col * .8 if pieds is None else lin(pieds)
         for a, e in ((-1, -1), (1, -1), (1, 1), (-1, 1)): f.poutre('fer', F, (a * .9, y, z + e * .9), (a * .7, y1, z + e * .7), .12, -.06, .06, pi, .008, haut=(a, 0, e), dens=5); s.b('beton', F, a * .9, y + .05, z + e * .9, .3, .1, .3, '#8a8690', .01, 'xXYZ', 4, (0, 1))
@@ -211,6 +220,20 @@ class Neon:
         R_ = X(F, T(.4, H + 2.15, z + .2), RX(.12)); m = 24; xs = np.linspace(-1.85, 1.85, 2 * m + 1)   # tole ondulee
         for dy, sg in ((.06, 1), (-.0, -1)): P = np.array([[[x, dy + .018 * (1 if i % 2 else -1), zz] for i, x in enumerate(xs)] for zz in (1.7, -1.7)]); f.nappe('tole', R_, P, np.full(P.shape, (0, float(sg), 0)), P[..., [0, 2]], toit * (1 if sg > 0 else .6), 6 if sg > 0 else 3, lod=(None, ([0, 1], [0, 2 * m], None), ([0, 1], [0, 2 * m], None)), seul=None if sg > 0 else (0, 1))
         s.b('bois', R_, 0, .0, 1.69, 3.7, .11, .03, toit * .8, .005, 'yYZ', 6); [s.b('bois', R_, sg * 1.84, .0, 0, .03, .11, 3.38, toit * .8, .005, 'xX', 4, (0, 1)) for sg in (-1, 1)]
+    def serre(s, col):   # serre potagere, meme emprise que la cabane de la maquette : chassis blanc, vitres vertes, toit a deux pans, plantes et lampes chaudes
+        f, F, H = s.f, s.F, s.H; z = s.d / 2 - 1.9; y = H + .06; Q = X(F, T(.4, 0, z)); a, p = 1.6, 1.3; yb, ys, yf = y + .5, H + 1.98, H + 2.42
+        for i in range(4):
+            l = a if i % 2 == 0 else p; G = X(Q, RY(i * math.pi / 2), T(0, 0, p if i % 2 == 0 else a)); s.b('bois', G, 0, y + .25, -.03, 2 * l, .5, .06, '#8a5a3a', .006, 'YZ', 6, {'Z': (0, 1), 'Y': (0,)}); m = 6 if i == 0 else 4 if i % 2 else 3
+            for q in range(m):   # vitres : chaque carreau a sa lueur
+                x0, x1 = -l + 2 * l * q / m, -l + 2 * l * (q + 1) / m; t = ((.42, .78, .40), (.62, .86, .46), (.34, .66, .42), (.95, .80, .42))[(q * 3 + i) % 4]; s.face('rideau_allume' if i == 0 else 'laque', G, x0, yb, x1, ys, -.05, s.bl if i == 0 else None, np.array(t) * (.55 if i == 0 else .5), 5, None if i == 0 else (0, 1))
+            i and s.face('laque', G, -l, yb, l, ys, -.05, None, np.array((.5, .74, .42)) * .5, 5, (2,) if i != 2 else ())
+            for q in range(m + 1): x = -l + 2 * l * q / m; s.b('laque', G, min(max(x, -l + .03), l - .03), (yb + ys) / 2, 0, .06, ys - yb, .05, col, .005, 'xXZ', 6, {'Z': None if i == 0 else (0, 1), 'x': (0,), 'X': (0,)})
+            for v in (yb, (yb + ys) / 2 + .15, ys): s.b('laque', G, 0, v, .004, 2 * l, .06, .05, col, .005, 'yYZ', 6, {'Z': (0, 1), 'y': (0,), 'Y': (0,)})
+        for sg in (-1, 1):   # deux pans vitres, faitage de gauche a droite
+            ze = p + (.42 if sg > 0 else .1); ye = yf - (yf - ys + .02) * ze / (p + .1); P = [[-a - .08, ye, sg * ze], [a + .08, ye, sg * ze], [-a - .08, yf, 0], [a + .08, yf, 0]]; P = P if sg > 0 else [P[1], P[0], P[3], P[2]]; n_ = norme(np.array([0, p, sg * (yf - ys)])); s.quad('laque', Q, P, n_, None, np.array((.62, .84, .74)) * .75, 5)
+            [f.poutre('laque', Q, (x, ye + .01, sg * ze), (x, yf + .02, 0), .05, 0, .03, col, .005, haut=(0, 1, 0), dens=4, seul=(0, 1)) for x in np.linspace(-a, a, 5)]
+            s.quad('laque', Q, [[sg * a, ys, sg * p], [sg * a, ys, -sg * p], [sg * a, yf, 0], [sg * a, yf, 0]], (sg, 0, 0), None, np.array((.5, .75, .6)) * .6, 4)
+        f.poutre('laque', Q, (-a - .1, yf, 0), (a + .1, yf, 0), .1, -.02, .05, col, .006, haut=(0, 1, 0), dens=5, seul=(0, 1)); G = X(Q, T(0, 0, p)); s.plantes(G, -.95, yb + .33, .13, 2, 0, '#b8603a', 1.15); s.plantes(G, .75, yb + .33, .13, 2, 1, '#2f8f8a', 1.15); [f.tour_('lampe' if 0 else 'caissonb', X(G, T(x, ys - .3, -.02)), [(.0, -.09), (.08, -.05), (.1, .02), (.05, .09), (0, .1)], '#ffc46a', 8, 5, seul=(0, 1)) for x in (-.8, .3)]
     # ------------------------------------------------------------ balcons : dalle a 46 cm du sol de l'etage, avancee 95 cm, garde-corps a 92 cm ; chacun le sien
     def balcon(s, G, x, y, l, genre, col, dalle, prof=.95, cote=(True, True), acc=None, leger=False):
         """y : bas de l'etage ; genre : barres, plein, lisses, grille, croix, ondule, verre, bandes"""
@@ -233,12 +256,12 @@ class Neon:
                 else: s.face('enduit' if genre == 'plein' else 'tole', P, c - a / 2, h0, c + a / 2, h1, z + .012, None, acc, 8, None if av or not leger else (0, 1))
                 s.face('enduit' if genre == 'plein' else 'tole', X(P, T(c, 0, z - .02), RY(math.pi)), -a / 2, h0, a / 2, h1, 0, None, acc * .8, 3, (0,) if leger else (0, 1))
                 if genre == 'bandes' and av: [f.poutre('tole', P, (c - a / 2, h0 + q, z + .012), (c + a / 2, h0 + q, z + .012), .12, 0, .012, col, .004, dens=7) for q in (.24, .6)]
-    def linge(s, garde=lambda i, q: True, corde=True, dens=6):   # meme place que la maquette, avec la forme d'un vrai vetement
+    def linge(s, garde=lambda i, q: True, corde=True, dens=6, motif=lambda i, q: None):   # meme place que la maquette, avec la forme d'un vrai vetement
         F, f = s.F, s.f; rangs = {}
         for i, q in enumerate(s.M['linge']):
             a, b_, c, e = (np.array(v) for v in q[:4])
             if not garde(i, q): continue
-            z_ = s.Z[f'linge{(i * 7 + s.n) % 5}']; n_ = np.cross(b_ - a, e - a); n_ = n_ / np.linalg.norm(n_); s.quad('vignette', F, [a, b_, e, c], n_, z_, np.array(q[4]) * .8 + .12, dens); rangs.setdefault((round(e[1], 1), round(e[2] if abs(n_[2]) > .7 else e[0], 1), abs(n_[2]) > .7), []).append((e, c))
+            z_ = s.Z[f'linge{(i * 7 + s.n) % 5}']; n_ = np.cross(b_ - a, e - a); n_ = n_ / np.linalg.norm(n_); m_ = motif(i, q); s.quad(m_[0], F, [a, b_, e, c], n_, m_[1], m_[2], dens) if m_ else s.quad('vignette', F, [a, b_, e, c], n_, z_, np.array(q[4]) * .8 + .12, dens); rangs.setdefault((round(e[1], 1), round(e[2] if abs(n_[2]) > .7 else e[0], 1), abs(n_[2]) > .7), []).append((e, c))
         for (y, v, av), l in rangs.items() if corde else ():
             k = 0 if av else 2; xs = sorted([p[k] for q in l for p in q]); g = []
             for x in xs:
@@ -307,17 +330,23 @@ class Neon:
         u = W - m; f.tube('tuiles', C, [(-max(u, .3), y + h + .03, 0), (max(u, .3), y + h + .03, 0)], .12, col * .6, 7, 6, seul=(0, 1)) if u > .05 else None
         for sg in (-1, 1): f.tube('laque', C, [(sg * .3, y + h - .02, 0), (sg * .8, y + h + .02, 0), (sg * 1.15, y + h + .22, 0), (sg * 1.4, y + h + .6, 0)], [.09, .09, .07, .025], lin(or_), 7, 7)
     # ------------------------------------------------------------ escalier de fer en zigzag
-    def escalier(s, col, panneau='barreaux', plat=None):
-        f, G, w = s.f, s.G, s.w; x0, x1 = -w / 2 + 1., w * .12; l = x1 - x0 + 1.4; xm = (x0 + x1) / 2; plat = col * .7 if plat is None else plat
+    def escalier(s, col, panneau='barreaux', plat=None, marche=None):   # marche : teinte des marches, sinon celle des paliers
+        f, G, w = s.f, s.G, s.w; x0, x1 = -w / 2 + 1., w * .12; l = x1 - x0 + 1.4; xm = (x0 + x1) / 2; plat = col * .7 if plat is None else plat; marche = plat * 1.1 if marche is None else marche
         for k in range(s.n):
             y = s.y0 + k * s.h; a, e = (x1, x0) if k % 2 else (x0, x1); s.b('tole', G, xm, y + .05, .55, l, .05, 1.1, plat, .006, 'yY', 7); [f.poutre('fer', G, (xm - l / 2, y + .05, z), (xm + l / 2, y + .05, z), .1, -.02, .02, col, .005, dens=6, bouts=(True, True)) for z in (1.085, .03)]; [f.poutre('fer', G, (xm + sg * l / 2, y + .05, .02), (xm + sg * l / 2, y + .05, 1.1), .1, -.02, .02, col, .005, haut=(1, 0, 0), dens=5) for sg in (-1, 1)]
+            if k == s.n - 1: e -= .4 if e > a else -.4
             for z in (.1, 1.0): f.poutre('fer', G, (a, y + .1, z), (e, y + s.h, z), .2, -.03, .03, col * (1 if z > .5 else .8), .006, dens=7)
-            for i in range(10): s.b('tole', G, a + (e - a) * (i + .5) / 10, y + .1 + (i + .5) * s.h / 10, .55, .3, .045, .86, plat * 1.1, .005, {0: 'xXyYZ', 1: 'yYZ'}[0], 5, {c: (0,) if c in 'xX' else (0, 1, 2) if c == 'Z' else (0, 1) for c in 'xXyYZ'})
+            for i in range(10): s.b('tole', G, a + (e - a) * (i + .5) / 10, y + .1 + (i + .5) * s.h / 10, .55, .3, .045, .86, marche, .005, {0: 'xXyYZ', 1: 'yYZ'}[0], 5, {c: (0,) if c in 'xX' else (0, 1, 2) if c == 'Z' else (0, 1) for c in 'xXyYZ'})
             for i in range(8): s.b('fer', G, x0 - .7 + i * l / 7, y + .57, 1.08, .035, .95, .035, col, .004, 'xXZ', 5); panneau != 'grille' and k and [s.b('fer', G, x0 - .7 + i * l / 7 + o, y + .57, 1.08, .02, .95, .02, col, .002, 'xXZ', 5, (0, 1)) for o in (-.17, .17) if 0 <= i * l / 7 + o <= l]
             f.tube('fer', G, [(xm - l / 2, y + .1, .04), (xm - l / 2, y + 1.05, .04), (xm - l / 2, y + 1.05, 1.08), (xm + l / 2, y + 1.05, 1.08), (xm + l / 2, y + 1.05, .04), (xm + l / 2, y + .1, .04)], .026, col, 5, 5)
             if panneau == 'grille' and k: z_ = s.Z['grillage']; [(s.face('vignette', G, xa_, y + .14, xb_, y + 1.0, 1.06, [z_[0], z_[1], z_[0] + (z_[2] - z_[0]) * (xb_ - xa_) / .9, z_[3]], col, 6), [s.b('fer', G, (xa_ + xb_) / 2, v, 1.07, xb_ - xa_, .025, .025, col, .003, 'yYZ', 5, (0, 1)) for v in (y + .14, y + 1.0)], [s.b('fer', G, v, y + .57, 1.07, .018, .86, .02, col, .002, 'xXZ', 5, (0,)) for v in (xa_, xb_)]) for xa_, xb_ in ((max(xm - l / 2, x0 - .7 + i * l / 7 - .18), min(xm + l / 2, x0 - .7 + i * l / 7 + .18)) for i in range(8))]; [s.face('vignette', X(G, T(xm + sg * l / 2, 0, .55), RY(sg * math.pi / 2)), -.52, y + .1, .52, y + 1.03, 0, [z_[0], z_[1], (z_[0] + z_[2]) / 2, z_[3]], col, 6) for sg in (-1, 1)]
             p = [(a, y + .95, 1.03), (e, y + s.h + .85, 1.03)]; d_ = (e - a) / 10; f.tube('fer', G, [(a + d_ * .4, y + .1 + .4 * s.h / 10 + .2, 1.02), (e - d_ * .4, y + .96 * s.h + .2, 1.02)], .014, col, 4, 4, seul=(0, 1))   # main courante basse, juste au-dessus du limon
             f.coulure(G, x0 - .7, x1 + .7, y + .0, 1.1, 1.)
+        # la derniere volee s'arrete 40 cm plus tot, sur un palier au niveau du toit ; une echelle a crosses passe le garde-corps de 80 cm
+        y = s.H; sg = 1 if s.n % 2 else -1; X1 = x1 if sg > 0 else x0; xa, xb = X1 - sg * .41, X1 + sg * .27; l = abs(xb - xa); xm = (xa + xb) / 2; xe = X1 - sg * .06; s.b('tole', G, xm, y + .03, .55, l, .05, 1.1, plat, .006, 'yY', 7, dict(Y=(0, 1, 2), y=(0, 1, 2))); [f.poutre('fer', G, (xm - l / 2, y + .03, z), (xm + l / 2, y + .03, z), .1, -.02, .02, col, .005, dens=6, bouts=(True, True), seul=(0, 1)) for z in (1.085, .03)]; f.poutre('fer', G, (xb, y + .03, .02), (xb, y + .03, 1.1), .1, -.02, .02, col, .005, haut=(1, 0, 0), dens=5, seul=(0, 1))
+        zr = 1.06; f.tube('fer', G, [(xa + sg * .13, y + .3, zr), (X1, y + .34, zr), (xb - sg * .03, y + .16, zr), (xb - sg * .03, y + .16, .04)], .022, col, 5, 5, seul=(0, 1)); [s.b('fer', G, xa + sg * v, y + .19, zr, .03, .28, .03, col, .003, 'xXZ', 5, (0, 1)) for v in (.15, .3, .45)]   # lisse basse : la maquette n'a pas de rampe a cet endroit, une rampe haute depasserait sur la rue
+        for q in (-.2, .2): f.tube('fer', G, [(xe + q, y + .05, .1), (xe + q, y + .95, .1), (xe + q, y + 1.06, -.02), (xe + q, y + 1.06, -.22), (xe + q, y + .95, -.34), (xe + q, y + .06, -.34)], .018, col, 5, 5, seul=(0, 1))
+        for v in (.3, .55, .8): [f.tube('fer', G, [(xe - .2, y + v, z), (xe + .2, y + v, z)], .012, col, 4, 4, seul=(0,)) for z in (.1, -.34)]
     def soufflet(s, G, x, ya, yb, r_=.17, col=ZINC, z=.24):   # gros conduit d'inox de hotte
         f = s.f; f.tube('zinc', G, [(x, ya, -.1), (x, ya, z - .06), (x, ya + .12, z), (x, yb, z)], r_, lin(col), 10, 7, seul=None)
         for y in np.arange(ya + .9, yb, 1.1): f.tour_('zinc', X(G, T(x, y, z)), [(r_, -.03), (r_ + .015, -.02), (r_ + .015, .02), (r_, .03)], lin(col) * .8, 10, 6, seul=(0, 1)); s.b('fer', G, x, y, z / 2 - .05, .05, .05, z - .1, GRIS, .004, 'xXyY', 4, (0,))

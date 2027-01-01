@@ -3,10 +3,11 @@ from outils_neons import *
 def construit(f, b, Z, enseignes):
     s = Neon(f, b, Z, enseignes); G, F, w, y0, h, n, H, r = s.G, s.F, s.w, s.y0, s.h, s.n, s.H, s.r; mur, creme, turq = s.mur * 1.35, s.cad, s.acc; yh = 2.72; t = w / 3; xs = [-t, 0, t]; R_ = .66
     s.cotes('enduit', s.mur); f.plan('carreaux', G, -w / 2, y0, w / 2, H, 0, mur, dens=12)
-    for k in range(n): y = y0 + k * h; f.poutre('carreaux', G, (-w / 2, y + .2, 0), (w / 2, y + .2, 0), .3, -.01, .014, creme * .9, .004, 0, 3, dens=8); k % 2 and f.poutre('enduit', G, (-w / 2 - .02, y - .06, 0), (w / 2 + .02, y - .06, 0), .16, -.01, .07, creme * .9, .012, 0, 4, dens=7, bouts=(True, True))
+    for k in range(n): y = y0 + k * h; f.poutre('carreaux', G, (-w / 2, y + .2, 0), (w / 2, y + .2, 0), .3, -.01, .014, (creme * .9 if k else mur * .55), .004, 0, 3, dens=8); k % 2 and f.poutre('enduit', G, (-w / 2 - .02, y - .06, 0), (w / 2 + .02, y - .06, 0), .16, -.01, .07, creme * .9, .012, 0, 4, dens=7, bouts=(True, True))
     GEN = ['piece', 'store', 'noir', 'rideau', 'piece', 'noir', 'store', 'piece', 'rideau', 'noir', 'piece', 'store', 'noir', 'rideau', 'piece']
     for k in range(n):   # fenetres rondes : cadre epais, croisillon, vie derriere la vitre
         for j, x in enumerate(xs):
+            if k == 0 and j == 1: continue   # au-dessus du store : la place de la volee d'escalier
             M = X(G, T(x, y0 + k * h + 1.66, 0)); g = GEN[k * 3 + j]; te, code = TEINTES[int(r() * 5)]; al = (creme, turq * .7, creme)[(k + j) % 3] * .95; s.anneau('laque', M, [(R_ + .1, -.01), (R_ + .1, .06), (R_ + .05, .085), (R_, .08), (R_ - .03, .02)], al, 20, 9, None)
             s.disque('piece', M, R_, np.array([(.9 + .4 * r()) if g != 'noir' else 0., r(), code if g != 'noir' else (0. if r() < .5 else 1.)]), 18, 4, z=.008); s.disque('verre', M, R_, '#ffffff', 16, 4, z=.045)
             if g == 'store': s.disque('rideau_allume', M, R_, lin(te) * .75, zone=s.bl, dens=5, y0=-.2 + .4 * r(), z=.016)
@@ -14,7 +15,7 @@ def construit(f, b, Z, enseignes):
             f.poutre('laque', M, (0, -R_, .03), (0, R_, .03), .045, 0, .03, al, .005, dens=5); f.poutre('laque', M, (-R_, .1, .03), (R_, .1, .03), .045, 0, .028, al, .005, dens=5, seul=(0, 1)); f.coulure(G, x - .4, x + .4, y0 + k * h + .95, .8, .8)
             if j == 2 and k in (1, 3): s.plantes(G, x, y0 + k * h + .52, .16, 2, k // 2, '#7a3a2a', .8) if 0 else None
     loin = lambda q: q[0] < 1.5; dx = lambda q: -.12 if q[0] > 1.5 and 6.3 < q[1] < 11.7 else 0.
-    s.escalier(creme * .85, 'grille', creme * .5); s.clims(loin, dx); s.marquises([turq * .7, creme, lin('#ff6fa0')], .12, dx, lambda q: .74 if dx(q) else 1.); s.fils(G, 1.62, 4.6, H - .3, 7.9); s.descente(G, w / 2 - .06, 1.68, H + .1, mur * .5, .035, .05)
+    s.escalier(turq * .42, 'grille', lin('#16505a') * .8, creme * 1.1); s.clims(loin, dx); s.marquises([turq * .7, creme, lin('#ff6fa0')], .12, dx, lambda q: .74 if dx(q) else 1.); s.fils(G, 1.62, 4.6, H - .3, 7.9); s.descente(G, w / 2 - .06, 1.68, H + .1, mur * .5, .035, .05)
     # ------------------------------------------------------------ rez-de-chaussee : deux comptoirs a soupe
     NO = [(-w / 2 + .3, -.18, 0), (.18, w / 2 - .3, 1)]; f.plan('carreaux', G, -w / 2, 0, w / 2, y0, 0, creme * .8, [(a, .02, e, yh) for a, e, _ in NO], dens=13)
     for a, e, q in NO:
@@ -29,5 +30,5 @@ def construit(f, b, Z, enseignes):
         for A_, E_ in (((a + .04, 0, 0), (a + .04, yh, 0)), ((e - .04, yh, 0), (e - .04, 0, 0)), ((a, yh - .0, 0), (e, yh - .0, 0))): f.poutre('bois', G, A_, E_, .1, -.1, .018, co * .7, .012, dens=9)
     f.pose('lampion', X(G, T(0, 2.05, .0), ECH(.42, .5, .42)), lin('#ff4a2c')) if 0 else None; s.store(G, w, [creme, lin('#f2f2ea'), turq * .7], 13, True)
     # ------------------------------------------------------------ enseignes et toit
-    s.bandeau(dict(s.E['SOUPE SOUPE'], u=.95), dy=.24, l=4., h=.58, z=.09); s.drapeau(s.E['NUIT 7'], 1.1, du=.1, tirant=False)
-    s.toit('carreaux', mur); s.machines(lambda x, z: z > 1.9 and x > -1.6); s.antennes(); s.cabane(lin('#a8683a'), turq * .5, 'bois', 'lames', '#2f8f8a'); s.fin()
+    s.bandeau(dict(s.E['SOUPE SOUPE'], u=1.2), dy=.12, l=3.4, h=.58, z=.09); s.drapeau(s.E['NUIT 7'], 1.1, du=.1, tirant=False)
+    s.toit('carreaux', mur); s.machines(lambda x, z: z > 1.9 and x > -1.6); s.antennes(); s.serre(lin('#f2efe6') * .9); s.fin()

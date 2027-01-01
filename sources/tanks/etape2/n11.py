@@ -18,8 +18,9 @@ def construit(f, b, Z, enseignes):
     for x in (-t / 2, t / 2):   # medaillons dores entre les fenetres
         for k in range(n): y = y0 + k * h + (1.95 if k else 2.05); M = X(G, T(x, y, .0)); s.disque('vignette', X(M, T(0, 0, .035)), .3, '#ffffff', 12, 11, Z['medaillon'], rond=True); s.couronne('laiton', M, [(.34, -.01), (.32, .05), (.285, .03)], or_)
     for x in (-w / 2 + .1, w / 2 - .1): f.tour_('laque', X(G, T(x, 0, -.03)), [(.09, .02), (.09, y0)], tui * 1.1, 10, 7, sz=.5, seul=None); f.tour_('laque', X(G, T(x, 0, .0)), [(.08, y0 + .7), (.08, H)], tui * 1.1, 10, 6, seul=None)
-    for k in (0, 2, n): s.auvent(G, y0 + k * h, w, 1. if k == n else .8, tui, bois, leve=.35, tuile='#ffd05a', pas=.3, joues=k == n); [s.lampion(G, x, y0 + k * h - .11, (1. if k == n else .8) - .02, .34, '#ffb43c' if q % 2 else '#ff4a2c', y0 + k * h + .05) for q, x in enumerate(np.linspace(-w * .25, w * .25, 3)) if k]
-    bat = lambda q: -.25 if q[0] > 1.5 and q[1] > 8 and q[1] < 18 and 0 else 0.; s.clims(); s.auvents([tui, lin('#c8862a'), tui * 1.2], tombe=.08)
+    for k in (0, 2, n): s.auvent(G, y0 + k * h, w, 1. if k == n else .8, tui, bois, leve=.35, tuile='#ffd05a', pas=.3, joues=k == n); [s.lampion(G, x, y0 + k * h - .11, (1. if k == n else .8) - .02, .34, '#ffb43c' if q % 2 else '#ff4a2c', y0 + k * h + (.05 if k == 2 else .0)) for q, x in enumerate(np.linspace(-w * .25, w * .25, 3)) if k]
+    bat = lambda q: -.25 if 0 else 0.; mil = lambda q: 9 < q[1] < 10   # ces deux-la tombent dans le petit toit du milieu : retires
+    s.clims(mil, dz=lambda q: .19); s.auvents([tui, lin('#c8862a'), tui * 1.2], tombe=.08)
     # ------------------------------------------------------------ rez-de-chaussee : etal d'epices grand ouvert
     xa, xb = -w / 2 + .3, 1.2; xc, xd = 1.55, w / 2 - .3; f.plan('bois', G, -w / 2, 0, w / 2, y0, 0, bois * .75, [(xa, .02, xb, yh), (xc, .02, xd, yh)], dens=12); m, la = (xa + xb) / 2, xb - xa; s.salle(xa, xb, yh, 2.1, lin('#7a5a3a'), lin('#c8a468') * .8, '#e8d8b0', lampes=2, te='#ffd898', zf=0.)
     EP = ['#e8a010', '#c8281a', '#d8641a', '#6a3a1a', '#9aa83a', '#f0d060', '#a81a3a', '#e88a50']
@@ -34,5 +35,5 @@ def construit(f, b, Z, enseignes):
     for a, e in (((xa + .05, 0, 0), (xa + .05, yh, 0)), ((xb - .05, yh, 0), (xb - .05, 0, 0)), ((xa, yh - .05, 0), (xb, yh - .05, 0))): f.poutre('bois', G, a, e, .11, -.1, .018, tui * 1.1, .012, dens=9)
     f.creux('bois', G, xc, .02, xd, yh, 0, .2, bois * .7, 8); s.face('laque', G, xc + .05, .05, xd - .05, yh - .05, -.18, None, mur * .7, 12); s.montants(G, xc, xd, .02, yh, -.19, or_ * .8, 'laiton', .07, .06, (.95,)); xm = (xc + xd) / 2; s.disque('vignette', X(G, T(xm, 1.65, -.165)), .3, '#ffffff', 18, 12, Z['medaillon']); f.tube('laiton', G, [(xd - .18, .95, -.15), (xd - .18, .95, -.07), (xd - .18, 1.3, -.07), (xd - .18, 1.3, -.15)], .014, or_, 5, 5, seul=(0,)); s.b('pierre', G, xm, .03, -.05, xd - xc, .06, .13, '#8a8a7a', .01, 'YZ', 8)
     s.store(G, w, [tui * 1.1, tui * 1.1, lin('#e8c060')], 11, True, bas=.24)
-    s.bandeau(s.E['ÉPICES'], dy=y0 + 1.0 - 3.8, z=.03, ep=.13, h=.6, l=4.3); s.drapeau(s.E['PALAIS JADE'], 1.95, bras=(4.2, -.15, -4.3), tirant=False)
-    s.toit('enduit', mur, pagode=True); s.pagode(tui, bois, mur * .6); s.machines(lambda x, z: z > .6); s.antennes(); s.fin()
+    s.bandeau(s.E['ÉPICES'], dy=y0 + 1.0 - 3.8, z=.03, ep=.13, h=.6, l=4.3, fx=.62); s.drapeau(s.E['PALAIS JADE'], 1.95, bras=(4.2, -.15, -4.3), tirant=False)
+    s.toit('enduit', mur, pagode=True); s.pagode(tui, bois, mur * .6); s.machines(lambda x, z: z > .5); s.antennes(); s.fin()

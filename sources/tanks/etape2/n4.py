@@ -33,6 +33,6 @@ def construit(f, b, Z, enseignes):
     s.b('pierre', G, 0, .06, -.1, 2 * xp, .1, .24, '#8a7a84', .012, 'YZ', 10); f.poutre('bois', G, (-w / 2, yh + .08, 0), (w / 2, yh + .08, 0), .16, 0, .07, or_ * .75, .012, dens=9)
     s.store(G, w, [rouge * .8, rouge * .8, or_ * .9], 9, True, bas=.26)
     # ------------------------------------------------------------ enseignes et toit
-    s.bandeau(s.E['LE DRAGON D’OR'], dy=y0 + 1.03 - 3.95, z=.03, ep=.13, h=.6, l=4.3); s.drapeau(s.E['THÉÂTRE'], 1.82, bras=(2.3, -.55 - .9, -2.75), tirant=False, zmur=.1 if 0 else 0.)
-    s.clims(); s.auvents([rouge * .9, or_ * .9])
-    s.toit('enduit', mur, pagode=True); s.pagode(vert, bois, rouge * .7); s.machines(lambda x, z: z > .5); s.antennes(); s.fin()
+    s.bandeau(s.E['LE DRAGON D’OR'], dy=y0 + 1.03 - 3.95, z=.03, ep=.13, h=.6, l=4.3, fx=(.75, .4)); s.drapeau(s.E['THÉÂTRE'], 1.82, bras=(2.3, -.55 - .9, -2.75), tirant=False, zmur=.1 if 0 else 0.)
+    s.clims(dy=lambda q: .18 if 13 < q[1] < 13.5 else 0.); s.auvents([vert * 1.1, or_ * .9])
+    s.toit('enduit', mur, pagode=True); s.pagode(vert, bois, rouge * .7); s.machines(lambda x, z: z > -.3, -1); s.antennes(); s.fin()

@@ -29,6 +29,6 @@ def construit(f, b, Z, enseignes):
     for i, (x, y, q) in enumerate(((2.15, .78, .22), (2.55, .8, .24), (2.33, 2.2, .2))): C = X(G, T(x, y, -.35), RX(-.2)); s.disque('laque', C, q, NOIR, 18, 9, seul=None); s.disque('laque', X(C, T(0, 0, .004)), q * .38, (rose, jau, cy)[i], 12, 9, seul=(0, 1))
     s.b('laque', G, .66, 1.3, .0, .1, yh - .2, .03, rose, .006, dens=6, seul=(0, 1)) if 0 else None; s.store(G, w, [jau * .85, mur * .5], 12, False)
     # ------------------------------------------------------------ enseignes : Pixou au mur derriere le premier palier, l'hotel tres en avant, Disques a droite
-    s.bandeau(dict(s.E['PIXOU JEUX'], u=.92), dy=4.02 - 3.75, l=3.5, h=.56, z=.09)   # au mur, lue entre le palier et sa main courante
+    s.bandeau(dict(s.E['PIXOU JEUX'], u=.92), dy=4.02 - 3.75, l=3.5, h=.56, z=.09, fx=(-.15, .4))   # au mur, lue entre le palier et sa main courante
     s.drapeau(s.E['HÔTEL ZÉLO'], 2.15, bras=(4.35, -1.2, -4.75), tirant=False); s.drapeau(s.E['DISQUES'], 1.0, du=.12, tirant=False)
     s.toit('brique', mur); s.machines(lambda x, z: z > 1.5); s.antennes(); s.citerne('carree', jau * .95, jau * .6, '#3a3f6a'); s.fin()

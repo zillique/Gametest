@@ -17,7 +17,7 @@ def construit(f, b, Z, enseignes):
             if v == 'cageots': [s.b('bois', G, x - .4 + q * .5, yb + .17 + .34 * (q == 2), .5, .46, .32, .36, ('#c98d52', '#d86a5a', '#d9a86a')[q], .008, dens=6) for q in range(2)]
             if i % 5 == 3: s.b('tole', G, x, y + 2.5, .08, lw + .3, .05, .16, cy * .6, .01, 'xXyYZ', 6, (0, 1))
             if i % 3 == 1: s.b('laiton', G, x + .86, y + 1.9, .07, .1, .2, .12, '#c9962e', .01, dens=5, seul=(0,)); s.face('caissonb', G, x + .82, y + 1.83, x + .9, y + 1.95, .135, s.un, '#ffd890', 8, (0, 1))
-    s.cartons(); s.linge()
+    s.cartons(); s.linge(); s.accroche(1.7, 8.4, 1.3, 2.83); s.accroche(2.3, 7.6, 1.3, 2.83)   # cable et guirlande de la rue
     s.descente(G, t / 2, 3.5, H + .1, cy * .5, .05, .08); s.descente(G, w / 2 - .035, 1.68, H + .1, mur * .5, .045, .07); s.fils(G, -t / 2, 3.6, H - .2, 10.9)
     # ------------------------------------------------------------ rez-de-chaussee : bar ouvert, porte capitonnee
     xa, xb, xc, xd = -w / 2 + .3, .95, 1.35, w / 2 - .35; f.plan('carreaux', G, -w / 2, 0, w / 2, y0, 0, cy * .22 + .02, [(xa, .02, xb, yh), (xc, .02, xd, yh - .05)], dens=13); s.salle(xa, xb, yh, 2., lin('#6a3048'), lin('#8a3a6a') * .9, '#4a2050', lampes=3, te='#ffb0a0', zf=0.)

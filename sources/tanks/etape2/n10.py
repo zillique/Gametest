@@ -1,24 +1,54 @@
-"""N10, Billard et Glaces : beton bleu, coursives filantes d'un bord a l'autre coupees de cloisons, glacier a baie arrondie sous un store raye, paraboles, toit plat. Pieces : outils_neons.py"""
+"""N10, Billard et Glaces : beton bleu, facade irreguliere : salle de billard derriere sa baie, balcon en flanc de table de billard, fenetres en avancee decalees, balcons pleins de longueurs inegales, glacier a baie arrondie sous un store uni, toit plat. Pieces : outils_neons.py"""
 from outils_neons import *
 def construit(f, b, Z, enseignes):
-    s = Neon(f, b, Z, enseignes); G, F, w, y0, h, n, H, r = s.G, s.F, s.w, s.y0, s.h, s.n, s.H, s.r; mur, ciel, rose = s.mur * 1.4, s.cad, s.acc; yh = 2.56; t = w / 3; xs = [-t, 0, t]; lw, lh = 1.18, 2.1; jau = lin('#ffd86a'); CO = [rose, jau, ciel, lin('#6fd8a8'), lin('#ff8a5a')]
-    s.cotes('beton', s.mur); f.plan('beton', G, -w / 2, y0, w / 2, H, 0, mur, [(x - lw / 2, y0 + k * h + .14, x + lw / 2, y0 + k * h + .14 + lh) for x in xs for k in range(n)], dens=14)
-    GEN = ['piece', 'rideau', 'noir', 'store', 'piece', 'lames', 'noir', 'piece', 'rideau', 'store', 'noir']; VIE = ['', 'palme', '', 'parabole', 'plantes', 'frigo', 'velo', '', 'plantes', 'palme', 'parabole', '', 'plantes', 'frigo', 'palme', '', 'plantes', 'parabole']
-    for k in range(n):
-        y = y0 + k * h; l = w - .12; zr = .92; s.b('beton', G, 0, y + .055, .475, l, .13, .95, ciel * .45, .014, 'xXyYZ', 7); f.coulure(X(G, T(0, 0, .95)), -l / 2, l / 2, y + .1, .1, .9); [f.poutre('beton', G, (x, y - .22, .02), (x, y - .01, .5), .12, -.06, .06, mur * .8, .01, haut=(1, 0, 0), dens=4, seul=(0, 1)) for x in (-w / 2 + .15, -t / 2, t / 2, w / 2 - .15)]
-        for j, x in enumerate(xs):   # garde-corps de beton fendu, panneau de couleur au milieu de chaque logement
-            i = k * 3 + j; c = CO[(i * 3 + k) % 5]; s.fenetre(G, x, y + .14, lw, lh, GEN[i % 11], al=(ciel * .6, lin('#e9e4da') * .8)[i % 2], appui=False); xa, xb = x - t / 2 + .04, x + t / 2 - .04
-            s.b('beton', G, x, y + .3, zr, xb - xa, .34, .07, mur, .012, 'xXyYZ', 8); s.b('beton', G, x, y + .99, zr, xb - xa, .14, .09, mur * 1.05, .014, 'xXyYZ', 8); pa = .44
-            s.b('tole', G, x + (.3 if i % 2 else -.3), y + .7, zr, pa * 2, .44, .045, c * .8, .01, 'xXyYZ', 8); s.face('tole', X(G, T(x + (.3 if i % 2 else -.3), y + .7, zr - .04), RY(math.pi)), -pa, -.24, pa, .24, 0, None, c * .6, 3, (0, 1)); [s.b('fer', G, xa + (xb - xa) * q / 9, y + .7, zr, .03, .46, .03, ciel * .7, .003, 'xXZ', 5, (0, 1)) for q in range(1, 9) if abs(xa + (xb - xa) * q / 9 - x - (.3 if i % 2 else -.3)) > pa]
-            v = VIE[i]; yb = y + .12
-            if v == 'palme': s.palme(G, x - .45, yb, .5, .95, '#ffd86a', 7)
-            if v == 'plantes': s.plantes(G, x + .1, yb, .66, 2, i % 2, '#e9e4da', 1.25)
-            if v == 'parabole': s.parabole(G, x + .35, y + .88, .55, .34, .6 if j else -.5)
-            if v == 'velo': s.velo(G, x, yb, .45, rose, -.06)
-            if v == 'frigo': s.b('laque', G, x - .45, y + .62, .3, .5, 1., .5, '#f0ece0', .04, dens=6); s.b('zinc', G, x - .27, y + .8, .565, .02, .3, .03, ZINC, .004, dens=5, seul=(0,))
-        for x in (-t / 2, t / 2): s.b('enduit', G, x, y + .7, .46, .07, 1.16, .9, lin('#dfe6f2') * .8, .012, 'xXYZ', 7); s.face('tole', G, x - .035, y + .2, x + .035, y + 1.2, .958, None, rose * .7, 7)
-        for sg in (-1, 1): s.b('beton', G, sg * (w / 2 - .09), y + .6, .46, .06, .94, .9, mur * .9, .01, 'xXYZ', 6)
-    s.cartons(); s.linge(); s.descente(G, w / 2 - .03 if 0 else -t / 2 + .09, 4.7, H + .1, ciel * .4, .03, .05) if 0 else None; s.fils(G, t / 2 + .05, 3.6, H - .2)
+    s = Neon(f, b, Z, enseignes); G, F, w, y0, h, n, H, r = s.G, s.F, s.w, s.y0, s.h, s.n, s.H, s.r; mur, ciel, rose = s.mur * 1.4, s.cad, s.acc; yh = 2.56; jau = lin('#ffd86a'); vert, bois, cr = lin('#1f7a4a'), lin('#7a4424'), lin('#f4ead8') * .9
+    BOULES = (jau, lin('#2a52d8'), lin('#e03a2a'), lin('#8a3ad8'), lin('#ff8a3c'), lin('#2f9a5a'), lin('#1a1a22')); Y = [y0 + k * h for k in range(n)]
+    # fenetres : (milieu, etage, bas, largeur, hauteur, genre, battants, teinte)
+    FE = [(-.72, 1, .14, 2.5, 2.1, 'piece', 3, 1), (-1.72, 2, .14, .95, 2.1, 'noir', 1, 0), (1.95, 2, 1.1, 1., 1.05, 'store', 1, 1), (.2, 3, .14, 1.7, 2.1, 'rideau', 2, 0), (2.1, 3, 1.15, .7, .9, 'piece', 1, 1), (-.95, 4, .95, 3.1, 1.3, 'lames', 4, 1), (.45, 5, .14, 1.3, 2.1, 'noir', 2, 0), (1.95, 5, 1.15, .9, .9, 'piece', 1, 1)]
+    SA = (-.95, Y[0] + 1.05, 2.5, Y[0] + 2.68)   # salle de billard, juste au-dessus du glacier
+    s.cotes('beton', s.mur); f.plan('beton', G, -w / 2, y0, w / 2, H, 0, mur, [(x - l / 2, Y[k] + e, x + l / 2, Y[k] + e + hh) for x, k, e, l, hh, *_ in FE] + [SA], dens=14)
+    for x, k, e, l, hh, g, v, c in FE: s.fenetre(G, x, Y[k] + e, l, hh, g, al=(ciel * .6, cr)[c], appui=e > .5, vantaux=v)
+    def equerres(xs, y): [f.poutre('beton', G, (x, y - .22, .02), (x, y - .01, .5), .12, -.06, .06, mur * .8, .01, haut=(1, 0, 0), dens=4, seul=(0, 1)) for x in xs]
+    def garde(x0, x1, y, mat, col, ha=.9, prof=.95):   # balcon a garde-corps plein : dalle, devant, deux joues, main courante
+        xm, l = (x0 + x1) / 2, x1 - x0; s.b('beton', G, xm, y + .055, prof / 2, l, .13, prof, mur * .8, .012, 'xXyYZ', 7); s.b(mat, G, xm, y + .12 + ha / 2, prof - .045, l - .02, ha, .07, col, .01, 'xXYZz', 9); s.b('tole', G, xm, y + .145 + ha, prof - .045, l, .05, .11, cr, .01, 'xXyYZ', 7)
+        for sg in (-1, 1): s.b(mat, G, xm + sg * (l / 2 - .045), y + .12 + ha / 2, (prof - .08) / 2, .06, ha, prof - .09, col * .9, .008, 'xXY', 6)
+        equerres((x0 + .25, x1 - .25), y); f.coulure(X(G, T(0, 0, prof)), x0 + .1, x1 - .1, y + .1, .1, .8)
+    def oriel(x0, x1, y, bas, top, mat, col, genre, m, fer, deb=0.):   # fenetre en avancee : allege pleine, vitrage sur trois cotes, petit toit
+        xm, l = (x0 + x1) / 2, x1 - x0; ya, yb = y + bas, y + top - .12; s.b(mat, G, xm + deb / 2, y + bas / 2, .46, l + deb, bas, .92, col, .012, 'xXyYZ', 8); s.b('tole', G, xm, y + top - .06, .48, l + .06, .12, .96, fer, .015, 'xXyYZ', 7)
+        if genre != 'vitrine': s.habillage(G, x0 + .05, x1 - .05, ya, yb, .8, genre)
+        s.vitre(G, x0 + .04, x1 - .04, ya, yb, .875)
+        for q in range(m + 1): x = x0 + .035 + (l - .07) * q / m; s.b('bois', G, x, (ya + yb) / 2, .88, .07, yb - ya, .07, fer, .006, 'xXZ', 6, None if q in (0, m) else {'Z': (0, 1), 'x': (0,), 'X': (0,)})
+        for v in (ya + .03, ya + (yb - ya) * .72): s.b('bois', G, xm, v, .879, l - .1, .055, .055, fer, .006, 'yYZ', 6, {'Z': (0, 1), 'y': (0,), 'Y': (0,)})
+        for sg in (-1, 1): M = X(G, T(xm + sg * l / 2, 0, .44), RY(sg * math.pi / 2)); s.face('rideau_allume', M, -.43, ya, .43, yb, -.03, Z['rideau'], lin('#ffdf9a') * .55, 5); s.b('bois', M, sg * 0., (ya + yb) / 2, -.012, .05, yb - ya, .03, fer, .004, 'xXZ', 5, (0, 1))
+        equerres((x0 + .25, x1 - .25), y)
+    def toile(x, l, y, col, p=.5): s.toile(G, x, l, y + p, y + .07, .02, .94, col, .16, creux=.02, feston=0.)
+    # 1 : salle de billard derriere une grande baie, tables et lampes basses ; a gauche, la vitrine des queues
+    xa, yb_, xb, yt = SA; f.creux('bois', G, xa, yb_, xb, yt, 0, .1, bois, 8); s.salle(xa - .5, xb, yt + .02, 2.6, lin('#5a3a2a'), lin('#b04a3a') * .75, '#e8d8c0', zsol=Y[0] + .75, lampes=2, te='#ffe6b0', zf=-.1, force=1.2)
+    K = X(G, T(.85, Y[0] + 1.5, -1.05), RX(.2)); s.b('bois', K, 0, -.08, 0, 2.9, .24, 1.35, bois * 1.3, .03, 'xXyYZ', 8); s.face('laque', X(K, T(0, .045, 0), RX(-math.pi / 2)), -1.33, -.57, 1.33, .57, 0, None, vert * 1.5, 9); [s.disque('laque', X(K, T(a, -.08, .678)), .045, cr, 8, 7, seul=(0, 1)) for a in np.linspace(-1.2, 1.2, 7)]
+    for a in (-1.15, 1.15): f.tour_('bois', X(G, T(.85 + a, Y[0] + .76, -.62)), [(.07, 0), (.1, .1), (.07, .3), (.13, .5)], bois * 1.1, 8, 6)
+    for i, (a, e) in enumerate(((-.9, .2), (-.35, -.1), (.1, .3), (.2, .12), (.35, .28), (.95, .0), (.6, -.25))): f.tour_('laque', X(K, T(a, .11, e)), [(0, -.065), (.055, -.04), (.07, 0), (.045, .05), (0, .07)], BOULES[i] if i else cr, 9, 7, seul=(0, 1))
+    for a in (-.85, 0, .85):   # trois abat-jour verts au ras du tapis
+        M = X(G, T(.85 + a, Y[0] + 2.02, -.8)); f.tour_('laque', M, [(.34, 0), (.1, .2), (.05, .26), (0, .27)], vert * 1.25, 14, 8, seul=None); f.tour_('caissonb', M, [(0, .03), (.31, .015)], '#ffe9a8', 12, 8, seul=None); f.tube('laiton', G, [(.85 + a, Y[0] + 2.27, -.8), (.85 + a, yt, -.8)], .014, '#ffc24a', 5, 4, seul=(0, 1)); f.tour_('caissonb', M, [(.345, -.012), (.345, .022)], '#ffe9a8', 14, 8, seul=(0, 1))
+    for i in range(6): f.tour_('bois', X(G, T(-.55 + i * .13, Y[0] + 1.35, -2.6), RX(-.03)), [(.022, 0), (.01, 1.2)], (jau, cr)[i % 2], 5, 6, seul=(0, 1))   # ratelier au fond
+    [s.face('vignette', G, a, Y[0] + 1.75, a + .62, Y[0] + 2.35, -2.66, Z[q], '#ffffff', 8) for a, q in ((.5, 'tableau1'), (1.5, 'tableau4'))]
+    s.montants(G, xa, xb, yb_, yt, -.09, bois * .8, 'bois', .07, .08); [f.poutre('bois', G, (v, yb_, -.09), (v, yt, -.09), .05, 0, .07, bois * .8, .006, dens=6, seul=(0, 1)) for v in (.2, 1.35)]; s.vitre(G, xa + .06, xb - .06, yb_ + .06, yt - .06, -.05)
+    s.plantes(G, 1.72, Y[0] + .84, .85, 2, 1, '#e9e4da', .9); [f.poutre('fer', G, (v, Y[0] + .79, .02), (v, Y[0] + .83, .8), .05, -.02, .02, GRIS, .004, haut=(1, 0, 0), dens=4, seul=(0, 1)) for v in (1.3, 2.14)]; s.b('fer', G, -1.8, Y[0] + .92, .47, .05, .05, .94, GRIS, .004, 'xXyYZ', 4, (0, 1)); oriel(-2.68, -1.14, Y[0] + 1.4, .08, 1.0, 'bois', bois, 'vitrine', 2, bois * .9); s.face('enduit', G, -2.63, Y[0] + 1.48, -1.19, Y[0] + 2.28, .4, None, lin('#f0d8a0') * .9, 8)
+    for i in range(5): a = -2.48 + i * .15; f.tube('bois', G, [(a, Y[0] + 1.48, .55), (a + .02, Y[0] + 2.27, .5)], .018, (jau, cr, lin('#e8a24a'))[i % 3], 5, 7, seul=(0, 1))
+    for i, (a, e) in enumerate(((0, 0), (-.125, .215), (.125, .215), (-.25, .43), (0, .43), (.25, .43))): s.disque('laque', X(G, T(-1.52, Y[0] + 1.62 + e * .95, .6), T(a, 0, 0)), .118, BOULES[i], 12, 9, rond=True); s.disque('laque', X(G, T(-1.52 + a, Y[0] + 1.62 + e * .95, .605)), .045, '#fff6ea', 8, 8, seul=(0, 1))
+    # 2 : le long balcon est le flanc d'une table de billard, boules et queue en relief ; oriel a droite
+    y = Y[1]; garde(-2.7, .84, y, 'laque', vert); [s.b('bois', G, -.93, v, .945, 3.5, .15, .05, bois * 1.2, .012, 'yYZ', 9) for v in (y + .2, y + .94)]; [s.disque('laque', X(G, T(-2.5 + i * .45, y + .94, .9725)), .035, cr, 8, 7, seul=(0, 1)) for i in range(8)]
+    for i, x in enumerate((-1.95, -1.3, -.72, -.14, .42)): M = X(G, T(x, y + .57 + (.06, -.07, .05, -.05, .04)[i], .935), RX(math.pi / 2)); f.tour_('laque', M, [(.235, 0), (.215, .08), (.14, .145), (0, .17)], (cr, *BOULES)[(0, 1, 3, 7, 5)[i]], 16, 9, seul=None); i and s.disque('laque', X(G, T(x, y + .57 + (.06, -.07, .05, -.05, .04)[i], 1.108)), .075, '#fff6ea', 10, 9, seul=(0, 1))
+    oriel(1.06, 2.4, y + .05, .95, 2.33, 'tole', ciel * .75, 'piece', 3, cr, .16); toile(-1.85, 1.5, y + 1.83, rose)
+    # 3 : loge etroite a gauche, oriel au milieu, bac profond a droite
+    y = Y[2]; garde(-2.7, -1.06, y, 'tole', rose * .8); oriel(-.4, .92, y + .05, .8, 2.3, 'bois', bois * 1.3, 'rideau', 2, cr); s.b('bois', G, 1.84, y + .42, .45, 1.34, .6, .88, lin('#3fae9a') * .6, .015, 'xXyYZ', 7); s.plantes(G, 1.84, y + .62, .72, 2, 0, '#2f6f62', 1.1); equerres((1.4, 2.3), y + .12)
+    # 4 : oriel a gauche, long balcon de beton clair decale a droite
+    y = Y[3]; oriel(-2.7, -1.1, y + .05, .95, 2.33, 'tole', mur * 1.2, 'store', 3, ciel * .8); garde(-.84, 2.7, y, 'enduit', cr * .95); s.parabole(G, 1.55, y + .95, .6, .34, .5); toile(-.14, 1.1, y + 1.8, jau * .9); s.plantes(G, 2.1, y + .2, .7, 1, 1, '#e9e4da', 1.25)
+    # 5 : pas de balcon, un bandeau vitre, deux jardinieres et la boule noire peinte sur son disque
+    y = Y[4]; [s.plantes(G, a, y + .42, .74, 2, q, '#8a4a2c', 1.) for q, a in enumerate((-1.8, 1.8))]; [f.poutre('fer', G, (a + e, y + .36, .02), (a + e, y + .41, .8), .05, -.02, .02, GRIS, .004, haut=(1, 0, 0), dens=4, seul=(0, 1)) for a in (-1.8, 1.8) for e in (-.5, .5)]; toile(-.06, 1.1, y + 1.92, rose)
+    M = X(G, T(1.82, y + 1.78, .0)); s.disque('laque', X(M, T(0, 0, .05)), .74, '#1a1a22', 22, 9, seul=None, rond=True); s.anneau('laque', M, [(.77, -.01), (.77, .07), (.71, .07), (.71, .04)], cr, 22, 8, None); s.disque('laque', X(M, T(0, .02, .058)), .36, '#fff6ea', 16, 10, seul=None, rond=True); [s.anneau('laque', X(M, T(0, .02 + e, .058)), [(q, 0), (q, .012), (q - .055, .012), (q - .055, 0)], '#1a1a22', 12, 10, (0, 1)) for e, q in ((.115, .12), (-.1, .14))]
+    # 6 : grand oriel a gauche, balcon rose a droite
+    y = Y[5]; oriel(-2.66, -.58, y + .05, .95, 1.92, 'bois', lin('#8a5230'), 'lames', 4, cr); garde(-.4, 2.7, y, 'tole', ciel * .7); s.palme(G, -.05, y + .12, .5, .95, '#ffd86a', 7); toile(1.83, 1.2, y + 1.8, rose * .9, .19)
+    s.descente(G, w / 2 - .07, 3.75, H + .1, mur * .55, .045); s.fils(G, -w / 2 + .05, 3.6, H - .2)
     # ------------------------------------------------------------ rez-de-chaussee : glacier a baie arrondie, porte du billard
     xa, xb, ya = -w / 2 + .35, 1.1, .72; xc, xd = 1.5, w / 2 - .35; f.plan('carreaux', G, -w / 2, 0, w / 2, y0, 0, lin('#f6c8dc') * .85, [(xa, ya, xb, yh), (xc, .02, xd, yh - .1)], dens=13); m, la = (xa + xb) / 2, xb - xa; ra = .5
     for sx in (-1, 1):   # ecoincons qui arrondissent la baie
@@ -30,9 +60,14 @@ def construit(f, b, Z, enseignes):
     for q in range(2): x = m + (q - .5) * 1.7; f.tour_('bois', X(G, T(x, 1.62, -.35), RX(math.pi)), [(.12, 0), (.0, .36)], '#d98a3a', 9, 8); [f.tour_('enduit', X(G, T(x + a, 1.66 + e, -.35)), [(0, -.13), (.11, -.07), (.13, .0), (.1, .08), (0, .13)], lin(BACS[(q * 3 + i) % 8]), 9, 8) for i, (a, e) in enumerate(((-.07, .02), (.07, .03), (0, .16)))]; s.cable(G, [(x, yh, -.35), (x, 1.92, -.35)])
     [s.face('vignette', G, m + v * .85 - .2, 1.5, m + v * .85 + .2, 2.1, -1.88, Z['carte_glace'], '#ffffff', 9) for v in (-1, 0, 1)]
     for sg in (-1, 1): f.tour_('bois', X(G, T(m + sg * 1.5, 0, 0)), [(0, 0)] * 2, rose, 4, 4) if 0 else None
-    f.creux('tole', G, xc, .02, xd, yh - .1, 0, .16, mur * .6, 7); vert = lin('#1f7a4a'); s.face('laque', G, xc + .05, .05, xd - .05, yh - .14, -.14, None, vert * .7, 12); s.montants(G, xc, xd, .02, yh - .1, -.14, lin('#7a4a24'), 'bois', .09, .06, (1.0,)); xm = (xc + xd) / 2
+    f.creux('tole', G, xc, .02, xd, yh - .1, 0, .16, mur * .6, 7); s.face('laque', G, xc + .05, .05, xd - .05, yh - .14, -.14, None, vert * .7, 12); s.montants(G, xc, xd, .02, yh - .1, -.14, lin('#7a4a24'), 'bois', .09, .06, (1.0,)); xm = (xc + xd) / 2
     for i, (a, e) in enumerate(((0, .0), (-.09, .155), (.09, .155), (-.18, .31), (0, .31), (.18, .31))): C = X(G, T(xm + a, 1.38 + e, -.13)); s.disque('laque', C, .082, (jau, rose, lin('#3a6ae0'), lin('#e03a2a'), lin('#1a1a22'), lin('#ff8a3c'))[i], 14, 11, seul=None); s.disque('laque', X(C, T(0, 0, .004)), .034, '#fff6ea', 9, 10, seul=(0, 1))
     f.tube('laiton', G, [(xd - .16, .9, -.1), (xd - .16, .9, -.02), (xd - .16, 1.3, -.02), (xd - .16, 1.3, -.1)], .014, '#ffc24a', 5, 5, seul=(0,)); s.face('vignette', G, 1.17, 1.3, 1.43, 1.68, .008, Z['carte_club'], '#ffffff', 11); s.b('pierre', G, xm, .03, -.05, xd - xc, .06, .13, '#9aa4b8', .01, 'YZ', 8)
-    s.store(G, w, [rose, lin('#fff6ea'), ciel * .9, lin('#fff6ea')], 16, True)
-    s.bandeau(s.E['GLACES'], z=.985, ep=.115, h=.76); s.drapeau(s.E['BILLARD'], 1.82, bras=(2.0, -1.85), tirant=False)
-    s.toit('beton', mur); s.machines(); s.antennes(); s.parabole(F, -.3, H + 1.0, 2.9, .5, .4) if 0 else None; s.fin()
+    s.store(G, w, [rose], 9, True)
+    s.bandeau(s.E['GLACES'], z=.985, ep=.115, h=.76, fx=(.4, -.1)); s.drapeau(s.E['BILLARD'], 1.82, bras=(2.0, -1.85), tirant=False)
+    s.toit('beton', mur); s.machines(); s.antennes(base=lambda x: .82 if x > 0 else 0.);   # celui de droite est pose sur une machine
+    # glacage de fraise qui coule du garde-corps entre les fenetres, boules de billard geantes sur le chaperon
+    hy = H + .74; u = np.linspace(-w / 2 + .02, w / 2 - .02, 57); cr = [(-2.72, .5), (-2.3, .2), (-1.0, .95), (-.6, .3), (-.05, .1), (.5, .35), (.95, 1.1), (1.4, .3), (1.95, .15), (2.4, .45), (2.74, .8)]; lo = [hy - .42 - np.interp(v, [c[0] for c in cr], [0] * len(cr)) - max(c[1] * max(0, 1 - ((v - c[0]) / .24) ** 2) ** .5 for c in cr) for v in u]
+    P = np.array([[(a, e, .016) for a, e in zip(u, lo)], [(a, hy, .016) for a in u]]); f.nappe('laque', G, P, np.full(P.shape, (0, 0, 1.)), P[..., :2], lin('#ff7ab0') * .85, 7, lod=(None, ([0, 1], list(range(57)), None), ([0, 1], list(range(0, 57, 4)), None)), mini=(0, 0, 0))
+    for q, (x, c_) in enumerate(zip(np.linspace(-2.35, 2.35, 7), (jau, '#2a52d8', '#e03a2a', '#1a1a22', '#ff8a3c', '#2f9a5a', '#8a3ad8'))): B = X(F, T(x, H + .94, s.d / 2 - .12)); f.tour_('laque', B, [(0, -.16)] + [(.16 * math.cos(v), .16 * math.sin(v)) for v in (-.9, -.35, .2, .8)] + [(0, .16)], c_, 12, 7, seul=None); s.disque('laque', X(B, T(0, 0, .15)), .07, '#fff6ea', 10, 8, None, (0, 1))
+    s.fin()
