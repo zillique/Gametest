@@ -174,3 +174,7 @@
 
 ### Erreur à ne pas refaire
 - « j'aime pas comme le tank anticipe le virage » (01/01/2027) : un pilote automatique a été ajouté pour tenir un contrôle simulé (tours sans choc), et étendu aux deux jeux sans essai par le joueur. Contrôle : sans appui de côté, le tank lancé va tout droit, 0 degré de virage et 0 freinage devant un mur ou un coin de rue ; la version avec guide doit être refusée. Toute aide qui agit à la place du joueur se montre d'abord sur un seul jeu.
+
+## Demande 28 (01/01/2027)
+« q43 5 tanks pour le moment car j'ai peur que l'aire soit trop petite » (coquilles corrigées)
+- Q43 tranchée : 5 tanks à détruire, 2 vivants au plus, comme aujourd'hui. « Pour le moment » : à reposer quand la ville entière sera jouable.
