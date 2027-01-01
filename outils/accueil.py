@@ -9,7 +9,7 @@ for s in json.load(open("catalogue.json", encoding="utf8")):
         d = p["dossier"]; vus.add(d)
         for f in ("index.html", "apercu.jpg"):
             if not os.path.isfile(f"{d}/{f}"): erreurs.append(f"manque {d}/{f}")
-        page = f"{d}/index.html"; t = os.path.getsize(page) / Mo if os.path.isfile(page) else 0
+        page = p.get("fichier", f"{d}/index.html"); t = os.path.getsize(page) / Mo if os.path.isfile(page) else 0
         cartes += f'<a href="{d}/"><img src="{d}/apercu.jpg" alt=""><b>{e(p["nom"])}</b><span>{e(p["moteur"])}, {t:.1f} Mo</span></a>'.replace(f"{t:.1f} Mo", f"{t:.1f}".replace(".", ",") + " Mo")
     c = s.get("credits")
     if not c or not os.path.isfile(c): erreurs.append("crédits absents : " + s["titre"])

@@ -1,0 +1,5 @@
+SKY REBELS : CRÉDITS
+Page : skyrebels.html, à la racine (adresse choisie par le propriétaire du dépôt). Essai en cours, tous droits réservés.
+- Dessins, décors, effets et bruitages : créés pour ce jeu et calculés ou dessinés dans la page. Aucun fichier d'image téléchargé au chargement.
+- Musiques : fournies par le propriétaire du projet.
+- Outil de fabrication, non inclus dans la page : esbuild, licence MIT.
