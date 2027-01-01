@@ -269,12 +269,12 @@ class Neon:
                 else: g.append([x, x])
             for x0, x1 in g: P = lambda x: (x, y + .012, v) if av else (v, y + .012, x); f.tube('plastique', F, [P(x0 - .08), P((x0 + x1) / 2), P(x1 + .08)], .006, '#e8e4da', 4, 2, seul=(0, 1)); haut = y > s.H - 1.05; [f.tube('fer', F, [P(x_), (P(x_)[0], y - 1.15, P(x_)[2]) if haut else (*(P(x_)[:2]), s.d / 2 + .0) if av else (s.w / 2 * np.sign(v), P(x_)[1], x_)], .008, GRIS, 4, 2, seul=(0,)) for x_ in (x0 - .08, x1 + .08)]
     def marquises(s, cols, tombe=.12, dx=lambda q: 0., k_=lambda q: 1.):   # petits auvents d'une facade a escalier : entiers, etroits ou retires, pour que la volee passe
-        x0 = -s.w / 2 + 1.
         for i, q in enumerate(s.M['auvents']):
             k = int((q[1] - s.y0) // s.h); a, e = q[0] + dx(q), q[3] * k_(q)
             if abs(q[0]) < .5: continue
-            if q[0] < 0 and k % 2: a, e = x0 - .32, .56
-            elif q[0] < 0: a, e = q[0] - .1, q[3] - .2
+            if q[0] < 0 and k % 2:   # la volee passe devant : une applique qui eclaire les marches, plutot qu'un auvent rogne
+                x, y = q[0] - .46, q[1] - .08; s.b('fer', s.G, x, y + .06, .26, .04, .04, .52, GRIS, .004, 'xXyYZ', 4, (0, 1)); s.b('laque', s.G, x, y, .5, .24, .2, .2, lin(cols[0]) * .8, .02, 'xXyYZ', 6, (0, 1, 2)); s.quad('lampe', s.G, [[x - .09, y - .105, .42], [x + .09, y - .105, .42], [x - .09, y - .105, .58], [x + .09, y - .105, .58]], (0, -1, 0), s.bl, '#ffe0a0', 5, (0, 1)); continue
+            if q[0] < 0: a, e = q[0] - .1, q[3] - .2
             s.toile(s.G, a, e, q[1] + .17, q[1] - .15, .02, .6, lin(cols[i % len(cols)]), tombe)
     def plantes(s, G, x, y, z, n=1, k=0, pot='#b8603a', e=1.):   # jardiniere et feuillage
         s.b('bois', G, x, y + .1, z, .62 * n, .2, .2, lin(pot), .01, 'xXYZ', 6); [s.f.pose(f'geranium{(k + i) % 2}', X(G, T(x + (i - (n - 1) / 2) * .6, y + .2, z), ECH(e, e, e))) for i in range(n)]

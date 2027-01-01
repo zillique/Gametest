@@ -12,6 +12,7 @@ Adresse : https://zillique.github.io/Gametest/ . Le dépôt est PUBLIC, tout ce 
 - `jeux/<nom-du-jeu>/monde/` : pour un gros jeu, son décor précalculé, découpé en morceaux chargés au fur et à mesure (`monde/<zone>/<morceau>`), avec une liste `monde/liste.json`. Adresses relatives seulement.
 - `catalogue.json` : liste de tout ce qui est en ligne. La page d'accueil est fabriquée à partir de ce fichier, ne pas la modifier à la main.
 - `outils/` : programmes du dépôt. `sources/` : fabrication des jeux sans dépôt propre (règles, fiches, état, programmes).
+- Branche `atelier-tanks` : fichiers de travail du jeu de tanks (lumière, essais), jamais réunie avec `main`. Reprise du jeu : début de `sources/tanks/ETAT.md`.
 - Noms en minuscules, sans accent ni espace, avec des tirets.
 
 ## Pour ajouter une page

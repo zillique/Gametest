@@ -1,4 +1,26 @@
 # Où en est le jeu de tanks
+
+## REPRISE (arrêt demandé le 01/01/2027, « attend que je te dise de redémarrer »)
+Ne rien relancer sans son accord. Lire cette partie, puis `REGLES.md` (demandes 25 à 28).
+
+**En ligne** : rue pilote et combat, avec la conduite de la demande 27 (sans guide, virage un peu plus serré). Le combat en ligne est la version d2f352d plus cette conduite.
+
+**Prêt dans `combat/` mais PAS en ligne** : difficulté réglée, un seul tireur au début, flèche orange quand un ennemi tire, endroit touché dans le message, ennemis qui ne se bloquent plus. La flèche et le message n'ont PAS été essayés dans la page. Attend les lampadaires.
+
+**Ordre de reprise**
+1. Lampadaires (lot A), NON CONFORME. Le `chute.js` du dépôt laisse 4 fûts debout sur 680 chocs ; l'essai suivant les couche tous mais retraverse le canon (18 chocs sur 2 286). Il est sur la branche `atelier-tanks`, `lampadaires/REPRISE.md`. Deux tours déjà faits : changer d'approche ou lui demander. Solution simple à proposer : mettre en ligne la difficulté et la flèche sans attendre, avec les lampadaires du dépôt, déjà meilleurs que ceux en ligne.
+2. Néons (lot 3) : modèles conformes à l'aveugle, quatre retouches faites et contrôlées. Reste : lumière sur une T4 (accord donné), pages de lumière, mémoire, pose dans la rue (`matiere_neons.js` à la place de `matiere.js` avec ses .ktx2), 7 contrôles, aveugle sur rendu fini, contrôleur neuf, mise en ligne. Mode d'emploi : branche `atelier-tanks`, `neons/REPRISE.md` (commandes non rejouées depuis un dossier vide).
+3. Lampadaires suivants et autres objets cassables : lots B à F de `FICHE-CASSABLES.md`.
+4. Avenue, place, ceinture ; puis combat et vraie ville réunis en un seul lien.
+5. À la fin : son avis mot pour mot et les enseignements dans le dépôt de méthode. Déjà prouvés : une aide qui agit à la place du joueur se montre d'abord sur un seul jeu ; le contrôle COMPLET se refait après le dernier changement, pas seulement la partie touchée.
+
+**Questions en attente** : Q44 (le virage est-il assez serré ?), Q40 (ruines un peu plus floues sur téléphone, cela convient-il ?), Q13. Tranchée : Q43, 5 tanks pour le moment. Prochaine libre : Q45.
+
+**Colab** : aucune carte ouverte, solde 110,44 unités. Si la machine a changé, la connexion est à refaire avec lui.
+
+**Chercher les fichiers de travail** : `git fetch origin atelier-tanks`, puis `git worktree add <dossier> origin/atelier-tanks` (245 Mo).
+
+## Journal
 - 29/12/2026 : règles et fiche du morceau pilote écrites. À faire : contrôle de la fiche par un agent neuf, puis fabrication du carrefour, contrôle, essai sur son téléphone, son avis. Rien n'est étendu avant.
 - 29/12/2026 : plan de la ville écrit, fiche contrôlée deux fois par un agent neuf, corrections appliquées. Étape 1 (maquette des quatre rues) lancée.
 - 29/12/2026 : maquette des quatre rues faite (`maquette/`, plan unique `plan.json`, contrôles par `node controles.mjs`). Montrée au commanditaire, avis attendu avant l'étape 2 (un immeuble fini par quartier, une flaque, le tank).
