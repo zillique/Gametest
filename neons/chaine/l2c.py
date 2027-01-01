@@ -1,0 +1,2 @@
+import subprocess
+print(subprocess.run(r"""cd /content/t; ls -la . sortie | cut -c1-120; C=$(find . -name controle.txt | head -3); echo $C; grep -hiE "non|faute|6 m|dessin par|PAS refaite|pages" $C | cut -c1-260 | head -60; echo ---; for f in $(find . -name ecart.txt | head -2); do echo $f; cut -c1-220 $f | head -60; done; find . -name lots.json | head; grep -n "PAS refaite\|SwiftShader\|page" tout.log | cut -c1-200 | head -20; grep -n SERRE -A4 paquet/etape2/limites.py""",shell=True,capture_output=True,text=True).stdout)

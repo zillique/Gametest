@@ -1,0 +1,1 @@
+{"type":"module","dependencies":{"@gltf-transform/core":"^4.5.1","@gltf-transform/extensions":"^4.5.1","@gltf-transform/functions":"^4.5.1","@pmndrs/assets":"^1.7.0","basis_universal":"^1.16.4-1","ktx2-encoder":"^0.6.0","meshoptimizer":"^1.3.0","sharp":"^0.35.6","three":"^0.188.0"}}

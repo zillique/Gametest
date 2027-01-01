@@ -1,0 +1,4 @@
+import subprocess
+print(subprocess.run(r"""cd /content/t; if grep -q '^livre3 code' tout.log && [ ! -f livre3.tar ]; then tar cf l.tmp -C paquet/don livre lots.json $(cd paquet/don; ls choix_*.npz reduit_*.npz) ; split -b 15728640 -d l.tmp livre3_; mv l.tmp livre3.tar; fi
+if grep -q '^FIN ' tout.log && [ ! -f fin.tar ]; then cd paquet/sortie; mkdir -p v; for f in apres/* avant/*6m* images/* telephone/*; do ffmpeg -loglevel error -y -i $f -q:v 2 v/$(echo $f | tr / _ | sed 's/png$/jpg/'); done; cd ../..; tar cf f.tmp -C paquet/sortie v sauts lots.json $(cd paquet/sortie; ls *.txt reflet_*); split -b 15728640 -d f.tmp fin_; mv f.tmp fin.tar; fi
+grep -E ' code [0-9]|^FIN' tout.log | tail -3; ls livre3_* fin_* 2>/dev/null | sed 's/^/PART /'; echo ETAT""",shell=True,capture_output=True,text=True).stdout)

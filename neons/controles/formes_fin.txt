@@ -1,0 +1,30 @@
+N2 6828 triangles solides 
+N3 6420 triangles solides 
+N4 5354 triangles solides 
+N5 8432 triangles solides 
+N6 26848 triangles solides 
+N7 9996 triangles solides 
+N8 6366 triangles solides 
+N9 7250 triangles solides 
+N10 7298 triangles solides 
+N11 7308 triangles solides 
+N2 murs au sol : devant +1.5 cm, droite +0.0 cm, derriere +0.0 cm, gauche +0.0 cm ; exceptions [] ; 0 fautes, dont 0 sous 4 m oui
+   faces confondues vues de la rue, par niveau : [0, 0, 0] , cm2 : [0, 0, 0] ; store perce : 0 fois ; verre de lampe pas uni : 0 triangles ; mur devant une poutre, par niveau : [0, 0, 0] cm2 [0, 0, 0] oui
+N3 murs au sol : devant +0.0 cm, droite +0.0 cm, derriere +0.0 cm, gauche +0.0 cm ; exceptions [] ; 0 fautes, dont 0 sous 4 m oui
+   faces confondues vues de la rue, par niveau : [0, 0, 0] , cm2 : [0, 0, 0] ; store perce : 0 fois ; verre de lampe pas uni : 0 triangles ; mur devant une poutre, par niveau : [0, 0, 0] cm2 [0, 0, 0] oui
+N4 murs au sol : devant +1.5 cm, droite +0.0 cm, derriere +0.0 cm, gauche +0.0 cm ; exceptions [] ; 0 fautes, dont 0 sous 4 m oui
+   faces confondues vues de la rue, par niveau : [0, 0, 0] , cm2 : [0, 0, 0] ; store perce : 0 fois ; verre de lampe pas uni : 0 triangles ; mur devant une poutre, par niveau : [0, 0, 0] cm2 [0, 0, 0] oui
+N5 murs au sol : devant +0.0 cm, droite +0.0 cm, derriere +0.0 cm, gauche +0.0 cm ; exceptions [] ; 0 fautes, dont 0 sous 4 m oui
+   faces confondues vues de la rue, par niveau : [0, 0, 0] , cm2 : [0, 0, 0] ; store perce : 0 fois ; verre de lampe pas uni : 0 triangles ; mur devant une poutre, par niveau : [0, 0, 0] cm2 [0, 0, 0] oui
+N6 murs au sol : devant +0.5 cm, droite +0.0 cm, derriere +0.0 cm, gauche +0.0 cm ; exceptions [] ; 0 fautes, dont 0 sous 4 m oui
+   faces confondues vues de la rue, par niveau : [0, 0, 0] , cm2 : [0, 0, 0] ; store perce : 0 fois ; verre de lampe pas uni : 0 triangles ; mur devant une poutre, par niveau : [0, 0, 0] cm2 [0, 0, 0] oui
+N7 murs au sol : devant +0.5 cm, droite +0.0 cm, derriere +0.0 cm, gauche +0.0 cm ; exceptions [] ; 0 fautes, dont 0 sous 4 m oui
+   faces confondues vues de la rue, par niveau : [0, 0, 0] , cm2 : [0, 0, 0] ; store perce : 0 fois ; verre de lampe pas uni : 0 triangles ; mur devant une poutre, par niveau : [0, 0, 0] cm2 [0, 0, 0] oui
+N8 murs au sol : devant +0.0 cm, droite +0.0 cm, derriere +0.0 cm, gauche +0.0 cm ; exceptions [] ; 0 fautes, dont 0 sous 4 m oui
+   faces confondues vues de la rue, par niveau : [0, 0, 0] , cm2 : [0, 0, 0] ; store perce : 0 fois ; verre de lampe pas uni : 0 triangles ; mur devant une poutre, par niveau : [0, 0, 0] cm2 [0, 0, 0] oui
+N9 murs au sol : devant +0.0 cm, droite +0.0 cm, derriere +0.0 cm, gauche +0.0 cm ; exceptions [] ; 0 fautes, dont 0 sous 4 m oui
+   faces confondues vues de la rue, par niveau : [0, 0, 0] , cm2 : [0, 0, 0] ; store perce : 0 fois ; verre de lampe pas uni : 0 triangles ; mur devant une poutre, par niveau : [0, 0, 0] cm2 [0, 0, 0] oui
+N10 murs au sol : devant +0.0 cm, droite +0.0 cm, derriere +0.0 cm, gauche +0.0 cm ; exceptions [] ; 0 fautes, dont 0 sous 4 m oui
+   faces confondues vues de la rue, par niveau : [0, 0, 0] , cm2 : [0, 0, 0] ; store perce : 0 fois ; verre de lampe pas uni : 0 triangles ; mur devant une poutre, par niveau : [0, 0, 0] cm2 [0, 0, 0] oui
+N11 murs au sol : devant +1.0 cm, droite +0.0 cm, derriere +0.0 cm, gauche +0.0 cm ; exceptions [] ; 0 fautes, dont 0 sous 4 m oui
+   faces confondues vues de la rue, par niveau : [0, 0, 0] , cm2 : [0, 0, 0] ; store perce : 0 fois ; verre de lampe pas uni : 0 triangles ; mur devant une poutre, par niveau : [0, 0, 0] cm2 [0, 0, 0] oui

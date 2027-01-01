@@ -1,0 +1,16 @@
+// node mesure.mjs niveau graine0 nombre [classique]   Reglages d'essai par l'environnement : RECHARGE RETOUR LOIN CHASSE REPARE (voir copie/), VISEE RECHE VIEJ, et PIVOT
+import { readFileSync } from 'fs';
+const B = new URL('./copie/', import.meta.url), I = f => import(new URL(f, B)), J = f => JSON.parse(readFileSync(new URL(f, B)));
+const { creeMonde } = await I('conduite/obstacles.js'), { elevMinDe, PAS } = await I('conduite/physique.js'), { ARCADE } = await I('conduite/dirige.js'), { creePartie, NIVEAUX } = await I('combat/partie.js'), { creePilote } = await I('combat/pilote-moyen.js'), { voit } = await I('combat/ennemi.js');
+const plan = J('maquette/plan.json'), base = { monde: creeMonde(plan, J('conduite/saillies.json'), J('conduite/groupes.json')), plan, elevMin: elevMinDe(J('tank/livre/reperes.json').elev_min) };
+const [niveau = 'normal', g0 = 1001, nb = 10, mode] = process.argv.slice(2), E = process.env, tour = a => Math.atan2(Math.sin(a), Math.cos(a));
+if (E.VISEE) NIVEAUX[niveau].visee = +E.VISEE; if (E.RECHE) NIVEAUX[niveau].recharge = +E.RECHE; if (E.VIEJ) NIVEAUX[niveau].vie = +E.VIEJ;
+for (let g = +g0; g < +g0 + +nb; g++) {
+  const p = creePartie({ ...base, graine: g, niveau }); if (mode !== 'classique') Object.assign(p.joueur.P.reglages, ARCADE); const q = creePilote(p, g), s = p.joueur.P.etat, vuDepuis = new Map();
+  const r = { niveau, g, vu1: null, tir1: null, coup1: null, tirs: [], utiles: [], action: [], recus: 0, degRecus: 0, jamaisVus: 0, horsChamp: 0, tirsE: 0, dist: [], attCh: 0, attChVu: 0, vuT: 0, vides: [], chen: 0, ricoE: 0, ricoJ: 0, cassees: 0, faces: {}, tues: [] }; let n = 0, vide = 0, vivant = 0; const tireurs = new Map();
+  while (!p.fin && n++ < 54000) { const c = q.commande(); p.pas(c); const T = p.temps, mort = p.joueur.vie <= 0;
+    if (n % 6 === 0 && !mort) { let un = false; for (const e of p.ennemis) if (voit(p.A, p.joueur, e.t)) { un = true; if (!vuDepuis.has(e.t.id)) vuDepuis.set(e.t.id, T); } vivant += .1; if (un) { r.vu1 ??= T; r.vuT += .1; if (vide > 0) { r.vides.push(vide); vide = 0; } } else vide += .1; if ((s.charge ?? 1) < 1) { r.attCh += .1; if (un) r.attChVu += .1; } }
+    for (const e of p.evenements()) { if (e.type === 'tir') { const o = p.ennemis.find(x => x.t.id === e.id)?.t.P.etat; if (!e.id) { r.tirs.push(T); r.tir1 ??= T; r.action.push(T); } else { r.tirsE++; r.action.push(T); tireurs.set(e.obus, { vu: vuDepuis.has(e.id), ecart: o ? Math.abs(tour(Math.atan2(o.x - s.x, o.z - s.z) - s.tourelle)) : 0 }); } }
+      if (e.type === 'touche') { if (e.id) { r.utiles.push(T); r.coup1 ??= T; const o = p.ennemis.find(x => x.t.id === e.id)?.t.P.etat || p.epaves.find(x => x.id === e.id); if (o) r.dist.push(Math.hypot(o.x - s.x, o.z - s.z)); r.faces[e.face] = (r.faces[e.face] || 0) + 1; } else { r.recus++; r.degRecus += e.degats; const t = tireurs.get(e.obus); if (t && !t.vu) r.jamaisVus += e.degats; if (t && t.ecart > .7) r.horsChamp += e.degats; } }
+      if (e.type === 'ricochet') e.id ? r.ricoE++ : r.ricoJ++; if (e.type === 'chenille' && !e.id) r.chen++; if (e.type === 'casse') r.cassees++; if (e.type === 'destruction' && e.id) r.tues.push(T); } }
+  if (vide) r.vides.push(vide); r.fin = p.fin; r.duree = p.temps; r.vivant = vivant; console.log(JSON.stringify(r)); }

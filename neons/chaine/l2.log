@@ -1,0 +1,24 @@
+roche a 76.5 m oui
+morceaux qui apparaissent, R6 niveau 0 : le plus proche a 28.74 m oui
+morceaux qui apparaissent, R6 niveau 1 : le plus proche a 71.85 m oui
+morceaux qui apparaissent, debris_0 niveau 0 : le plus proche a 28.34 m oui
+morceaux qui apparaissent, debris_0 niveau 1 : le plus proche a 72.66 m oui
+morceaux qui apparaissent, debris_1 niveau 0 : le plus proche a 28.71 m oui
+morceaux qui apparaissent, debris_1 niveau 1 : le plus proche a 72.82 m oui
+morceaux qui apparaissent, debris_2 niveau 0 : le plus proche a 28.26 m oui
+morceaux qui apparaissent, debris_2 niveau 1 : le plus proche a 72.61 m oui
+morceaux qui apparaissent, debris_3 niveau 0 : le plus proche a 28.88 m oui
+morceaux qui apparaissent, debris_3 niveau 1 : le plus proche a 74.24 m oui
+appels de dessin de la ville, pire vue : 4 oui
+couleur de V1, mur maquette [154 102  34] fini [153 100  36] ecart de teinte 1 degres oui ; saturation 0.78 0.77
+couleur de V1, bois maquette [90 35 17] fini [74 27 15] ecart de teinte 2 degres oui ; saturation 0.81 0.8
+couleur de V1, toit maquette [159  48  18] fini [144  69  44] ecart de teinte 2 degres oui ; saturation 0.89 0.69
+couleur de V1, pierre maquette [202 165  98] fini [166 128  80] ecart de teinte 4 degres oui ; saturation 0.51 0.52
+couleur de V1, volet maquette [ 46 106  44] fini [45 92 38] ecart de teinte 7 degres oui ; saturation 0.58 0.59
+7 fautes ['image a 6 m trop changee par la reduction', 'image a 6 m trop changee par la reduction', 'image a 6 m trop changee par la reduction', 'image a 6 m trop changee par la reduction', 'image a 6 m trop changee par la reduction', 'image a 6 m trop changee par la reduction', 'fichiers absents du livre (petites images de lumiere : node rue/demi.mjs)']
+
+controle code 1 136 s
+FINI ; etapes en echec : ['controle']
+FIN 0
+0 %, 0 MiB
+

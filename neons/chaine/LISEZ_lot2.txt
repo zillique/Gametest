@@ -1,0 +1,38 @@
+Lot 2 : les ruines R2, R3, R4, R5 et R6. Leur lumiere est a calculer, avec celle du sol et des debris de la rue ouest. Tout le reste (V1 a V8, N1, A1, R1, sol_sud) garde sa lumiere finale, deja dans le paquet.
+
+1. Fichiers a envoyer, tous dans le meme dossier (par exemple /content/t)
+   paquet.tgz    321 255 941 octets   sha256 9a2b15a9978c597a
+   (en parts : part_00 a part_20, 15 728 640 octets chacune sauf la derniere, 6 683 141 ; puis cat part_* > paquet.tgz)
+   tout.py, installe.sh   (envoi.sh du lot 1b convient, en changeant le dossier)
+
+2. Installation (Colab T4, Python 3.13 demande par bpy 5.3.1)
+   bash installe.sh
+   La ligne "deviceName" doit nommer la carte NVIDIA. La derniere ligne doit etre "pret".
+
+3. Commande
+   CARTE=egl python tout.py 1600
+   Les etapes : lumiere (10 lots), habille, ciel, livre1, reflets, livre2, avant, reduit (10 lots ; les 12 autres sont deja faits, dossier choix_finis), scene_reduite, pages, livre3, apres, ecart, images, telephone, tour, axe, fondu, appels, film (rue ouest), film_mp4, controle.
+   Refaire seulement certaines etapes : CARTE=egl python tout.py 1600 images,film,film_mp4
+   Chaque image ou mesure commence par "dessin par ..." : verifier que ce n'est pas SwiftShader.
+   Si le journal dit "R3 : lumiere PAS refaite" (ou un autre lot) : ne rien livrer.
+
+4. Points de lumiere a calculer, comptes dans scene.npz
+   R2 383 741 ; R3 414 542 ; R4 308 755 ; R5 252 162 ; R6 516 509 ; sol_ouest 135 048 ; debris_0 121 437 ; debris_1 128 288 ; debris_2 139 840 ; debris_3 114 781. Total 2 515 103.
+   A 146 s par million de points : 367 s, soit un peu plus de 6 minutes, plus le demarrage de chaque lot.
+   Toute la chaine : le lot 1b avait pris 4 925 s (82 minutes) d'apres son journal, et non les 40 estimees. Prevoir environ 90 minutes, estimation.
+
+5. Apres la carte, a regarder dans controle.txt et ecart.txt
+   - lumiere reduite : 7,8 % au plus a 6 m pour R2 a R6. Si un immeuble depasse, l'ajouter dans SERRE de paquet/etape2/limites.py (par exemple 'R3': .8), puis relancer : tout.py 1600 reduit,scene_reduite,pages,livre3,apres,ecart,images,telephone,controle
+   - nombre de pages de lumiere (lots.json, "pages") : 6 au plus pour rester sous 200 Mo d'images dans la page rue/ (192,9 Mo a 5 pages, 208,6 mesures a 9, soit 3,93 par page). Avec la lumiere d'essai, pleine de grain, il y en avait 9.
+   - taches noires au pied de R2 et le long de la rue : elles doivent avoir disparu.
+   - "formes solides" de V1, N1, A1, R1 : fautes deja connues, acceptees avant ce controle.
+
+6. Ensuite, dans rue/ : demi.mjs sur le nouveau livre (petites pages _512), puis controles.cjs ecrit, puis controles.cjs.
+
+7. Ou remettre : livre/ remplace /home/user/gametest/sources/tanks/etape2/livre/ apres accord.
+
+8. Deja essaye ici, sans carte
+   Toute la chaine, avec 12 passages et des images 1280 x 720 (tour sur R2 a R6, sol et debris ; film de 24 images) : toutes les etapes vont au bout, sauf controle, arrete par un fichier absent (rue/depart.json), ajoute depuis.
+   Archive rouverte depuis les parts, avec 2 passages : lumiere, habille et ciel vont au bout ; livre1 aussi ; controle lit tous ses fichiers et ne s arrete que faute d images, non demandees dans cet essai.
+   La reduction limitee aux 10 lots est ecrite d'apres une comparaison (V1 a V7 : reglages identiques a ceux du lot 1b), mais cette etape n'a pas ete relancee sous cette forme.
+   Pas essaye : installe.sh sur ce lot, et tout calcul sur la vraie carte.

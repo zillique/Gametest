@@ -1,0 +1,18 @@
+N4 niveau 0 : 15931 triangles ; propres {'enduit': 168, 'bois': 1714, 'tole': 990, 'rideau_allume': 112, 'plastique': 1168, 'piece': 24, 'vignette': 114, 'laque': 944, 'laiton': 3053, 'tuiles': 2650, 
+N4 niveau 1 : 3895 triangles ; propres {'enduit': 72, 'bois': 922, 'tole': 318, 'rideau_allume': 18, 'piece': 24, 'vignette': 78, 'laque': 512, 'laiton': 638, 'tuiles': 393, 'plastique': 42, 'pierre':
+N4 niveau 2 : 1044 triangles ; propres {'enduit': 72, 'bois': 214, 'tole': 26, 'rideau_allume': 14, 'piece': 24, 'vignette': 66, 'laque': 260, 'tuiles': 56, 'laiton': 88, 'pierre': 6, 'toile': 48, 'ca
+N4 lumiere 1024 x 404 223572 points
+N8 niveau 0 : 15056 triangles ; propres {'enduit': 66, 'carreaux': 96, 'laque': 2856, 'piece': 504, 'rideau_allume': 108, 'tole': 1578, 'fer': 2304, 'vignette': 148, 'plastique': 716, 'toile': 534, 'l
+N8 niveau 1 : 5128 triangles ; propres {'enduit': 34, 'carreaux': 54, 'laque': 1556, 'piece': 252, 'rideau_allume': 60, 'tole': 548, 'fer': 606, 'vignette': 120, 'plastique': 72, 'toile': 102, 'lampe'
+N8 niveau 2 : 1446 triangles ; propres {'enduit': 26, 'carreaux': 34, 'laque': 270, 'piece': 168, 'rideau_allume': 44, 'fer': 64, 'vignette': 104, 'tole': 22, 'toile': 76, 'bois': 20, 'zinc': 32, 'cai
+N8 lumiere 1024 x 480 272346 points
+N10 niveau 0 : 14546 triangles ; propres {'beton': 1152, 'tole': 2074, 'piece': 28, 'rideau_allume': 198, 'plastique': 798, 'bois': 904, 'carreaux': 94, 'enduit': 412, 'lampe': 14, 'laque': 3870, 'cai
+N10 niveau 1 : 4433 triangles ; propres {'beton': 344, 'tole': 412, 'piece': 28, 'rideau_allume': 46, 'bois': 352, 'carreaux': 54, 'enduit': 238, 'lampe': 14, 'laque': 1847, 'caissonb': 38, 'laiton': 
+N10 niveau 2 : 1093 triangles ; propres {'beton': 172, 'piece': 28, 'rideau_allume': 38, 'tole': 68, 'bois': 66, 'carreaux': 38, 'enduit': 52, 'laque': 383, 'caissonb': 32, 'vignette': 12, 'toile': 52
+N10 lumiere 1024 x 500 278014 points
+N4 murs au sol : devant +1.5 cm, droite +0.0 cm, derriere +0.0 cm, gauche +0.0 cm ; exceptions [] ; 0 fautes, dont 0 sous 4 m oui
+   faces confondues vues de la rue, par niveau : [0, 0, 0] , cm2 : [0, 0, 0] ; store perce : 0 fois ; verre de lampe pas uni : 0 triangles ; mur devant une poutre, par niveau : [0, 0, 0] cm2 [0, 0, 0] oui
+N8 murs au sol : devant +0.0 cm, droite +0.0 cm, derriere +0.0 cm, gauche +0.0 cm ; exceptions [] ; 0 fautes, dont 0 sous 4 m oui
+   faces confondues vues de la rue, par niveau : [0, 0, 0] , cm2 : [0, 0, 0] ; store perce : 0 fois ; verre de lampe pas uni : 0 triangles ; mur devant une poutre, par niveau : [0, 0, 0] cm2 [0, 0, 0] oui
+N10 murs au sol : devant +0.0 cm, droite +0.0 cm, derriere +0.0 cm, gauche +0.0 cm ; exceptions [] ; 0 fautes, dont 0 sous 4 m oui
+   faces confondues vues de la rue, par niveau : [0, 0, 0] , cm2 : [0, 0, 0] ; store perce : 0 fois ; verre de lampe pas uni : 0 triangles ; mur devant une poutre, par niveau : [0, 0, 0] cm2 [0, 0, 0] oui

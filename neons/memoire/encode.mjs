@@ -1,0 +1,4 @@
+import fs from 'fs'; const { sharp, encodeToKTX2 } = await import('/tmp/claude-0/s/368334289549/scratchpad/carte/lot1b/paquet/npm/dep.mjs');
+const imageDecoder = async b => { const { data, info } = await sharp(b).ensureAlpha().raw().toBuffer({ resolveWithObject: true }); return { data: new Uint8Array(data), width: info.width, height: info.height }; };
+for (const n of ['sol', 'solc', 'enseigne']) { const src = await sharp(`${n}.png`).flip().png().toBuffer(); // three retourne les canevas, pas les images comprimees
+  const b = await encodeToKTX2(new Uint8Array(src), { isUASTC: !!process.env.U, generateMipmap: true, imageDecoder, isPerceptual: true, isSetKTX2SRGBTransferFunc: true, isNormalMap: false, qualityLevel: 255, compressionLevel: 2, ...(process.env.U ? { enableRDO: true, rdoQualityLevel: 1.5 } : {}), needSupercompression: true, isKTX2File: true }); fs.writeFileSync(`site/rue/${n}.ktx2`, b); console.log(n, b.length); }

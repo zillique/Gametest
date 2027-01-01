@@ -1,0 +1,2 @@
+export TROIS=/tmp/claude-0/s/368334289549/scratchpad/tank3d/npm/node_modules/three; S=/tmp/claude-0/s/368334289549/scratchpad/combat/lotA2-sorties; cd $S/../lotA2/combat; D=$S/$1; mkdir -p $D; echo debut > $D/etat; shift; L="${*:-9 1 3 0 5 7 10 12 13 14 16 23 11 4 6 8 2 15 17 18 19 20 21 22}"
+echo $L | tr ' ' '\n' | xargs -P 2 -I{} sh -c "DETAIL=1 node controles-lampadaire.mjs {} > $D/{}.txt 2>&1"; echo fini >> $D/etat

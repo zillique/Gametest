@@ -1,0 +1,164 @@
+bon    numeros fixes : 67 cassables, 67 numeros differents, liste et rang du plan : true ; sans bancs ni scooters, 0 numeros changent (0)
+bon    table des chutes : 27 sur 27, au moins 9 sens libres sur 36 au pied
+bon    le fut ne traverse pas le canon : 0 chocs sur 34 (0), 12 sens du canon sur 12, 0.0 cm et 0 pas au plus ; bras : 0
+bon    pousse par le canon, il ne saute pas : 6.3 degres en un pas au plus (10)
+bon    pousse par le canon, il finit couche : 0 sur 34 restent debout (0), dont 1 retenus par le canon jusqu'au depart du tank
+canon {"tenu":false,"bout":0.219,"g":0,"cote":0,"r":13,"k":22,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0.11,"devie":-40,"a":91.161,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.141,"g":0,"cote":0.9,"r":13,"k":7,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":20,"a":91.627,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":true,"bout":0.219,"g":0,"cote":-0.9,"r":13,"k":5,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0.03,"devie":-30,"a":93.486,"ecart":0,"chocs":"objet,objet,objet,sol,sol"}
+canon {"tenu":false,"bout":0.219,"g":30,"cote":0,"r":13,"k":11,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-30,"a":91.161,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.219,"g":30,"cote":0.9,"r":13,"k":11,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-30,"a":92.91,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.219,"g":30,"cote":-0.9,"r":13,"k":18,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-30,"a":93.009,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.219,"g":30,"cote":2.7,"r":9,"k":20,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0.05,"devie":20,"a":91.161,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.219,"g":60,"cote":0,"r":6.5,"k":10,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-60,"a":91.161,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.219,"g":60,"cote":0.9,"r":13,"k":0,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-30,"a":92.755,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.219,"g":60,"cote":-0.9,"r":13,"k":7,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-30,"a":93.009,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.219,"g":60,"cote":4.677,"r":6.5,"k":2,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0.04,"devie":10,"a":91.431,"ecart":-6.089,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.219,"g":90,"cote":0,"r":6.5,"k":6,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-50,"a":91.161,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.219,"g":90,"cote":-0.9,"r":9,"k":20,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-30,"a":93.009,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.209,"g":120,"cote":0.9,"r":9,"k":18,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":80,"a":87.174,"ecart":0,"chocs":"sol"}
+canon {"tenu":false,"bout":0.219,"g":120,"cote":4.677,"r":6.5,"k":11,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0.1,"devie":20,"a":91.161,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.141,"g":150,"cote":0.9,"r":13,"k":0,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":20,"a":91.627,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.219,"g":150,"cote":-0.9,"r":6.5,"k":22,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-30,"a":93.009,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.098,"g":150,"cote":1.5,"r":13,"k":0,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":20,"a":91.161,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.219,"g":180,"cote":0,"r":13,"k":4,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-30,"a":91.161,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.219,"g":180,"cote":0.9,"r":13,"k":4,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-30,"a":92.91,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.219,"g":180,"cote":-0.9,"r":13,"k":11,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-30,"a":93.009,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.219,"g":210,"cote":0,"r":13,"k":17,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-30,"a":91.161,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.219,"g":210,"cote":0.9,"r":13,"k":17,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-30,"a":92.91,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.219,"g":210,"cote":-0.9,"r":13,"k":0,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-30,"a":93.009,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.209,"g":210,"cote":-1.5,"r":13,"k":0,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-30,"a":87.174,"ecart":0,"chocs":"sol"}
+canon {"tenu":false,"bout":0.219,"g":210,"cote":-2.7,"r":13,"k":0,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0.047,"devie":-20,"a":91.161,"ecart":0,"chocs":"objet,objet,objet,objet,objet,objet,objet,objet,objet,objet,objet,objet,objet,objet,objet,objet,objet,objet,objet,objet,sol,sol"}
+canon {"tenu":false,"bout":0.219,"g":240,"cote":0,"r":6.5,"k":16,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-60,"a":91.161,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.219,"g":240,"cote":-0.9,"r":9,"k":6,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-40,"a":91.431,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.219,"g":240,"cote":-4.677,"r":6.5,"k":13,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0.07,"devie":-30,"a":93.009,"ecart":-31.238,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.219,"g":270,"cote":0,"r":6.5,"k":5,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-60,"a":91.161,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.209,"g":300,"cote":0.9,"r":9,"k":0,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0.04,"devie":80,"a":87.174,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.141,"g":330,"cote":0.9,"r":13,"k":6,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":20,"a":91.627,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.209,"g":330,"cote":-1.5,"r":6.5,"k":21,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0.071,"devie":-40,"a":87.174,"ecart":0,"chocs":"objet,objet,objet,objet,objet,objet,objet,sol"}
+canon {"tenu":false,"bout":0.219,"g":330,"cote":-2.7,"r":13,"k":4,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-30,"a":93.009,"ecart":0,"chocs":"sol,sol"}
+bon    conduite arcade, le fut ne traverse pas le canon : 0 chocs sur 34 (0), 12 sens du canon sur 12, 0.9 cm et 0 pas au plus ; bras : 0
+bon    conduite arcade, pousse par le canon, il ne saute pas : 7.4 degres en un pas au plus (10)
+bon    conduite arcade, pousse par le canon, il finit couche : 0 sur 34 restent debout (0), dont 2 retenus par le canon jusqu'au depart du tank
+canon {"tenu":false,"bout":0.259,"g":0,"cote":0,"r":13,"k":22,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0.11,"devie":-40,"a":88.45,"ecart":0,"chocs":"sol"}
+canon {"tenu":false,"bout":0.219,"g":0,"cote":0,"r":13,"k":22,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0.11,"devie":-40,"a":91.431,"ecart":-22.7,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.209,"g":0,"cote":0.9,"r":13,"k":7,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0.057,"devie":20,"a":87.174,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":true,"bout":0.219,"g":0,"cote":-0.9,"r":13,"k":5,"pire":0.009,"pas":0,"bras":0,"quand":170,"saut":0.07,"devie":-30,"a":91.161,"ecart":0,"chocs":"objet,objet,sol,sol"}
+canon {"tenu":false,"bout":0.117,"g":30,"cote":0,"r":13,"k":11,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-20,"a":91.324,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.098,"g":30,"cote":0.9,"r":6.5,"k":21,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-40,"a":91.165,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.226,"g":30,"cote":-0.9,"r":13,"k":18,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-30,"a":92.064,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.226,"g":60,"cote":0,"r":6.5,"k":10,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-10,"a":91.945,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.219,"g":60,"cote":0.9,"r":6.5,"k":10,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-40,"a":91.165,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.115,"g":60,"cote":-0.9,"r":9,"k":0,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-50,"a":91.306,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.219,"g":90,"cote":0.9,"r":13,"k":22,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":20,"a":91.281,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.163,"g":90,"cote":-0.9,"r":6.5,"k":19,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":90,"a":86.296,"ecart":0,"chocs":"sol"}
+canon {"tenu":false,"bout":0.219,"g":120,"cote":0.9,"r":13,"k":11,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":20,"a":91.281,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.164,"g":120,"cote":-0.9,"r":6.5,"k":8,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":90,"a":86.284,"ecart":0,"chocs":"sol"}
+canon {"tenu":false,"bout":0.219,"g":150,"cote":0.9,"r":13,"k":0,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":20,"a":91.281,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.164,"g":150,"cote":-0.9,"r":6.5,"k":21,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":90,"a":86.276,"ecart":0,"chocs":"sol"}
+canon {"tenu":false,"bout":0.117,"g":180,"cote":0,"r":13,"k":4,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-20,"a":91.324,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.219,"g":180,"cote":0.9,"r":13,"k":13,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":20,"a":91.281,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.226,"g":180,"cote":-0.9,"r":13,"k":11,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-30,"a":92.064,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.117,"g":210,"cote":0,"r":13,"k":17,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-20,"a":91.324,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.098,"g":210,"cote":0.9,"r":6.5,"k":3,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-40,"a":91.165,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.226,"g":210,"cote":-0.9,"r":13,"k":0,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-30,"a":92.064,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.117,"g":240,"cote":0,"r":13,"k":6,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-20,"a":91.324,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.098,"g":240,"cote":0.9,"r":6.5,"k":16,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-40,"a":91.165,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.226,"g":240,"cote":-0.9,"r":13,"k":13,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-30,"a":92.06,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.219,"g":270,"cote":0,"r":6.5,"k":5,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0.119,"devie":0,"a":91.161,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.098,"g":270,"cote":0.9,"r":6.5,"k":5,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-40,"a":91.165,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.226,"g":270,"cote":-0.9,"r":13,"k":2,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":-30,"a":92.062,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.219,"g":300,"cote":0,"r":6.5,"k":18,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0.129,"devie":0,"a":91.161,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.219,"g":300,"cote":0,"r":6.5,"k":7,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":0,"a":93.486,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":true,"bout":0.219,"g":300,"cote":0.9,"r":6.5,"k":7,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0.03,"devie":70,"a":93.428,"ecart":0,"chocs":"objet,objet,sol,sol"}
+canon {"tenu":false,"bout":0.137,"g":300,"cote":-0.9,"r":6.5,"k":14,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":90,"a":86.443,"ecart":0,"chocs":"sol"}
+canon {"tenu":false,"bout":0.219,"g":330,"cote":0.9,"r":13,"k":6,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0,"devie":20,"a":91.281,"ecart":0,"chocs":"sol,sol"}
+canon {"tenu":false,"bout":0.209,"g":330,"cote":-0.9,"r":6.5,"k":3,"pire":0,"pas":0,"bras":0,"quand":0,"saut":0.017,"devie":90,"a":87.174,"ecart":-27.412,"chocs":"sol"}
+bon    tank reparti, il est couche : 0 chocs sur 30 encore debout ou en mouvement 4 s apres son depart (0), 1.7 s au plus 
+bon    tank reparti, il est bien pose : 0 sur 30 dans un mur (5 cm) ou en l'air (0,5 m) (0) 
+bon    essais : 36 tirs et 31 chocs du vrai tank
+bon    il ne s arrete jamais contre lui : 0 departs (0)
+bon    le tank passe comme si le lampadaire n etait pas la : 31 chocs rejoues sans lui : 0.000 m/s perdus au choc (0), 0.0 cm d'ecart (3)
+bon    tombe dans le sens du choc : place libre : 19 cas, ecart au plus 0.0 degres (moins de 2)
+bon    place prise : devie, jamais en arriere : 48 cas, ecart au plus 90 degres (90 au plus)
+bon    ne devie pas si la chute droite finit bien : 0 tirs sur 36 (0), 17 devies ; chocs du tank : 16 sur 31
+bon    finit couche : 0 sur 67 ne sont pas couches (0)
+bon    rien sous le sol : -0.027 m au plus bas (plus de -0,05)
+bon    rien en l air a la fin : 0.41 m au plus haut (moins de 0,5)
+bon    rien en l air, sur le sol dessine : 0.47 m au plus haut (0,50 au plus) 0 sur 67
+bon    il touche le sol dessine : 3.3 cm de jour au plus (5) 0 sur 67 ; 2.7 cm dans le sol dessine
+bon    rien dans un mur a la fin : 2.8 cm au plus (5) 
+bon    duree de la chute, du choc au sol (du depart du canon s il le retenait) : 0.65 a 2.12 s (0,5 a 2,5) 0 sur 67
+bon    duree de la chute, sans le temps passe appuye sur le canon : 0.65 a 1.20 s (0,5 a 2,5) 0 sur 67
+retenus par le canon tant que le tank reste : 0 sur 31 chocs
+bon    s arrete et ne bouge plus : immobile apres 3.4 s au plus (6), 0 sur 67 bougent encore
+bon    le fut ne traverse pas le tank qui pousse : 0.02 m au plus (0,35)
+bon    lampe noire et verre au sol : 0 sur 67
+calcul : choix du sens au choc 1.34 ms au plus, pire pas 6.93 ms, median des pires 0.90 ms
+obus 0 93 0.88 2.117 devie 0.00 bas 0.004 en route haut 0.39 1/3.17/0.24 vrai 0.40 1/0.88/0.11/47.59/30 jour 0.033 sous 0.033 1/3.22/49.9/30/0 dedans 0.000 mur 0.00  | pied 47.00 30.00 0.00 0.00 134.96
+obus 10 93 0.88 2.117 devie 0.00 bas 0.004 en route haut 0.39 1/3.17/0.24 vrai 0.40 1/0.79/0.12/47.49/30.09 jour 0.033 sous 0.033 1/3.22/49.86/30.5/0 dedans 0.000 mur 0.00  | pied 47.00 30.00 10.00 0.00 45.04
+obus 20 93 0.88 2.117 devie 0.00 bas 0.004 en route haut 0.39 1/3.17/0.24 vrai 0.39 1/3.17/0.24/49.71/30.99 jour 0.033 sous 0.033 1/3.22/49.73/30.99/0 dedans 0.000 mur 0.00  | pied 47.00 30.00 20.00 0.00 45.04
+obus 30 93 0.88 2.117 devie 0.00 bas 0.004 en route haut 0.39 1/3.17/0.24 vrai 0.39 1/3.17/0.24/49.5/31.44 jour 0.033 sous 0.033 1/3.22/49.52/31.45/0 dedans 0.000 mur 0.00  | pied 47.00 30.00 30.00 0.00 45.04
+obus 40 93 0.88 2.117 devie 0.00 bas 0.004 en route haut 0.39 1/3.17/0.24 vrai 0.39 1/3.17/0.24/49.21/31.85 jour 0.033 sous 0.033 1/3.22/49.23/31.87/0 dedans 0.000 mur 0.00  | pied 47.00 30.00 40.00 0.00 45.04
+obus 50 93 0.88 2.117 devie 0.00 bas 0.004 en route haut 0.39 1/3.17/0.24 vrai 0.39 1/3.17/0.24/48.85/32.21 jour 0.033 sous 0.033 1/3.22/48.87/32.23/0 dedans 0.000 mur 0.00  | pied 47.00 30.00 50.00 0.00 44.96
+obus 60 93 0.88 2.117 devie 0.00 bas 0.004 en route haut 0.39 1/3.17/0.24 vrai 0.39 1/3.17/0.24/48.44/32.5 jour 0.033 sous 0.033 1/3.22/48.45/32.52/0 dedans 0.000 mur 0.00  | pied 47.00 30.00 60.00 0.00 44.96
+obus 70 93 0.88 2.117 devie 0.00 bas 0.004 en route haut 0.39 1/3.17/0.24 vrai 0.39 1/3.17/0.24/47.99/32.71 jour 0.033 sous 0.033 1/3.22/47.99/32.73/0 dedans 0.000 mur 0.00  | pied 47.00 30.00 70.00 0.00 44.96
+obus 80 91 0.88 2.167 devie 0.00 bas 0.001 en route haut 0.41 1/3.66/0.28 vrai 0.47 1/3.17/0.24/47.5/32.84 jour 0.006 sous 0.006 1/3.66/47.39/33.34/0.13 dedans 0.000 mur 0.00  | pied 47.00 30.00 80.00 0.00 44.96
+obus 90 91 0.88 2.167 devie 0.00 bas 0.000 1/3.22/0.24 haut 0.36 1/3.17/0.24 vrai 0.36 1/3.17/0.24/47/32.88 jour 0.000 sous 0.000 1/3.22/47/32.92/0.12 dedans 0.000 mur 0.00  | pied 47.00 30.00 90.00 0.00 44.96
+obus 100 91 0.88 2.167 devie 20.00 bas 0.001 en route haut 0.41 1/3.66/0.28 vrai 0.47 1/3.17/0.24/47.5/32.84 jour 0.006 sous 0.006 1/3.66/47.39/33.34/0.13 dedans 0.000 mur 0.00  | pied 47.00 30.00 80.00 0.00 44.96
+obus 110 91 0.88 2.167 devie 30.00 bas 0.001 en route haut 0.41 1/3.66/0.28 vrai 0.47 1/3.17/0.24/47.5/32.84 jour 0.006 sous 0.006 1/3.66/47.39/33.34/0.13 dedans 0.000 mur 0.00  | pied 47.00 30.00 80.00 0.00 44.96
+obus 120 91 0.88 2.167 devie 40.00 bas 0.001 en route haut 0.41 1/3.66/0.28 vrai 0.47 1/3.17/0.24/47.5/32.84 jour 0.006 sous 0.006 1/3.66/47.39/33.34/0.13 dedans 0.000 mur 0.00  | pied 47.00 30.00 80.00 0.00 44.96
+obus 130 91 0.88 2.167 devie 50.00 bas 0.001 en route haut 0.41 1/3.66/0.28 vrai 0.47 1/3.17/0.24/47.5/32.84 jour 0.006 sous 0.006 1/3.66/47.39/33.34/0.13 dedans 0.000 mur 0.00  | pied 47.00 30.00 80.00 0.00 44.96
+obus 140 91 0.88 2.167 devie 60.00 bas 0.001 en route haut 0.41 1/3.66/0.28 vrai 0.47 1/3.17/0.24/47.5/32.84 jour 0.006 sous 0.006 1/3.66/47.39/33.34/0.13 dedans 0.000 mur 0.00  | pied 47.00 30.00 80.00 0.00 44.96
+obus 150 91 0.88 2.167 devie 70.00 bas 0.001 en route haut 0.41 1/3.66/0.28 vrai 0.47 1/3.17/0.24/47.5/32.84 jour 0.006 sous 0.006 1/3.66/47.39/33.34/0.13 dedans 0.000 mur 0.00  | pied 47.00 30.00 80.00 0.00 44.96
+obus 160 91 0.88 2.167 devie 80.00 bas 0.001 en route haut 0.41 1/3.66/0.28 vrai 0.47 1/3.17/0.24/47.5/32.84 jour 0.006 sous 0.006 1/3.66/47.39/33.34/0.13 dedans 0.000 mur 0.00  | pied 47.00 30.00 80.00 0.00 44.96
+obus 170 91 0.88 2.167 devie 90.00 bas 0.001 en route haut 0.41 1/3.66/0.28 vrai 0.47 1/3.17/0.24/47.5/32.84 jour 0.006 sous 0.006 1/3.66/47.39/33.34/0.13 dedans 0.000 mur 0.00  | pied 47.00 30.00 80.00 0.00 44.96
+obus 180 91 0.88 2.167 devie 90.00 bas 0.000 1/3.22/0.24 haut 0.36 1/3.17/0.24 vrai 0.36 1/3.17/0.24/47/27.12 jour 0.000 sous 0.000 1/3.22/47/27.08/0.12 dedans 0.000 mur 0.00  | pied 47.00 30.00 -90.00 0.00 -135.04
+obus 190 91 0.88 2.167 devie 90.00 bas 0.001 en route haut 0.41 1/3.66/0.28 vrai 0.47 1/3.17/0.24/47.5/27.16 jour 0.006 sous 0.006 1/3.66/47.39/26.66/0.13 dedans 0.000 mur 0.00  | pied 47.00 30.00 -80.00 0.00 135.04
+obus 200 91 0.88 2.167 devie 80.00 bas 0.001 en route haut 0.41 1/3.66/0.28 vrai 0.47 1/3.17/0.24/47.5/27.16 jour 0.006 sous 0.006 1/3.66/47.39/26.66/0.13 dedans 0.000 mur 0.00  | pied 47.00 30.00 -80.00 0.00 135.04
+obus 210 91 0.88 2.167 devie 70.00 bas 0.001 en route haut 0.41 1/3.66/0.28 vrai 0.47 1/3.17/0.24/47.5/27.16 jour 0.006 sous 0.006 1/3.66/47.39/26.66/0.13 dedans 0.000 mur 0.00  | pied 47.00 30.00 -80.00 0.00 135.04
+obus 220 91 0.88 2.167 devie 60.00 bas 0.001 en route haut 0.41 1/3.66/0.28 vrai 0.47 1/3.17/0.24/47.5/27.16 jour 0.006 sous 0.006 1/3.66/47.39/26.66/0.13 dedans 0.000 mur 0.00  | pied 47.00 30.00 -80.00 0.00 135.04
+obus 230 91 0.88 2.167 devie 50.00 bas 0.001 en route haut 0.41 1/3.66/0.28 vrai 0.47 1/3.17/0.24/47.5/27.16 jour 0.006 sous 0.006 1/3.66/47.39/26.66/0.13 dedans 0.000 mur 0.00  | pied 47.00 30.00 -80.00 0.00 135.04
+obus 240 91 0.88 2.167 devie 40.00 bas 0.001 en route haut 0.41 1/3.66/0.28 vrai 0.47 1/3.17/0.24/47.5/27.16 jour 0.006 sous 0.006 1/3.66/47.39/26.66/0.13 dedans 0.000 mur 0.00  | pied 47.00 30.00 -80.00 0.00 135.04
+obus 250 91 0.88 2.167 devie 30.00 bas 0.001 en route haut 0.41 1/3.66/0.28 vrai 0.47 1/3.17/0.24/47.5/27.16 jour 0.006 sous 0.006 1/3.66/47.39/26.66/0.13 dedans 0.000 mur 0.00  | pied 47.00 30.00 -80.00 0.00 135.04
+obus 260 91 0.88 2.167 devie 20.00 bas 0.001 en route haut 0.41 1/3.66/0.28 vrai 0.47 1/3.17/0.24/47.5/27.16 jour 0.006 sous 0.006 1/3.66/47.39/26.66/0.13 dedans 0.000 mur 0.00  | pied 47.00 30.00 -80.00 0.00 135.04
+obus 270 91 0.88 2.167 devie 0.00 bas 0.000 1/3.22/0.24 haut 0.36 1/3.17/0.24 vrai 0.36 1/3.17/0.24/47/27.12 jour 0.000 sous 0.000 1/3.22/47/27.08/0.12 dedans 0.000 mur 0.00  | pied 47.00 30.00 -90.00 0.00 -135.04
+obus 280 91 0.88 2.167 devie 0.00 bas 0.001 en route haut 0.41 1/3.66/0.28 vrai 0.47 1/3.17/0.24/47.5/27.16 jour 0.006 sous 0.006 1/3.66/47.39/26.66/0.13 dedans 0.000 mur 0.00  | pied 47.00 30.00 -80.00 0.00 135.04
+obus 290 93 0.88 2.117 devie 0.00 bas 0.004 en route haut 0.39 1/3.17/0.24 vrai 0.39 1/3.17/0.24/47.99/27.29 jour 0.033 sous 0.033 1/3.22/47.99/27.27/0 dedans 0.000 mur 0.00  | pied 47.00 30.00 -70.00 0.00 135.04
+obus 300 93 0.88 2.117 devie 0.00 bas 0.004 en route haut 0.39 1/3.17/0.24 vrai 0.39 1/3.17/0.24/48.44/27.5 jour 0.033 sous 0.033 1/3.22/48.45/27.48/0 dedans 0.000 mur 0.00  | pied 47.00 30.00 -60.00 0.00 135.04
+obus 310 93 0.88 2.117 devie 0.00 bas 0.004 en route haut 0.39 1/3.17/0.24 vrai 0.39 1/3.17/0.24/48.85/27.79 jour 0.033 sous 0.033 1/3.22/48.87/27.77/0 dedans 0.000 mur 0.00  | pied 47.00 30.00 -50.00 0.00 135.04
+obus 320 93 0.88 2.117 devie 0.00 bas 0.004 en route haut 0.39 1/3.17/0.24 vrai 0.39 1/3.17/0.24/49.21/28.15 jour 0.033 sous 0.033 1/3.22/49.23/28.13/0 dedans 0.000 mur 0.00  | pied 47.00 30.00 -40.00 0.00 134.96
+obus 330 93 0.88 2.117 devie 0.00 bas 0.004 en route haut 0.39 1/3.17/0.24 vrai 0.40 1/0.88/0.11/47.51/29.71 jour 0.033 sous 0.033 1/3.22/49.52/28.55/0 dedans 0.000 mur 0.00  | pied 47.00 30.00 -30.00 0.00 134.96
+obus 340 93 0.88 2.117 devie 0.00 bas 0.004 en route haut 0.39 1/3.17/0.24 vrai 0.40 1/0.88/0.11/47.55/29.8 jour 0.033 sous 0.033 1/3.22/49.73/29.01/0 dedans 0.000 mur 0.00  | pied 47.00 30.00 -20.00 0.00 134.96
+obus 350 93 0.88 2.117 devie 0.00 bas 0.004 en route haut 0.39 1/3.17/0.24 vrai 0.40 1/0.88/0.11/47.58/29.9 jour 0.033 sous 0.033 1/3.22/49.86/29.5/0 dedans 0.000 mur 0.00  | pied 47.00 30.00 -10.00 0.00 134.96
+tank de 47 49 a 25 km/h 87 1.20 3.383 devie 12.68 bas -0.011 1/0.26/0.13 haut 0.17 1/3.22/0.24 vrai 0.17 1/3.22/0.24/46.14/12.49 jour -0.011 sous -0.011 1/0.26/46.78/15.35/0.12 dedans 0.000 mur 0.00  | pied 46.78 15.32 -102.68 14.82 -134.96
+tank de 47 54 a 30 km/h INUTILE 89 0.95 2.583 devie 18.93 bas -0.011 1/0.26/0.13 haut 0.25 1/3.66/0.28 vrai 0.26 1/3.22/0.24/47.76/18.01 jour -0.011 sous -0.011 1/0.26/46.8/20.8/0.12 dedans 0.000 mur 0.00  | pied 46.81 20.77 -71.07 9.29 -135.04
+tank de 49 9 a 29 km/h 87 1.03 2.300 devie 16.56 bas -0.008 1/0.37/0.13 haut 0.17 1/3.22/0.24 vrai 0.17 1/3.22/0.24/45.28/41.08 jour -0.008 sous -0.008 1/0.37/46.34/38.45/0.12 dedans 0.000 mur 0.00  | pied 46.36 38.38 111.87 8.41 -44.97
+tank de 49 11 a 27 km/h INUTILE 87 1.07 2.267 devie 13.82 bas -0.008 1/0.37/0.13 haut 0.17 1/3.22/0.24 vrai 0.17 1/3.22/0.24/45.34/40.82 jour -0.008 sous -0.008 1/0.37/46.3/38.15/0.12 dedans 0.000 mur 0.00  | pied 46.33 38.08 109.83 8.11 -44.96
+tank de 49 14 a 25 km/h 87 1.08 2.300 devie 13.65 bas -0.008 1/0.37/0.13 haut 0.19 1/3.66/0.28 vrai 0.28 1/3.66/0.28/44.86/40.68 jour -0.008 sous -0.008 1/0.37/46.19/37.68/0.12 dedans 0.000 mur 0.00  | pied 46.22 37.61 110.56 7.66 -44.96
+tank de 49 46 a 24 km/h 87 0.70 2.267 devie 14.60 bas -0.011 1/0.26/0.13 haut 0.17 1/3.22/0.24 vrai 0.17 1/3.22/0.24/45.33/23.02 jour -0.011 sous -0.011 1/0.26/46.42/25.75/0.12 dedans 0.000 mur 0.00  | pied 46.41 25.72 -111.73 4.32 -134.97
+tank de 49 49 a 27 km/h 87 0.75 2.317 devie 15.45 bas -0.011 1/0.26/0.13 haut 0.17 1/3.22/0.24 vrai 0.17 1/3.22/0.24/45.32/22.16 jour -0.011 sous -0.011 1/0.26/46.4/24.9/0.12 dedans 0.000 mur 0.00  | pied 46.39 24.87 -111.62 5.18 -134.97
+tank de 49 51 a 29 km/h INUTILE 87 0.87 2.367 devie 10.24 bas -0.011 1/0.26/0.13 haut 0.17 1/3.22/0.24 vrai 0.17 1/3.22/0.24/45.56/20.17 jour -0.011 sous -0.011 1/0.26/46.35/23/0.12 dedans 0.000 mur 0.00  | pied 46.35 22.97 -105.68 7.06 -134.96
+tank de 49 54 a 31 km/h 87 1.13 2.683 devie 9.73 bas -0.011 1/0.26/0.13 haut 0.17 1/3.22/0.24 vrai 0.17 1/3.22/0.24/45.46/16.54 jour -0.011 sous -0.011 1/0.26/46.2/19.38/0.12 dedans 0.000 mur 0.00  | pied 46.19 19.35 -104.60 10.74 -134.96
+tank de 51 6 a 31 km/h INUTILE 87 0.87 2.383 devie 6.00 bas -0.008 1/0.37/0.13 haut 0.17 1/3.22/0.24 vrai 0.17 1/3.22/0.24/45.3/40.08 jour -0.008 sous -0.008 1/0.37/46.06/37.35/0.12 dedans 0.000 mur 0.00  | pied 46.08 37.27 105.46 7.34 -44.96
+tank de 51 9 a 29 km/h INUTILE 87 1.00 2.233 devie 6.30 bas -0.008 1/0.37/0.13 haut 0.19 1/3.66/0.28 vrai 0.28 1/3.66/0.28/44.83/41.07 jour -0.008 sous -0.008 1/0.37/45.97/37.99/0.12 dedans 0.000 mur 0.00  | pied 45.99 37.92 106.84 8.00 -44.96
+tank de 51 11 a 27 km/h INUTILE 87 0.87 2.350 devie 0.45 bas -0.008 1/0.37/0.13 haut 0.17 1/3.22/0.24 vrai 0.17 1/3.22/0.24/45.44/39.12 jour -0.008 sous -0.008 1/0.37/46/36.34/0.12 dedans 0.000 mur 0.00  | pied 46.01 36.27 101.43 6.35 -44.96
+tank de 51 14 a 25 km/h 87 0.80 2.333 devie 2.88 bas -0.008 1/0.37/0.13 haut 0.19 1/3.66/0.28 vrai 0.28 1/3.66/0.28/44.86/38.19 jour -0.008 sous -0.008 1/0.37/45.97/35.11/0.12 dedans 0.000 mur 0.00  | pied 46.00 35.04 106.51 5.14 -44.96
+tank de 51 16 a 23 km/h 87 0.95 2.483 devie 1.19 bas -0.008 1/0.37/0.13 haut 0.21 1/3.66/0.28 vrai 0.28 1/3.66/0.28/44.79/38.69 jour -0.008 sous -0.008 1/0.37/45.82/35.57/0.12 dedans 0.000 mur 0.01 M4 1/3.66/0.28 | pied 45.84 35.50 104.76 5.63 -44.97
+tank de 51 19 a 19 km/h INUTILE 87 0.45 2.267 devie 0.74 bas -0.008 1/0.37/0.13 haut 0.19 1/3.66/0.28 vrai 0.28 1/3.66/0.28/44.84/35.95 jour -0.008 sous -0.008 1/0.37/46.06/32.91/0.12 dedans 0.000 mur 0.00  | pied 46.08 32.84 108.43 2.99 -44.97
+tank de 51 21 a 16 km/h 87 0.47 1.967 devie 30.00 bas -0.010 1/0.3/0.13 haut 0.17 1/3.22/0.24 vrai 0.17 1/3.22/0.24/47.14/33.48 jour -0.010 sous -0.010 1/0.3/46.83/30.59/0.12 dedans 0.000 mur 0.00  | pied 46.83 30.59 83.96 0.63 44.97
+tank de 51 24 a 10 km/h INUTILE 91 0.48 1.967 devie 6.62 bas 0.000 1/3.22/0.24 haut 0.17 1/3.17/0.24 vrai 0.17 1/3.17/0.24/45.78/32.61 jour 0.000 sous 0.000 1/3.22/45.77/32.65/0.12 dedans 0.000 mur 0.00  | pied 47.00 30.00 114.99 0.00 -44.96
+tank de 51 36 a 8 km/h INUTILE 93 0.78 2.117 devie 90.00 bas 0.004 en route haut 0.39 1/3.17/0.24 vrai 0.40 1/0.88/0.11/47.49/29.68 jour 0.033 sous 0.033 1/3.22/49.42/28.39/0 dedans 0.000 mur 0.00  | pied 47.00 30.00 -33.69 0.00 134.97
+tank de 51 39 a 14 km/h INUTILE 87 0.68 2.033 devie 90.00 bas -0.027 1/0.19/0.13 haut 0.36 1/3.22/0.24 vrai 0.36 1/3.22/0.24/51.51/27.88 jour -0.027 sous -0.027 1/0.19/48.78/29.16/0 dedans 0.023 mur 0.00  | pied 48.87 29.12 -25.20 2.07 134.97
+tank de 51 41 a 19 km/h 87 0.63 1.983 devie 80.00 bas -0.027 1/0.19/0.13 haut 0.36 1/3.22/0.24 vrai 0.36 1/3.22/0.24/51.06/27.16 jour -0.027 sous -0.027 1/0.19/48.45/28.67/0 dedans 0.000 mur 0.00  | pied 48.54 28.62 -29.98 2.39 134.96
+tank de 51 44 a 22 km/h 87 0.97 2.483 devie 8.31 bas -0.023 1/0.26/0.13 haut 0.37 1/3.66/0.28 vrai 0.46 1/3.66/0.28/44.86/25.19 jour -0.023 sous -0.023 1/0.26/46.46/28.17/0.12 dedans 0.000 mur 0.00  | pied 46.44 28.15 -114.82 1.94 -135.04
+tank de 51 46 a 25 km/h INUTILE 87 0.87 2.333 devie 9.64 bas -0.011 1/0.26/0.13 haut 0.17 1/3.22/0.24 vrai 0.17 1/3.22/0.24/45.78/21.75 jour -0.011 sous -0.011 1/0.26/46/24.68/0.12 dedans 0.000 mur 0.00  | pied 46.00 24.65 -94.40 5.45 -135.04
+tank de 51 49 a 27 km/h 87 0.80 2.400 devie 26.20 bas -0.011 1/0.26/0.13 haut 0.17 1/3.22/0.24 vrai 0.17 1/3.22/0.24/46.84/21.2 jour -0.016 sous -0.011 1/0.26/46.12/24.06/0.12 dedans 0.000 mur 0.00  | pied 46.13 24.03 -76.00 6.06 -135.04
+tank de 51 51 a 29 km/h INUTILE 87 0.87 2.350 devie 1.11 bas -0.011 1/0.26/0.13 haut 0.17 1/3.22/0.24 vrai 0.17 1/3.22/0.24/45.57/20.39 jour -0.011 sous -0.011 1/0.26/46.06/23.29/0.12 dedans 0.000 mur 0.00  | pied 46.06 23.26 -99.67 6.82 -134.97
+tank de 51 54 a 31 km/h INUTILE 87 0.87 2.350 devie 20.02 bas -0.011 1/0.26/0.13 haut 0.17 1/3.22/0.24 vrai 0.17 1/3.22/0.24/46.71/19.86 jour -0.036 sous -0.011 1/0.26/46.18/22.75/0.12 dedans 0.000 mur 0.00  | pied 46.19 22.72 -79.64 7.35 -135.03
+tank de 53 6 a 31 km/h 87 0.77 2.300 devie 2.33 bas -0.008 1/0.37/0.13 haut 0.21 1/3.66/0.28 vrai 0.28 1/3.66/0.28/44.78/39.56 jour -0.008 sous -0.008 1/0.37/45.63/36.4/0.12 dedans 0.000 mur 0.03 M4 1/3.66/0.28 | pied 45.65 36.32 101.70 6.79 -44.97
+tank de 53 9 a 30 km/h 87 0.88 2.617 devie 6.81 bas -0.008 1/0.37/0.13 haut 0.20 1/3.66/0.28 vrai 0.28 1/3.66/0.28/44.81/41.61 jour -0.008 sous -0.008 1/0.37/45.5/38.41/0.12 dedans 0.000 mur 0.00  | pied 45.52 38.33 98.79 8.62 -44.96
+tank de 53 46 a 25 km/h 87 0.73 2.033 devie 80.00 bas -0.027 1/0.19/0.13 haut 0.36 1/3.22/0.24 vrai 0.36 1/3.22/0.24/50.83/26.21 jour -0.027 sous -0.027 1/0.19/48.24/27.74/0 dedans 0.000 mur 0.00  | pied 48.32 27.69 -30.56 3.42 134.96
+tank de 53 49 a 27 km/h INUTILE 87 0.60 2.150 devie 4.11 bas -0.023 1/0.26/0.13 haut 0.36 1/3.22/0.24 vrai 0.46 1/3.66/0.28/44.92/25.04 jour -0.023 sous -0.023 1/0.26/46.37/28.09/0.12 dedans 0.000 mur 0.00  | pied 46.36 28.06 -112.08 2.04 -135.03
+tank de 53 51 a 29 km/h INUTILE 87 0.55 2.083 devie 1.35 bas -0.011 1/0.26/0.13 haut 0.19 1/3.66/0.28 vrai 0.28 1/3.66/0.28/44.85/23.03 jour -0.011 sous -0.011 1/0.26/46.04/26.2/0.12 dedans 0.000 mur 0.00  | pied 46.03 26.17 -107.30 3.95 -135.04
+tank de 53 54 a 31 km/h INUTILE 87 0.77 2.300 devie 3.20 bas -0.011 1/0.26/0.13 haut 0.21 1/3.66/0.28 vrai 0.28 1/3.66/0.28/44.78/20.47 jour -0.011 sous -0.011 1/0.26/45.62/23.75/0.12 dedans 0.000 mur 0.03 M1 1/3.66/0.28 | pied 45.62 23.72 -101.12 6.76 -135.03

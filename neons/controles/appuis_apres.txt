@@ -1,0 +1,14 @@
+N2 : 0 volees, 3 appareils, 8 bouts de cable, 1 bouts de cable de la rue ; 0 faute(s)
+N3 : 0 volees, 2 appareils, 32 bouts de cable, 2 bouts de cable de la rue ; 0 faute(s)
+N4 : 0 volees, 3 appareils, 22 bouts de cable, 1 bouts de cable de la rue ; 0 faute(s)
+N5 : 7 volees, 9 appareils, 32 bouts de cable, 0 bouts de cable de la rue ; 0 faute(s)
+N6 : 0 volees, 6 appareils, 84 bouts de cable, 1 bouts de cable de la rue ; 0 faute(s)
+N7 : 0 volees, 18 appareils, 44 bouts de cable, 1 bouts de cable de la rue ; 0 faute(s)
+N8 : 5 volees, 7 appareils, 20 bouts de cable, 1 bouts de cable de la rue ; 0 faute(s)
+N9 : 0 volees, 1 appareils, 8 bouts de cable, 2 bouts de cable de la rue ; 0 faute(s)
+N10 : 0 volees, 4 appareils, 18 bouts de cable, 1 bouts de cable de la rue ; 0 faute(s)
+N11 : 0 volees, 8 appareils, 54 bouts de cable, 1 bouts de cable de la rue ; 0 faute(s)
+cables de la rue : 12 bouts, 11 mesures ; pires ecarts [(3.5, 'N3'), (3.5, 'N3'), (3.5, 'N7')]
+      hors des immeubles demandes ('cables', [14, 9, -5.5])
+juste 0
+code 0

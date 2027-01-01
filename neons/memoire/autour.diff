@@ -1,0 +1,11 @@
+--- /dev/shm/b.js	2027-01-01 18:21:54.830067221 +0000
++++ mem/autour.js	2027-01-01 08:06:04.933902573 +0000
+@@ -65,5 +65,7 @@
+   // boites des objets de la rue finie qui savent s'effacer, sans jamais mordre sur le mur qui les porte
+   const murs = Object.fromEntries(p.immeubles.filter(b => F.has(b.id)).map(b => [b.id, volumes(b).reduce((r, v) => [Math.min(r[0], v.x0), Math.min(r[1], v.z0), Math.max(r[2], v.x1), Math.max(r[3], v.z1)], [1e9, 1e9, -1e9, -1e9])])), boites = new Map();
+   for (const o of objets) { const n = deFini(o.n); if (!n) continue; const M = murs[n], l = []; for (const b of o.B) { const q = b.map((v, i) => v + (i < 3 ? -.06 : .06)), m = [M[0] - .14, M[1] - .14, M[2] + .14, M[3] + .14], d = [[m[0] - q[0], () => q[3] = Math.min(q[3], m[0])], [q[3] - m[2], () => q[0] = Math.max(q[0], m[2])], [m[1] - q[2], () => q[5] = Math.min(q[5], m[1])], [q[5] - m[3], () => q[2] = Math.max(q[2], m[3])]].sort((a, b) => b[0] - a[0])[0]; if (d[0] <= 0) continue; d[1](); l.push(q); } if (l.length) boites.set(o.id, { lot: n, l }); }
+-  vue(null); return { groupe, vue, cases, paquets, triangles, retires, matieres: Object.values(mats), boites, efface: effet.maj, part: effet.part };
++  vue(null); // les images peintes au chargement (1024, sans compression) laissent leur place aux memes images de 2048, comprimees : meme place sur la carte, deux fois plus fines
++  function echange(l) { const o = { sol: tSol, solc: tCeint, enseigne: tEns }; for (const [n, t] of Object.entries(l)) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; for (const m of Object.values(mats)) if (m.map === o[n]) m.map = t; o[n].dispose(); o[n].image.width = o[n].image.height = 1; } }
++  return { groupe, vue, echange, cases, paquets, triangles, retires, matieres: Object.values(mats), boites, efface: effet.maj, part: effet.part };
+ }

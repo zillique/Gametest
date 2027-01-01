@@ -1,0 +1,1 @@
+import subprocess;print(subprocess.run('ps aux --sort=-%cpu | head -5 | cut -c1-200; ls -lat /content/t/paquet /content/t/paquet/*/lum* | head -20; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader',shell=True,capture_output=True,text=True).stdout)

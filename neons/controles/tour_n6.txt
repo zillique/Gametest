@@ -1,0 +1,3 @@
+pret 4075 ms ; dessin par ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+N6 26.5 m : pire {"angle":240,"x":-1.4,"z":-15.2,"route":true,"plus8":1.075,"plus16":0.736,"o":0} ; pire sur une chaussee 1.075 a 240 ; 13 cotes, 11 dans un immeuble
+N6 52.5 m : pire {"angle":210,"x":-33.7,"z":-17.2,"route":false,"plus8":0.867,"plus16":0.727,"o":0} ; pire sur une chaussee 0.816 a 255 ; 10 cotes, 14 dans un immeuble

@@ -1,0 +1,14 @@
+N4 : 0 volees, 3 appareils, 22 bouts de cable, 1 bouts de cable de la rue ; 0 faute(s)
+N8 : 5 volees, 7 appareils, 20 bouts de cable, 1 bouts de cable de la rue ; 0 faute(s)
+N10 : 0 volees, 4 appareils, 18 bouts de cable, 1 bouts de cable de la rue ; 0 faute(s)
+cables de la rue : 12 bouts, 3 mesures ; pires ecarts [(0.0, 'N10'), (0.0, 'N4'), (0.0, 'N8')]
+      hors des immeubles demandes ('cables', [14, 9, -5.5])
+      hors des immeubles demandes ('cables', [17, 8, 5.5])
+      hors des immeubles demandes ('cables', [22, 8, -5.5])
+      hors des immeubles demandes ('cables', [32, 8.4, -5.5])
+      hors des immeubles demandes ('cables', [30, 11, 5.5])
+      hors des immeubles demandes ('cables', [11, 8, 5.5])
+      hors des immeubles demandes ('cables', [44, 9, 5.5])
+      hors des immeubles demandes ('linge', [32.6, 7.6, -5.5])
+      hors des immeubles demandes ('linge', [32, 7.199999999999999, 5.5])
+juste 0

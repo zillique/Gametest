@@ -1,0 +1,9 @@
+N8 niveau 0 : points roses dans le toit 0 , au bord du toit et vus de la rue 0 , plus bas et vus de la rue 0 oui
+N8 niveau 1 : points roses dans le toit 0 , au bord du toit et vus de la rue 0 , plus bas et vus de la rue 0 oui
+N8 niveau 2 : points roses dans le toit 0 , au bord du toit et vus de la rue 0 , plus bas et vus de la rue 0 oui
+N9 niveau 0 : points roses dans le toit 0 , au bord du toit et vus de la rue 0 , plus bas et vus de la rue 0 oui
+N9 niveau 1 : points roses dans le toit 0 , au bord du toit et vus de la rue 0 , plus bas et vus de la rue 0 oui
+N9 niveau 2 : points roses dans le toit 0 , au bord du toit et vus de la rue 0 , plus bas et vus de la rue 0 oui
+N10 niveau 0 : points roses dans le toit 0 , au bord du toit et vus de la rue 0 , plus bas et vus de la rue 0 oui
+N10 niveau 1 : points roses dans le toit 0 , au bord du toit et vus de la rue 0 , plus bas et vus de la rue 0 oui
+N10 niveau 2 : points roses dans le toit 0 , au bord du toit et vus de la rue 0 , plus bas et vus de la rue 0 oui

@@ -1,0 +1,6 @@
+// node trace.mjs niveau graine t0 t1 : ou sont les ennemis et que font-ils, toutes les 4 s
+import { readFileSync } from 'fs';
+const B = new URL('./copie/', import.meta.url), I = f => import(new URL(f, B)), J = f => JSON.parse(readFileSync(new URL(f, B)));
+const { creeMonde } = await I('conduite/obstacles.js'), { elevMinDe } = await I('conduite/physique.js'), { ARCADE } = await I('conduite/dirige.js'), { creePartie } = await I('combat/partie.js'), { creePilote } = await I('combat/pilote-moyen.js');
+const plan = J('maquette/plan.json'), [l, g, a, b] = process.argv.slice(2), p = creePartie({ monde: creeMonde(plan, J('conduite/saillies.json'), J('conduite/groupes.json')), plan, elevMin: elevMinDe(J('tank/livre/reperes.json').elev_min), graine: +g, niveau: l }); Object.assign(p.joueur.P.reglages, ARCADE); const q = creePilote(p, +g), s = p.joueur.P.etat;
+for (let n = 1; p.temps < +b && !p.fin; n++) { p.pas(q.commande()); if (p.temps > +a && n % 240 === 0) console.log(p.temps.toFixed(0), 'J', s.x.toFixed(0), s.z.toFixed(0), 'v', s.v.toFixed(1), 'vie', p.joueur.vie, '|', p.ennemis.map(e => `${e.t.id}:${e.conduite} a ${Math.hypot(e.t.P.etat.x - s.x, e.t.P.etat.z - s.z).toFixed(0)}m v${e.t.P.etat.v.toFixed(1)} vu${e.vu ? 1 : 0} vie${e.t.vie}`).join(' ; ')); }
