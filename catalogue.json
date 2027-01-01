@@ -1,5 +1,18 @@
 [
  {
+  "titre": "Sky Rebels",
+  "texte": "Jeu d'arcade à défilement, 15 niveaux. Essai en cours, mis à jour régulièrement. Sur téléphone : tenir l'écran à l'horizontale et glisser le doigt. Le chargement peut prendre un moment.",
+  "credits": "jeux/sky-rebels/credits.txt",
+  "pages": [
+   {
+    "dossier": "jeux/sky-rebels",
+    "fichier": "skyrebels.html",
+    "nom": "Sky Rebels",
+    "moteur": "Page web"
+   }
+  ]
+ },
+ {
   "titre": "Tanks",
   "texte": "Essais en cours. Combat, premier jet non fini : détruisez 5 tanks couleur sable, dans une ville simplifiée. Rue pilote : la vieille rue pavée est finie, le reste est encore simplifié. Flèches et souris sur ordinateur, deux pouces sur téléphone.",
   "credits": "jeux/tanks-essai-conduite/tank/CREDITS.md",
