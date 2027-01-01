@@ -32,7 +32,7 @@ export function creeEnnemi({ A, C, t, joueur, hasard, niveau, commun }) {
     let point = [s.x + Math.sin(s.cap) * 50, s.y + 1.9, s.z + Math.cos(s.cap) * 50], tir = false; if (!mort && d < 60 && e.vu && !(allure && K.peine)) {   // tank bloque : le canon revient dans l'axe, sinon il reste accroche a l'obstacle
       if (s.tir !== tirVu) { tirVu = s.tir; ecart(); }
       // la premiere attaque de la partie passe a cote : le joueur apprend qu'il est vise
-      let a = u * niveau.visee * DEG * (e.vue > 2 ? .5 : 1), b = v * niveau.visee * DEG * (e.vue > 2 ? .5 : 1); const premier = !commun.premier; if (premier) { const r = Math.atan2(q.x - s.x, q.z - s.z) - q.cap; a = Math.atan((Math.abs(Math.sin(r)) * 3.5 + Math.abs(Math.cos(r)) * 1.8 + 2) / d) * (u > 0 ? 1 : -1); b = 0; }
+      const flou = (!commun.tue && niveau.debut || niveau.visee) * DEG * (e.vue > 2 ? .5 : 1); let a = u * flou, b = v * flou; const premier = !commun.premier; if (premier) { const r = Math.atan2(q.x - s.x, q.z - s.z) - q.cap; a = Math.atan((Math.abs(Math.sin(r)) * 3.5 + Math.abs(Math.cos(r)) * 1.8 + 2) / d) * (u > 0 ? 1 : -1); b = 0; }
       point = vise(s, joueur, e.vu, a, b); const peut = !(niveau.seul || !commun.tue) || commun.tireur === null || commun.tireur === t.id; if (peut) commun.tireur = t.id;
       if (peut && e.conduite === 'attaque' && charge && e.vue >= 1.5 && !s.passe && aligne(s, point) < .5 * DEG) { tir = true; commun.premier = true; }
       // charge depuis 4 s, le joueur en vue, et jamais aligne : la place est mauvaise, il change de place pendant 3 s

@@ -35,7 +35,7 @@ Fait sur la maquette ; la ville finie remplacera le décor ensuite, si elle resp
 - Chemin sur un graphe tiré des trajets de `plan.json` (ceinture, circuit, place). Il contourne épaves et débris ; coincé 3 s : il recule et change de route.
 - Il voit le joueur si la ligne bouche-joueur est libre et à moins de 120 m. Il l'entend tirer à 80 m : il va vers ce point.
 - Trois conduites : patrouille ; attaque (s'arrête ou ralentit, vise, tire) ; repli derrière un angle pour recharger quand il est sous 40 points. Aucun aller-retour entre deux conduites en moins de 1,5 s.
-- Visée : écart au hasard de 2,5 degrés en facile, 1,3 en normal, 0,6 en difficile, réduit de moitié après 2 s de vue continue ; pas de premier tir avant 1,5 s de vue (r). À la première attaque de la partie, le premier obus passe à côté. En facile et en normal, un seul des deux ennemis tire à la fois.
+- Visée : écart au hasard de 5 degrés en facile, 3,7 en normal, 2,2 en difficile (5 tant qu'aucun tank n'est détruit ; réglé le 01/01/2027 sur parties simulées), réduit de moitié après 2 s de vue continue ; pas de premier tir avant 1,5 s de vue (r). À la première attaque de la partie, le premier obus passe à côté. En facile et en normal, un seul des deux ennemis tire à la fois.
 - Effacement du canon allégé : refait tous les 12 pas, décalé d'un tank à l'autre, jamais deux tanks au même pas ; sans joueur à moins de 60 m, le canon reste dans l'axe.
 - Pilote moyen des essais, fixé d'avance : réaction 0,6 s, écart 0,8 degré, se met à l'abri pour recharger une fois sur deux.
 
