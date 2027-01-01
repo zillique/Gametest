@@ -15,6 +15,9 @@
 12. « les tanks doivent pouvoir être détruits, le canon dirigé etc »
 13. « on dirige le tank avec les flèches du clavier, droite, gauche etc et le canon est orienté et dirigé par la souris »
 21. 01/01/2027 : « je trouve que c'est un peu compliqué de déplacer le tank en faisant tourner la base, puis avancer etc. […] faire tourner automatiquement la base pour faire en sorte que quand je clique sur la flèche droite cela va à droite, flèche gauche à gauche, flèche avant j'avance et flèche arrière je vais en marche arrière ? Ce sera plus simple et agréable à jouer je pense ». Fait dans `conduite/dirige.js` (droite et gauche de l'écran ; contrôle `conduite/controles-dirige.mjs`). Remplace la façon de tourner de la demande 13. Avis après essai, 01/01/2027 : « beaucoup mieux pour le deplacement, plus jouable ! ». Conduite acceptée : ne plus la changer sans demande.
+22. 01/01/2027, sur la rue pilote, comparée au combat : « je préfère, plsu facile à jouer ». À retenir pour la réunion des deux. Il ne parlait que du déplacement (« je n'ai regardé que ca »), puis, le même jour : « pour moi le deplacemen test parfait ds les 2 jeux ». Conduite close : ne rien y chercher de plus.
+23. 01/01/2027, décor : « ah oui l'inverse en bref plus c'est détaillé plus c'est joli » (il parlait donc du décor fini de la rue, pas de la maquette du combat).
+24. 01/01/2027, **but rappelé** : « plsu c'est beau et détailél dana la limite de fluidité mieux c'est . d'om l'interet de stocker le précalculé sur github pages, l'objectif de cette sessions et jeu de tank, voir si cela fonctionne ».
 
 ## Règles tirées de ses avis sur les jeux précédents
 - Demande type Unity (jeu soigné), sa préférée. Lumière franche, vraies ombres. Tout le décor au même niveau de soin, pas seulement le tank du joueur.

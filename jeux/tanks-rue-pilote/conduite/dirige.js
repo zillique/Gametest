@@ -4,11 +4,14 @@
 const DEG = Math.PI / 180, borne = (v, a, b) => v < a ? a : v > b ? b : v, tour = a => Math.atan2(Math.sin(a), Math.cos(a)), palier = (x, a, b) => borne((x - a) / (b - a), 0, 1);
 export const DIRIGE = { rotation: 60 * DEG, frein: 8.5, arriere: 60 * DEG, plein: 9 * DEG, lent: 22 * DEG, pivote: 75 * DEG, arrete: 110 * DEG, allure: 4, pas: 2 };   // rad/s et m/s2 du tank du joueur ; angles ; m/s en tournant beaucoup
 export function creeDirige(options = {}) {
-  const O = { ...DIRIGE, ...options }; let sens = 0, cap0 = null, touche = '', colle = 0, degage = 0;
-  const o = { but: null, remet() { sens = 0; cap0 = null; touche = ''; colle = degage = 0; o.but = null; }, commande(c, e, lacet, vise = false, dt = 1 / 60) {
-    const m = Math.min(1, Math.hypot(c.avance, c.tourne)); if (m < .02) { o.remet(); return { ...c, avance: 0, tourne: 0 }; }
-    const t = Math.round(Math.atan2(c.tourne, c.avance) * 4) + ''; if (!vise || cap0 === null || t !== touche) cap0 = lacet; if (t !== touche) colle = degage = 0; touche = t;
-    const a = Math.atan2(c.tourne, c.avance), recule = Math.abs(a) > Math.PI - O.arriere;   // a : 0 vers le haut, + vers la gauche
+  const O = { ...DIRIGE, ...options }; let sens = 0, cap0 = null, touche = '', colle = 0, degage = 0, pris = 0, vu = null, calme = 9, arr = false;
+  const o = { but: null, suit: false,
+    // vue qui suit (au choix du joueur) : elle se remet derriere le tank qui avance, si la souris ne bouge plus depuis 0,8 s. La direction demandee reste celle du moment ou l'on a appuye : tenir « droite » fait un virage, pas un cercle
+    vue(C, e, dt) { if (vu !== null) { const main = C.lacet - vu; if (Math.abs(main) > 1e-6) { calme = 0; if (o.suit && cap0 !== null) cap0 += main; } else calme += dt; } if (o.suit && calme > .8 && e.v > 1 && !arr && !C.vise) C.lacet += borne(tour(e.cap - C.lacet) * Math.min(1, dt * 2.5), -60 * DEG * dt, 60 * DEG * dt); vu = C.lacet; },
+    oublie() { vu = null; calme = 9; o.remet(); }, remet() { sens = 0; cap0 = null; touche = ''; colle = degage = 0; o.but = null; }, commande(c, e, lacet, vise = false, dt = 1 / 60) {
+    const m = Math.min(1, Math.hypot(c.avance, c.tourne)); if (m < .02) { arr = false; o.remet(); return { ...c, avance: 0, tourne: 0 }; }
+    const t = Math.round(Math.atan2(c.tourne, c.avance) * 4) + ''; const a0 = Math.atan2(c.tourne, c.avance); if (o.suit ? cap0 === null || Math.abs(tour(a0 - pris)) > 40 * DEG : !vise || cap0 === null || t !== touche) { cap0 = lacet; pris = a0; } if (t !== touche) colle = degage = 0; touche = t;
+    const a = Math.atan2(c.tourne, c.avance), recule = Math.abs(a) > Math.PI - O.arriere; arr = recule;   // a : 0 vers le haut, + vers la gauche
     if (recule) { const biais = tour(a + Math.PI); if (Math.abs(biais) < 8 * DEG) { o.but = e.cap; sens = 0; return { ...c, avance: -m, tourne: 0 }; } o.but = tour(cap0 + biais); }
     else o.but = tour(cap0 + a);
     let d = tour(o.but - e.cap); if (Math.abs(d) > 150 * DEG && sens && Math.sign(d) !== sens) d += sens * 2 * Math.PI; sens = Math.sign(d);   // demi-tour : ne change pas d'avis en route
