@@ -4,7 +4,7 @@ Trois exigences : 0 point rose a l'interieur du toit (entoure par la maison), de
 image : ecrit <dossier>/formes/<id>_rose_<niveau>_<vue>.png pour les vues fautives. Le toit commence a 60 cm sous le haut du mur."""
 import sys, os, json, math, numpy as np; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import formes, limites
 from scipy.ndimage import label, binary_dilation, find_objects; from visible import Visible
-PAS = (.006, .02, .05); HAUTS = (32, 8, -28); DEUX_FACES = (13, 14, 25, 26, 34, 36)   # taille d'un point en metres, par niveau (moins d'un point d'ecran a 5, 29 et 72 m) ; regard en degres, positif : vers le haut ; familles dessinees des deux cotes (toile, divers, affiche, article, image, boutique : groupe « feuilles » de scene.py)
+PAS = (.006, .02, .05); HAUTS = (32, 8, -28); DEUX_FACES = (13, 14, 25, 26, 34, 36, 38)   # taille d'un point en metres, par niveau (moins d'un point d'ecran a 5, 29 et 72 m) ; regard en degres, positif : vers le haut ; familles dessinees des deux cotes (toile, divers, affiche, article, image, boutique : groupe « feuilles » de scene.py)
 COUVERTURE = {'bois', 'tuiles', 'terre'}   # un trou entoure seulement de tuiles, de bardeaux ou de bois traverse le toit ; entre deux souches, une descente d'eau et le mur, c'est un vide normal
 DOS = 'sans_dos' not in sys.argv and 'CULL_FACE' in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ville.js')).read()   # les dos des vieilles maisons et des exemplaires sont dessines
 def couvre(T, W, H, jeu=.08):
