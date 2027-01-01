@@ -19,7 +19,7 @@ import { creeArene, CAISSE, arrete } from './monde.js'; import { creeChemins } f
 export const MISSION = 5, RECHARGE = 3;
 // vie du joueur ; recharge de l'ennemi, en s ; visee : ecart au hasard, en degres ; seul : un seul ennemi tire a la fois.
 // Visee et recharge reglees pour les fourchettes de victoire du pilote moyen ; avec les valeurs de depart de la fiche (1,3 degre et 6 s en normal) il perdait 10 parties sur 10
-export const NIVEAUX = { facile: { vie: 160, recharge: 8, visee: 7, seul: true }, normal: { vie: 130, recharge: 6, visee: 5, seul: true }, difficile: { vie: 100, recharge: 5.5, visee: 4.5, seul: false } };
+export const NIVEAUX = { facile: { vie: 160, recharge: 8, visee: 6, seul: true }, normal: { vie: 130, recharge: 6, visee: 3.7, seul: true }, difficile: { vie: 100, recharge: 5.5, visee: 3, seul: false } };
 const REPARE = 8, MONTRE = 1.1, PAUSE = 10, LENT = .3, RETOUR = 3, LOIN = 60, POUSSE = 5 / 3.6;
 
 export function creePartie({ monde: M, plan, elevMin, graine = 1, niveau = 'normal', depart = null, vagues = true }) {
