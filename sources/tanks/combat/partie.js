@@ -65,7 +65,7 @@ export function creePartie({ monde: M, plan, elevMin, graine = 1, niveau = 'norm
     if (p.temps >= prochain && vagues && p.ennemis.length < 2 && fait < MISSION && !p.mort) cherche = true;
     bouge(j, { ...cmd, vue: undefined, point: cmd.point ? corrige(cmd.point, j.P.etat) : undefined }); if (j.P.etat.prevu === j.P.etat.n) dernierPrevu = n;
     for (const e of [...p.ennemis]) bouge(e.t, e.commande(p.temps, PAS));
-    for (const o of p.obus) { const c = avance(A, o); if (!c) continue; o.fini = true; if (c.tank) blesse(c.tank, c, o); else { dit('impact', { id: o.de.id, point: c.point, normale: normale(A, c), sens: c.sens, solide: c.solide, sur: c.sol ? 'sol' : c.solide.epave ? 'epave' : 'mur', nom: c.sol ? 'sol' : c.solide.nom, obus: o.n }); if (c.solide?.casse) casse(c.solide, 'obus', [c.sens[0], c.sens[2]]); } } p.obus = p.obus.filter(o => !o.fini);
+    for (const o of p.obus) { const c = avance(A, o); if (!c) continue; o.fini = true; if (c.tank) blesse(c.tank, c, o); else { dit('impact', { id: o.de.id, point: c.point, normale: normale(A, c), sens: c.sens, solide: c.solide, sur: c.sol ? 'sol' : c.solide.epave ? 'epave' : 'mur', nom: c.sol ? 'sol' : c.solide.nom, obus: o.n }); const q = c.solide?.tient || c.solide; if (q?.casse) casse(q, 'obus', [c.sens[0], c.sens[2]]); } } p.obus = p.obus.filter(o => !o.fini);
     // ce qui reste a faire de lourd, si le pas est encore libre
     if (cherche && commun.lourd() && arrivee()) cherche = false; if (aMesurer.length && commun.lourd()) { const s = aMesurer.shift(); C.mesure(s.x - 7, s.z - 7, s.x + 7, s.z + 7); }
     p.radar.maj(PAS, p.temps, j.P.etat, p.ennemis.map(e => e.t));

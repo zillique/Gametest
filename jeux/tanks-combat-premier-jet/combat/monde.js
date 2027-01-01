@@ -36,7 +36,7 @@ export function creeArene(M) {
     pinceau(o, R, m, garde, ...k) { const f = M.pinceau(o, R, m, garde, ...k), l = avec([], o[0], o[2], R + m, sauf).filter(garde); return l.length ? (dx, dy, dz, max) => { let v = f(dx, dy, dz, max); const d = [dx, dy, dz]; for (const s of l) { const t = entre(s, o, d, v, m); if (t >= 0) v = t; } return v; } : f; },
     colle: (p, m) => M.colle(p, m) || avec([], p[0], p[2], m, sauf).some(s => p[1] < s.h + m && p[1] > (s.bas ?? -9) - m && distanceA(s, p[0], p[2]) < m),
     // l'effacement du canon ignore ce que le tank va renverser
-    effacement: { hauteur: A.hauteur, autour: (x, z, r) => { const l = A.autour(x, z, r, sauf); return t.renverse?.() ? l.filter(s => !s.casse?.leger) : l; } } }; };
+    effacement: { hauteur: A.hauteur, autour: (x, z, r) => { const l = A.autour(x, z, r, sauf); return t.renverse?.() ? l.filter(s => !(s.tient || s).casse?.leger) : l; } } }; };
   A.tank = (id, q, elevMin, reglages) => { const t = { id, vie: 100, solides: [] }; t.solides.push(boite('tank', t), boite('tourelle', t), boite('canon', t)); t.vue = A.vue(t); t.P = creePhysique(t.vue, { ...q, elevMin, reglages }); solides(t); A.tanks.push(t); return t; };
   A.retire = t => { const i = A.tanks.indexOf(t); if (i >= 0) A.tanks.splice(i, 1); };
   const pres = t => A.tanks.filter(o => o !== t && Math.hypot(o.P.etat.x - t.P.etat.x, o.P.etat.z - t.P.etat.z) < 14);

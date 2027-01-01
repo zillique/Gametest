@@ -113,3 +113,8 @@ Avis du commanditaire sur la vidéo de 20 s (31/12/2026) : « les sons de la vid
 - Pages de lumière tardives, rayon de soleil adouci de près : voir « Erreurs à ne pas refaire ». Solde Colab 111,14, aucune carte ouverte.
 - Suite : contrôleur neuf, mise en ligne de la rue, puis lot 3 (néons N2 à N11 et leur sol).
 - Contrôleur neuf : conforme, sauf R4 visible au départ avec une lumière unie (corrigé : sa page revient au départ, 14,94 Mo ; les pages 4 et 5 arrivent en fondu d'une seconde, `uArrive`) et la baignoire de R6 cachée par le mur vert (mineur, à faire avec la lumière du lot 3 : `etape2/r6.py`, la poser penchée sur le haut du mur, saillie de 20 cm au plus). Réserves sans blocage : balcon de R5 peu penché, pas de fronton sur R3. Les sept contrôles de la rue refaits : 0 non tenu. Rue remise en ligne.
+
+## 01/01/2027 : combat, étape 4 et lot A
+- Contrôleur neuf : 0 défaut bloquant, 0 erreur de page, mais NON CONFORME (80 000 triangles : 241 998 ; fût qui traverse le canon ; déviations inutiles ; croisements 6 sur 59 ; lampadaires 4 et 9). Mis en ligne comme étape non finie, les défauts dits à l'utilisateur. Corrections relancées.
+- T4, ordre alterné : combat 47 à 48 images par seconde (42 à 47 avant) ; 91,9 à 94 % sous 33 ms (88,8 à 93,4 avant), cible 95 non tenue. Chargement : environ 1 s de plus (20,5 s contre 19,3).
+- Lampadaires 4, 11 et 15 déplacés dans le plan ; les 7 contrôles de la rue refaits : 0 non tenu ; rue republiée.
