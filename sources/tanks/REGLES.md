@@ -14,6 +14,7 @@
 11. « il faut que l'on puisse rouler dans les rues en faisant une boucle, donc pas de cul-de-sac sur le côté »
 12. « les tanks doivent pouvoir être détruits, le canon dirigé etc »
 13. « on dirige le tank avec les flèches du clavier, droite, gauche etc et le canon est orienté et dirigé par la souris »
+21. 01/01/2027 : « je trouve que c'est un peu compliqué de déplacer le tank en faisant tourner la base, puis avancer etc. […] faire tourner automatiquement la base pour faire en sorte que quand je clique sur la flèche droite cela va à droite, flèche gauche à gauche, flèche avant j'avance et flèche arrière je vais en marche arrière ? Ce sera plus simple et agréable à jouer je pense ». Fait dans `conduite/dirige.js` (droite et gauche de l'écran ; contrôle `conduite/controles-dirige.mjs`). Remplace la façon de tourner de la demande 13.
 
 ## Règles tirées de ses avis sur les jeux précédents
 - Demande type Unity (jeu soigné), sa préférée. Lumière franche, vraies ombres. Tout le décor au même niveau de soin, pas seulement le tank du joueur.
