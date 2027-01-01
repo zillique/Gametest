@@ -164,3 +164,13 @@
 « désolé je t'ai dit une erreur, la direction assistée oui, mais cela fonctionne déjà bien, je n'avais pas compris qu'il fallait orienter le point blanc pour me diriger plus facilement. et à bien y réfléchir démarrage plutôt sur vue suit, peut-être plus pratique » (coquilles corrigées)
 - Démarrage sur « Vue : suit » (remplace Q42 ci-dessus). La direction assistée reste.
 - Il faut dire au joueur, dès l'accueil, que le tank va vers le point blanc.
+
+## Demande 27 (01/01/2027)
+« q43 j'aime pas comme le tank anticipe le virage. garde comme avant il faut juste que le virage puisse être un peu plus serré » (coquilles corrigées)
+- Le guide automatique (`assiste.js`) est retiré des deux jeux : plus aucun freinage ni virage décidé par le jeu avant le joueur. Remplace la « direction assistée » des demandes 25 et 26.
+- La conduite redevient celle d'avant (version 7633ab7), avec un virage un peu plus serré. Rien d'autre ne change dans la conduite.
+- Démarrage sur « Vue : suit » et aide du point blanc : gardés (demande 26).
+- Le nombre de tanks (question 43) n'est pas tranché par cette réponse.
+
+### Erreur à ne pas refaire
+- « j'aime pas comme le tank anticipe le virage » (01/01/2027) : un pilote automatique a été ajouté pour tenir un contrôle simulé (tours sans choc), et étendu aux deux jeux sans essai par le joueur. Contrôle : sans appui de côté, le tank lancé va tout droit, 0 degré de virage et 0 freinage devant un mur ou un coin de rue ; la version avec guide doit être refusée. Toute aide qui agit à la place du joueur se montre d'abord sur un seul jeu.
