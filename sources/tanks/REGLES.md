@@ -48,8 +48,8 @@
 - La lumière du jour ne change pas pendant la partie.
 
 ## Erreurs à ne pas refaire
-- **Carte Colab fermée par Google pendant un calcul (01/01/2027).** Le second allègement de la lumière des ruines est perdu, la lumière elle-même était déjà rapatriée. Cause probable, non prouvée : 28 minutes sans aucun appel à la carte, alors que les 90 minutes précédentes, relevées toutes les 3 minutes, avaient tenu. Contrôle : un relevé au plus toutes les 3 minutes tant que la carte travaille, et chaque résultat rapatrié dès qu'il est écrit, jamais seulement à la fin.
 (une ligne par erreur : l'erreur, sa cause, le contrôle qui la trouve, la date)
+- **Carte Colab fermée par Google pendant un calcul (01/01/2027).** Le second allègement de la lumière des ruines est perdu, la lumière elle-même était déjà rapatriée. Cause probable, non prouvée : 28 minutes sans aucun appel à la carte, alors que les 90 minutes précédentes, relevées toutes les 3 minutes, avaient tenu. Contrôle : un relevé au plus toutes les 3 minutes tant que la carte travaille, et chaque résultat rapatrié dès qu'il est écrit, jamais seulement à la fin.
 - Ombres trop bleues (29/12/2026) : ciel très bleu utilisé tel quel comme éclairage. Contrôle : un trottoir clair à l'ombre garde sa couleur.
 - Deux arbres dans des immeubles (29/12/2026) : objets jamais contrôlés contre les murs. Contrôle : `maquette/controles.mjs`, 0 objet traversé.
 - Climatiseurs devant les enseignes (29/12/2026) : posés au hasard. Contrôle : lire chaque enseigne sur l'image.
